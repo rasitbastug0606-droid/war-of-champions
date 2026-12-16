@@ -212,4 +212,4 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 3. **Varianten:** Was ist dann eine Variante bei Menschen? 💡 Vorschlag: Herkunft/Volk mit eigenen Grundwerten und Elementen (z. B. Nordmensch mit Eis-Resistenz, Wüstenmensch mit Feuer). Für den MVP reicht 1 Variante.
 4. **Bezahlung (später):** Packs nur mit Spielwährung oder auch mit echtem Geld? Echtgeld-Lootboxen haben in manchen Ländern Regeln.
 5. ~~**Grafik:** Wer macht die Pixel-Art?~~ ✅ Beantwortet 16.12.2026: Claude zeichnet die Sprites (Platzhalter im MVP, echte ab Phase 2), Vorlage sind Rasits Eclipse-Court-Bilder. KI-Tools nur ergänzend.
-6. **Herkunft der Vorlage:** Laut Prompts.txt basieren die Figuren auf einer hochgeladenen „RPG-Figurenübersicht“. Woher stammt sie? Wichtig, damit die fertigen Figuren eigenständig sind.
+6. ~~**Herkunft der Vorlage:** Woher stammt die „RPG-Figurenübersicht“?~~ ✅ Beantwortet 16.12.2026: Rasit hat ChatGPT die Figuren selbst beschrieben. Claude gestaltet die finalen Sprites eigenständig im Eclipse-Court-Stil.
