@@ -32,7 +32,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Die echte Formation: pro Seite **4 Blöcke à 3×6 = 18 Felder** hintereinander, Gegner gespiegelt. ✅
 - Einheiten per Ziehen auf Felder setzen. Alle Blöcke sind frei bestückbar, auch Nahkämpfer ganz hinten. ✅ Nicht alle Felder müssen voll sein. ✅
 - Automatischer Echtzeitkampf, Ergebnis Sieg oder Niederlage. ✅
-- Platzhalter-Grafik (einfache Pixel-Figuren reichen).
+- Platzhalter-Grafik (einfache Pixel-Figuren reichen), gebaut mit Pixelorama. Farben und Größe orientieren sich an den Eclipse-Court-Bildern (siehe Abschnitt „Grafik-Stil und Referenzen“). ✅
 - Läuft als Test-App (APK) auf Rasits Android-Handy.
 
 ### Später (nicht im MVP)
@@ -85,7 +85,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 | Versionskontrolle | **Git** + **Git LFS** | Git speichert jeden Stand (Checkpoint) und man kann jederzeit zurück. Git LFS ist nötig für große Dateien wie Bilder und Sounds. |
 | Online-Ablage | **GitHub**, privates Repository | Sicherung in der Cloud, Grundlage für Reviews und Automatisierung. |
 | Tests | **Unity Test Framework** | Automatische Prüfung, dass die Kampflogik stimmt. |
-| Pixel-Grafik | 💡 **Aseprite** (ca. 20 €) oder **LibreSprite** (kostenlos) | Standard-Werkzeuge für Pixel-Art und Animationen. |
+| Pixel-Grafik | MVP: **Pixelorama** (kostenlos, installiert). Ab Phase 2: **Aseprite** (19,99 $ einmalig, Steam oder aseprite.org) ✅ | Aseprite erst kaufen, wenn Phase 2 beginnt: Ebenen und Animationen für sichtbare Ausrüstung, offizieller Unity-Importer. 💡 Optional KI-Tool PixelLab (ab 12 $/Monat) erst in Phase 2 testen. |
 | Docker | **Nicht nötig** | Docker braucht man für Server. Ein Unity-Handyspiel läuft ohne. Erst beim Multiplayer-Server wird es wieder interessant. |
 | Automatisierung | 💡 später **GitHub Actions** mit **GameCI** | Baut und testet automatisch bei jedem Push. Lohnt sich erst nach dem MVP. |
 
@@ -133,7 +133,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - `CLAUDE.md` mit Projektregeln.
 - **Fertig, wenn:** Erster Commit ist auf GitHub, keine Unity-Müllordner im Repo, Bilder laufen über LFS.
 
-**CP-02: Unity-Projekt anlegen**
+**CP-02: Unity-Projekt anlegen** ✅ erledigt 16.12.2026
 - Projekt mit Vorlage „Universal 2D".
 - Pixel-Art-Einstellungen (kein Weichzeichnen, Pixel Perfect Camera).
 - Build-Ziel Android, App-Name und Paket-ID gesetzt.
@@ -148,7 +148,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 **CP-04: Menschen-Inhalte und erste Waffen**
 - Rasse Mensch mit 3 Seltenheitsstufen und Startwerten.
 - Erste Ausrüstung: Schwert, Schild, Bogen. Die Waffe bestimmt Reichweite und Schadensart.
-- Platzhalter-Sprites.
+- Platzhalter-Sprites (Pixelorama, ca. 32 × 32 Pixel, gemeinsame Fußlinie).
 - **Fertig, wenn:** Ein Mensch mit Schwert und Schild sich im Test wie ein Nahkämpfer verhält und ein Mensch mit Bogen wie ein Fernkämpfer.
 
 **CP-05: Formationsraster (Logik)**
@@ -158,6 +158,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 **CP-06: Formation anzeigen und aufstellen**
 - Raster auf dem Bildschirm, Einheiten per Finger ziehen und ablegen, wieder entfernen.
+- **Lesbarkeits-Test:** Alle 4 Blöcke voll besetzt auf echter Handygröße prüfen. Sind Felder und Figuren noch gut zu treffen und zu erkennen?
 - **Fertig, wenn:** Rasit kann auf dem Handy eine Aufstellung bauen. Ungültige Felder werden abgelehnt.
 
 **CP-07: Kampfsimulation (Logik)**
@@ -168,6 +169,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 **CP-08: Kampf anzeigen**
 - Die Grafik spielt den Kampf ab: Laufen, Angriff, Treffer, Tod, einfache Lebensbalken.
 - Ergebnis-Bildschirm mit Sieg/Niederlage und „Nochmal".
+- **Lesbarkeits-Test:** Kampf mit 72 Einheiten pro Seite auf dem Handy. Freund und Feind am Teamzeichen (z. B. farbiger Ring) unterscheidbar? Falls zu klein: Zoom oder Kamerafahrt einplanen.
 - **Fertig, wenn:** Ein kompletter Kampf läuft auf dem Handy flüssig von Anfang bis Ende.
 
 **CP-09: Meilenstein Menschen-Prototyp**
@@ -178,7 +180,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 ### Phase 2 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel |
+| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
 | 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
@@ -194,10 +196,20 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Alle 4 Blöcke frei bestückbar (z. B. Nahkämpfer hinten als Taktik).
 - Rollen kommen aus der Ausrüstung, nicht aus Varianten. Belagerungswaffen werden von Einheiten bedient.
 
+## 8b. Grafik-Stil und Referenzen ✅
+
+- Zielbilder (Endprodukt-Look): `References/War-of-Champions-Eclipse-Court/EclipseCourt/` (Figuren, Burgbrücke, Armee, Aufstellung, Schlacht). Rasit hat sie freigegeben, sie sind die Stil-Vorlage.
+- Stil „Eclipse Court“: Lila, Periwinkle und Gold, kleine Akzente in Türkis und Rot, dicke dunkle Umrisse, grobe 16-Bit-Pixel, eine klare Silhouette pro Figur.
+- Die Bilder sind Konzeptbilder, keine fertigen Spielgrafiken (kein echtes Pixelraster, keine Ebenen, keine Animationen). Alle Sprites werden neu gezeichnet, ca. 24–32 Pixel pro Standardfigur.
+- Hintergründe breiter als 16:9 anlegen (Handys sind meist 20:9).
+- Rechte: KI-Bilder nur als Referenz. Von Hand neu gezeichnete Sprites gehören klar Rasit. Steam verlangt später einen Hinweis auf KI-Inhalte.
+- Werkzeuge nur laden oder kaufen, wenn der Checkpoint sie braucht.
+
 ## 9. Offene Fragen ❓
 
 1. **Trennreihen:** Bleibt zwischen den Blöcken je 1 Reihe Ödland (1×6), in der man nichts platzieren kann?
 2. **Ödland in der Mitte:** Wie viele Reihen breit im MVP? 💡 Vorschlag: 4.
 3. **Varianten:** Was ist dann eine Variante bei Menschen? 💡 Vorschlag: Herkunft/Volk mit eigenen Grundwerten und Elementen (z. B. Nordmensch mit Eis-Resistenz, Wüstenmensch mit Feuer). Für den MVP reicht 1 Variante.
 4. **Bezahlung (später):** Packs nur mit Spielwährung oder auch mit echtem Geld? Echtgeld-Lootboxen haben in manchen Ländern Regeln.
-5. **Grafik (später):** Wer macht die Pixel-Art (du, KI-Tools, Asset-Packs, Künstler)?
+5. ~~**Grafik:** Wer macht die Pixel-Art?~~ ✅ Beantwortet 16.12.2026: Claude zeichnet die Sprites (Platzhalter im MVP, echte ab Phase 2), Vorlage sind Rasits Eclipse-Court-Bilder. KI-Tools nur ergänzend.
+6. ~~**Herkunft der Vorlage:** Woher stammt die „RPG-Figurenübersicht“?~~ ✅ Beantwortet 16.12.2026: Rasit hat ChatGPT die Figuren selbst beschrieben. Claude gestaltet die finalen Sprites eigenständig im Eclipse-Court-Stil.
