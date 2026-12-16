@@ -99,3 +99,29 @@ Main design doc: `GDD-War-of-Champions.md` (version 0.3, written in German) – 
 | `CLAUDE-CODE-PROMPT.md` | Ready-to-paste starting prompt for Claude Code |
 
 No code, Unity project, art or other files exist yet.
+
+---
+
+## Stand der Umsetzung (17.12.2026, nach CP-04)
+
+| Checkpoint | Stand | PR |
+|---|---|---|
+| CP-00 Werkzeuge | ✅ erledigt: Git 2.56 + LFS 3.8, GitHub CLI 2.106, Unity 6000.7.0f1 + Android (SDK/NDK/JDK), VS Community 2026, Unity CLI 1.3 | – |
+| CP-01 Repository | ✅ erledigt (docs/, .gitignore, .gitattributes/LFS, CLAUDE.md) | – |
+| CP-02 Unity-Projekt | ✅ abgenommen + gemergt. URP 2D, Pixel Perfect (16 PPU, 640×360), Input System, Test Framework, PrimeTween 1.5.3 (npm), Pipeline. Paket-ID `com.warofchampions.game`. Test-APK über `BuildScript.BuildAndroidDev` → `Builds/Android/` | #1, #2 |
+| CP-03 Datenmodell | wartet auf Rasits Abnahme | #3 |
+| CP-04 Menschen-Inhalte | wartet auf Abnahme (baut auf #3 auf) | #4 |
+| CP-05 Formationsraster (Logik) | nächster Schritt | – |
+
+**Aufbau im Code**
+- `Assets/_Project/Scripts/Core` → `WarOfChampions.Core` (reines C#, `noEngineReferences`): Rarity, Element, Attributes, Footprint, EquipmentSlot/WeaponStats/Loadout, CombatProfile, DataValidation. Hier kommen auch Raster (CP-05) und Kampfsimulation (CP-07) hin.
+- `Assets/_Project/Scripts/Data` → `WarOfChampions.Data`: ScriptableObjects RaceDefinition, UnitVariantDefinition (Grund-Seltenheit, Portrait + Feld-Sprite, Werte pro Seltenheit), ItemDefinition.
+- `Assets/_Project/Scripts/Editor`: ProjectSetup, PixelArtImporter, BuildScript, HumanContentSetup.
+- `Assets/_Project/Tests/EditMode`: 40 Tests, laufen mit `unity test "<Projekt>" --mode EditMode`.
+
+**Arbeitsweise auf diesem PC**
+- Unity im Batchmode: `C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe -batchmode -nographics -projectPath <Projekt> -buildTarget Android -executeMethod <Methode>`
+- gh liegt unter `C:\Program Files\GitHub CLI\gh.exe`; Git nutzt die gh-Anmeldung.
+- Nach Rasits „passt“ den PR selbst mergen (siehe CLAUDE.md).
+
+**Entscheidungen vom 17.12.** stehen in `docs/PRD.md` Abschnitt 8b/8c: Variante = Herkunft mit Grund-Seltenheit, zwei Detailstufen pro Figur, je 1 Reihe Ödland zwischen den Blöcken, ca. 4 Reihen in der Mitte.
