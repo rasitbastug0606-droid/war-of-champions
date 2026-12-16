@@ -31,9 +31,9 @@ namespace WarOfChampions.EditorTools
 
         private static void ApplyPlayerSettings()
         {
-            PlayerSettings.companyName = "Rasit";
+            PlayerSettings.companyName = "War Of Champions";
             PlayerSettings.productName = "War of Champions";
-            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.rasit.warofchampions");
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.warofchampions.game");
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.Android.bundleVersionCode = 1;
 
