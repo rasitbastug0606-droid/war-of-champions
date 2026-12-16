@@ -63,6 +63,8 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 | F8 | Kampf läuft automatisch, Spieler wirkt nur über Aufstellung und Auswahl | ✅ |
 | F9 | Keine Energie, keine Leben | ✅ |
 | F10 | Converter als Kernsystem | ✅ (nach MVP) |
+| F11 | Aufstellungs-Währung **„Führung“**: jede Einheit kostet Führung (je Seltenheit + Größen-Aufschlag), Limit pro Aufstellung wächst mit dem Spielerlevel, Gegner nutzen dasselbe Budget | ✅ Logik in CP-05b, Anzeige ab CP-06 |
+| F12 | Gestorbene Einheiten: kurze, unblutige Todesanimation je Truppentyp, danach verschwinden sie (keine Leichen). Lebensbalken über den Köpfen | ✅ (CP-08 einfach, schön ab Phase 2) |
 
 ### Technik (nicht-funktional)
 | # | Anforderung |
@@ -155,6 +157,14 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Raster als reines C#: 4 Blöcke à 3×6 pro Seite, Trennreihen, Ödland in der Mitte, Gegner gespiegelt.
 - Regeln: Feld frei/belegt, nicht auf Ödland setzen, Kapazität = eigene Einheiten.
 - **Fertig, wenn:** Tests prüfen Feldzahl (72 pro Seite), Spiegelung, Platzierungsregeln, alles grün.
+- Größen (Bildschirmsicht, Block = 3 Spalten Richtung Gegner × 6 Zeilen): Reiter = 2 Felder Richtung Gegner × 1 Zeile (6 Reiter + 6 Fußtruppen füllen einen Block). Belagerungswaffe = 3 Felder Richtung Gegner × 2 Zeilen (3 füllen einen Block). ✅ 17.12.2026
+
+**CP-05b: Führung (Logik)** ✅ umgesetzt 17.12.2026, wartet auf Abnahme
+- Kosten je Seltenheit (Platzhalter): Gewöhnlich 1, Ungewöhnlich 1, Selten 2, Sehr selten 2, Episch 3, Legendär 4, Mythisch 5.
+- Größen-Aufschlag: Reiter +1, Belagerungswaffe +2, großes Monster +2. Varianten können einen eigenen Aufschlag haben (z. B. Engel).
+- Startlimit 20, +1 pro Spielerlevel (Platzhalter). Höchstens 1 mythische und 3 legendäre Einheiten pro Armee.
+- Alle Zahlen stehen in den Spieldaten (`Data/Rules/Rules_Leadership.asset`), nicht im Code. Balancing später.
+- **Fertig, wenn:** Tests zeigen: Limit wird eingehalten, Entfernen gibt Führung zurück, 2. mythische Einheit wird abgelehnt.
 
 **CP-06: Formation anzeigen und aufstellen**
 - Raster auf dem Bildschirm, Einheiten per Finger ziehen und ablegen, wieder entfernen.
@@ -168,6 +178,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 **CP-08: Kampf anzeigen**
 - Die Grafik spielt den Kampf ab: Laufen, Angriff, Treffer, Tod, einfache Lebensbalken.
+- Tod: kurze, unblutige Animation, danach verschwindet die Einheit (keine Leichen, spart Leistung). Lebensbalken über den Köpfen. Schöne Animationen und Sound kommen später (Phase 2). ✅ 17.12.2026
 - Ergebnis-Bildschirm mit Sieg/Niederlage und „Nochmal".
 - **Lesbarkeits-Test:** Kampf mit 72 Einheiten pro Seite auf dem Handy. Freund und Feind am Teamzeichen (z. B. farbiger Ring) unterscheidbar? Falls zu klein: Zoom oder Kamerafahrt einplanen.
 - **Fertig, wenn:** Ein kompletter Kampf läuft auf dem Handy flüssig von Anfang bis Ende.
@@ -180,7 +191,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 ### Phase 2 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
+| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel. Animationen (Kampf, Tod je Truppentyp) und Soundeffekte. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
 | 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
@@ -216,6 +227,9 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Jede Variante hat eine **Grund-Seltenheit**: Standardmensch = Gewöhnlich, Nordmensch oder Wüstenmensch eher Ungewöhnlich bzw. Selten. Es gibt sie ab dieser Stufe aufwärts, nie darunter.
 - Pro Rasse ungefähr gleich viele Varianten (Richtwert, kein Zwang im Code). Claude entwirft die Varianten frei und sinnvoll, Balancing kommt später.
 - Formation: Zwischen den 4 Blöcken liegt je 1 Reihe Ödland (nicht platzierbar), in der Mitte ca. 4 Reihen Lücke.
+- Block-Nummern: Block 1 ist vorne am Gegner. Reiter und Belagerungswaffen siehe CP-05.
+- **Führung** als Aufstellungs-Währung (Rasits Idee), siehe F11 und CP-05b. Geld/Gems kommen später.
+- Tote Einheiten verschwinden nach kurzer Todesanimation, Lebensbalken über den Köpfen (siehe F12).
 
 ## 9. Offene Fragen ❓
 

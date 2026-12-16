@@ -21,6 +21,8 @@ namespace WarOfChampions.EditorTools
         public const string SwordPath = DataFolder + "/Item_Sword_Common.asset";
         public const string ShieldPath = DataFolder + "/Item_Shield_Common.asset";
         public const string BowPath = DataFolder + "/Item_Bow_Common.asset";
+        public const string RulesFolder = "Assets/_Project/Data/Rules";
+        public const string LeadershipRulesPath = RulesFolder + "/Rules_Leadership.asset";
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
@@ -40,6 +42,10 @@ namespace WarOfChampions.EditorTools
         {
             Directory.CreateDirectory(DataFolder);
             Directory.CreateDirectory(ArtFolder);
+            Directory.CreateDirectory(RulesFolder);
+
+            var rules = LoadOrCreate<LeadershipRulesDefinition>(LeadershipRulesPath, out var rulesIsNew);
+            if (rulesIsNew) Set(rules, so => SetIdentity(so, "leadership", "Führung"));
 
             var field = CreateSprite(FieldSpritePath, DrawField(), new Vector2(0.5f, 0f));
             var portrait = CreateSprite(PortraitPath, DrawPortrait(), new Vector2(0.5f, 0.5f));

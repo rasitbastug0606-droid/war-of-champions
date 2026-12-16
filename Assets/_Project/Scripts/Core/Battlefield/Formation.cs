@@ -15,6 +15,10 @@ namespace WarOfChampions.Core.Battlefield
         CapacityReached,
         AlreadyPlaced,
         InvalidFootprint,
+        /// <summary>Nicht genug Führung übrig.</summary>
+        NotEnoughLeadership,
+        /// <summary>Schon so viele mythische oder legendäre Einheiten wie erlaubt.</summary>
+        RarityLimitReached,
     }
 
     /// <summary>Eine aufgestellte Einheit: Ursprung (Ecke mit kleinster Reihe und Spalte) und Größe.</summary>
@@ -55,11 +59,15 @@ namespace WarOfChampions.Core.Battlefield
         public Side Side { get; }
         public int Capacity { get; }
 
-        public Formation(FormationLayout layout, Side side, int capacity)
+        /// <summary>Führungs-Konto. null = ohne Führungs-Limit (z. B. in Tests oder Story-Gegnern ohne Budget).</summary>
+        public LeadershipBudget Leadership { get; }
+
+        public Formation(FormationLayout layout, Side side, int capacity, LeadershipBudget leadership = null)
         {
             Layout = layout ?? throw new System.ArgumentNullException(nameof(layout));
             Side = side;
             Capacity = capacity < 0 ? 0 : capacity;
+            Leadership = leadership;
         }
 
         public int Count => placements.Count;
@@ -85,12 +93,34 @@ namespace WarOfChampions.Core.Battlefield
             return CheckCells(unitId, origin, footprint, checkCapacity: true);
         }
 
-        public PlacementResult Place(int unitId, CellCoord origin, Footprint footprint)
+        public PlacementResult Place(int unitId, CellCoord origin, Footprint footprint) =>
+            Place(unitId, origin, footprint, DefaultEntry());
+
+        /// <summary>Aufstellen mit Führungs-Kosten. Ohne Führungs-Konto wird entry ignoriert.</summary>
+        public PlacementResult Place(int unitId, CellCoord origin, Footprint footprint, LeadershipEntry entry)
         {
-            var result = CanPlace(unitId, origin, footprint);
-            if (result == PlacementResult.Ok) Add(new Placement(unitId, origin, footprint));
+            var result = CanPlace(unitId, origin, footprint, entry);
+            if (result != PlacementResult.Ok) return result;
+            Leadership?.Add(unitId, entry);
+            Add(new Placement(unitId, origin, footprint));
             return result;
         }
+
+        public PlacementResult CanPlace(int unitId, CellCoord origin, Footprint footprint, LeadershipEntry entry)
+        {
+            var result = CanPlace(unitId, origin, footprint);
+            if (result != PlacementResult.Ok || Leadership == null) return result;
+            switch (Leadership.CanAdd(entry))
+            {
+                case LeadershipResult.NotEnoughLeadership: return PlacementResult.NotEnoughLeadership;
+                case LeadershipResult.TooManyMythic:
+                case LeadershipResult.TooManyLegendary: return PlacementResult.RarityLimitReached;
+                default: return PlacementResult.Ok;
+            }
+        }
+
+        private LeadershipEntry DefaultEntry() =>
+            new LeadershipEntry(Leadership?.Rules.CostOf(Rarity.Common, SizeClass.Normal) ?? 1, Rarity.Common);
 
         public PlacementResult Place(int unitId, CellCoord origin) => Place(unitId, origin, Footprint.Single);
 
@@ -100,12 +130,19 @@ namespace WarOfChampions.Core.Battlefield
             if (!placements.TryGetValue(unitId, out var current)) return Place(unitId, newOrigin);
             var result = CheckCells(unitId, newOrigin, current.Footprint, checkCapacity: false);
             if (result != PlacementResult.Ok) return result;
-            Remove(unitId);
+            RemoveCells(unitId);
             Add(new Placement(unitId, newOrigin, current.Footprint));
             return result;
         }
 
         public bool Remove(int unitId)
+        {
+            if (!RemoveCells(unitId)) return false;
+            Leadership?.Remove(unitId);
+            return true;
+        }
+
+        private bool RemoveCells(int unitId)
         {
             if (!placements.TryGetValue(unitId, out var p)) return false;
             foreach (var cell in p.Cells()) occupied.Remove(cell);
@@ -119,6 +156,7 @@ namespace WarOfChampions.Core.Battlefield
             placements.Clear();
             occupied.Clear();
             order.Clear();
+            Leadership?.Clear();
         }
 
         /// <summary>

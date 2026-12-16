@@ -99,9 +99,11 @@ Danach folgt ein **größeres** zentrales Ödland (Spieler- zu Gegnerzone), dess
 | Einheitentyp | Feldgröße | Form |
 |---|---|---|
 | Fußeinheit | 1 Feld | 1×1 |
-| Berittene Einheit (Pferd, Einhorn, Pegasus) | 2 Felder | 1×2 |
-| Kanone/Katapult | 4–6 Felder | 2×2 bis 2×3 |
+| Berittene Einheit (Pferd, Einhorn, Pegasus) | 2 Felder | 2 Richtung Gegner × 1 breit ✅ |
+| Kanone/Katapult/Ballista | 6 Felder | 3 Richtung Gegner (ganze Blocktiefe) × 2 breit ✅ |
 | Große Monster | individuell | 2×2 bis 3×3 |
+
+✅ **Führung (17.12.2026):** Neben dem Platz kostet jede Einheit „Führung“. Kosten je Seltenheit 1/1/2/2/3/4/5 (Gewöhnlich bis Mythisch), Aufschlag Reiter +1, Belagerungswaffe +2, großes Monster +2, eigener Aufschlag je Variante möglich. Startlimit 20, wächst mit dem Spielerlevel. Max. 1 mythische und 3 legendäre Einheiten pro Armee. Gegner nutzen dasselbe Budget. Alles Platzhalter, Balancing später.
 
 ---
 
@@ -135,6 +137,8 @@ Gilt für Einheiten/Varianten **und** Ausrüstung. Jede Rasse kann über alle 7 
 🔹 Automatisches Echtzeit-System, Spieler wirkt über Zusammenstellung & Positionierung.
 
 💡 Tick-basierte Simulation, von der Grafik entkoppelt (wichtig für späteren Multiplayer). Reichweite entscheidet, ob eine Einheit über Ödland-Reihen hinweg angreifen kann oder vorrücken muss – passt zur Block-Struktur aus Abschnitt 6.
+
+✅ **Tod und Anzeige (17.12.2026):** Gestorbene Einheiten spielen eine kurze, unblutige Todesanimation je Truppentyp und verschwinden dann (keine Leichen, spart Leistung). Lebensbalken über den Köpfen. Animationen und Sound im Detail später.
 
 ---
 
