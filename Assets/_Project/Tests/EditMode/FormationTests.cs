@@ -197,6 +197,40 @@ namespace WarOfChampions.Tests
         }
 
         [Test]
+        public void Block_SixRidersAndSixFootSoldiersFillIt()
+        {
+            // Reiter: 1 breit, 2 tief (Richtung Gegner). Ein Block ist 6 breit und 3 tief.
+            var f = new Formation(L, Side.Player, capacity: 12);
+            var rider = new Footprint(width: 1, depth: 2);
+            var block = L.CellsOfBlock(Side.Player, 0).ToList();
+            var rearRow = block.Min(c => c.Row);
+            var id = 0;
+            for (var col = 0; col < 6; col++)
+                Assert.AreEqual(PlacementResult.Ok, f.Place(id++, new CellCoord(rearRow, col), rider), $"Reiter {col}");
+            for (var col = 0; col < 6; col++)
+                Assert.AreEqual(PlacementResult.Ok, f.Place(id++, new CellCoord(rearRow + 2, col)), $"Fußtruppe {col}");
+
+            Assert.AreEqual(12, f.Count);
+            Assert.IsTrue(block.All(c => f.OccupantAt(c) != null), "alle 18 Felder belegt");
+            Assert.AreEqual(PlacementResult.CapacityReached, f.Place(99, new CellCoord(0, 0)));
+        }
+
+        [Test]
+        public void Catapult_TwoDeepThreeWideUsesSixCells()
+        {
+            var f = new Formation(L, Side.Player, 10);
+            var catapult = new Footprint(width: 3, depth: 2);
+            Assert.AreEqual(6, catapult.CellCount);
+            Assert.AreEqual(PlacementResult.Ok, f.Place(1, new CellCoord(0, 0), catapult));
+            Assert.AreEqual(6, L.CellsOfBlock(Side.Player, 3).Count(c => f.OccupantAt(c) == 1));
+            // Ein zweites passt daneben, ein drittes nicht mehr in dieselben zwei Reihen.
+            Assert.AreEqual(PlacementResult.Ok, f.Place(2, new CellCoord(0, 3), catapult));
+            Assert.AreEqual(PlacementResult.Occupied, f.Place(3, new CellCoord(0, 1), catapult));
+            // Ab der vordersten Blockreihe (2) würde es in die Ödland-Reihe (3) ragen.
+            Assert.AreEqual(PlacementResult.NotPlaceable, f.Place(4, new CellCoord(2, 0), catapult));
+        }
+
+        [Test]
         public void Mirrored_PutsSameFormationOnEnemySide()
         {
             var f = new Formation(L, Side.Player, 10);
