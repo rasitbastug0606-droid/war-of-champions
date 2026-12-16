@@ -1,0 +1,203 @@
+# PRD: War of Champions
+
+**Version:** 0.2 (Entscheidungen vom 16.12.2026 eingetragen)
+**Stand:** 16.12.2026
+**Rollen:** Rasit = Management (entscheidet). Claude = Macher (setzt um, schlägt vor, prüft).
+**Grundlage:** `GDD-War-of-Champions.md` v0.3, `HANDOFF-SUMMARY.md`, Entscheidungen vom 16.12.2026
+
+> **Was ist ein PRD?** Ein „Product Requirements Document" sagt, **was** wir bauen, **für wen**, **was zuerst** kommt und **wann ein Schritt fertig ist**. Das GDD beschreibt das Spiel im Detail. Das PRD ist unser Bauplan mit Checkpoints.
+>
+> Legende: ✅ entschieden · 💡 Vorschlag von Claude · ❓ offene Frage an Rasit
+
+---
+
+## 1. Ziel
+
+Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventuell **Steam**. Der Spieler sammelt Einheiten aus 8 Rassen, rüstet sie mit sichtbarer Ausrüstung aus, stellt sie in einer Grabenformation auf und schaut zu, wie die Schlacht automatisch abläuft.
+
+**Erstes großes Ziel (MVP / „Menschen-Prototyp"):** Ein spielbarer Kampf auf dem Handy. Menschen gegen Menschen, auf der echten Formation, mit automatischem Kampf und Sieg/Niederlage.
+
+## 2. Zielgruppe
+
+- Handy-Spieler, die Sammeln und Taktik mögen (Fans von Auto-Battlern, Pack-Öffnen wie in FIFA Ultimate Team, Sammeln wie in Genshin Impact).
+- Kurze Sessions: ein Kampf soll in wenigen Minuten vorbei sein. 💡
+- Keine Energie, keine Leben: beliebig oft wiederholen. ✅
+
+## 3. Umfang
+
+### Im MVP (Menschen-Prototyp)
+- 1 Rasse: **Mensch**, 3 Seltenheitsstufen (💡 Gewöhnlich, Ungewöhnlich, Selten).
+- Die Rolle entsteht durch die Ausrüstung: ein Mensch mit Schwert und Schild wird zum Nahkämpfer, mit Bogen zum Fernkämpfer. ✅ Für den MVP reichen 2 bis 3 einfache Waffen (💡 Schwert, Schild, Bogen), noch ohne sichtbaren Sprite-Wechsel.
+- Querformat. ✅
+- Die echte Formation: pro Seite **4 Blöcke à 3×6 = 18 Felder** hintereinander, Gegner gespiegelt. ✅
+- Einheiten per Ziehen auf Felder setzen. Alle Blöcke sind frei bestückbar, auch Nahkämpfer ganz hinten. ✅ Nicht alle Felder müssen voll sein. ✅
+- Automatischer Echtzeitkampf, Ergebnis Sieg oder Niederlage. ✅
+- Platzhalter-Grafik (einfache Pixel-Figuren reichen).
+- Läuft als Test-App (APK) auf Rasits Android-Handy.
+
+### Später (nicht im MVP)
+- Attribute, Elemente und Ausrüstung mit sichtbarem Wechsel am Sprite
+- Rassen 2 bis 8, mehr Varianten, alle 7 Seltenheitsstufen
+- Größensystem (Reiter 1×2, Kanonen 2×2 bis 2×3, Monster bis 3×3)
+- Belagerungswaffen (Katapult, Ballista, Kanone) als Gerät, das von einer Einheit (z. B. einem Menschen) bedient wird ✅
+- Story-Modus mit Kapiteln
+- Inventar, Packs/Truhen, Converter
+- Balancing, Play-Store-Veröffentlichung
+- Multiplayer (Architektur wird **jetzt schon** darauf vorbereitet) ✅
+- Ödland-Design je Map, Kapitel oder Online-Modus, eventuell als Cosmetic pro Spieler ✅
+
+## 4. Anforderungen
+
+### Spiel (funktional)
+| # | Anforderung | Status |
+|---|---|---|
+| F1 | 8 Rassen mit unterschiedlich vielen Varianten | ✅ (MVP: nur Mensch) |
+| F1b | Rolle (Ritter, Bogenschütze …) ist keine Variante, sondern ergibt sich aus der Ausrüstung | ✅ |
+| F1c | Belagerungswaffen werden von einer Einheit bedient | ✅ (nach MVP) |
+| F2 | 7 Seltenheitsstufen für Einheiten und Ausrüstung | ✅ (MVP: 3 aktiv) |
+| F3 | Attribute STR, INT, RES, DEX | ✅ |
+| F4 | Elemente hängen an Variante und Seltenheit, nicht an der Rasse | ✅ |
+| F5 | Formation: 4 Blöcke à 3×6 pro Seite, gespiegelt, alle Blöcke frei bestückbar | ✅ |
+| F6 | Ödland in der Mitte ist nur Optik und austauschbar | ✅ |
+| F7 | Wie viele Felder man füllen kann, hängt von den eigenen Einheiten ab | ✅ |
+| F8 | Kampf läuft automatisch, Spieler wirkt nur über Aufstellung und Auswahl | ✅ |
+| F9 | Keine Energie, keine Leben | ✅ |
+| F10 | Converter als Kernsystem | ✅ (nach MVP) |
+
+### Technik (nicht-funktional)
+| # | Anforderung |
+|---|---|
+| T1 | Alle Spieldaten (Rassen, Varianten, Items, Werte) liegen als Daten vor (ScriptableObjects), nicht im Code. Neue Inhalte ohne Code-Änderung. |
+| T2 | Die Kampfsimulation ist reines C#, ohne Unity-Abhängigkeit, deterministisch (gleicher Start = gleiches Ergebnis), mit Tests. Wichtig für späteren Multiplayer. |
+| T3 | Simulation und Grafik sind getrennt. Die Grafik spielt nur ab, was die Simulation berechnet. 💡 ca. 10 Ticks pro Sekunde |
+| T4 | Flüssig auf einem Mittelklasse-Android-Handy. 💡 Ziel 60 FPS, Minimum 30 FPS |
+| T5 | Offline spielbar. Spielstand lokal gespeichert. |
+| T6 | Keine Passwörter, API-Schlüssel oder Signier-Schlüssel im Git-Repo. |
+
+## 5. Werkzeuge und Technik (Empfehlung)
+
+| Was | Empfehlung | Warum |
+|---|---|---|
+| Engine | **Unity 6.7 LTS** (aktuelle Langzeit-Version) | Stark für 2D und Android, riesige Community, KI kennt Unity sehr gut. „LTS" = 2 Jahre Fehlerbehebungen. |
+| Sprache | **C#** | Die Sprache von Unity, daran führt kein Weg vorbei. |
+| Render-Vorlage | **Universal 2D (URP)** | Offizielle 2D-Vorlage, gut für Pixel-Art und Handys. |
+| Code-Editor | **Visual Studio Community 2022** (kostenlos) oder **VS Code** mit Unity-Erweiterung | Visual Studio wird vom Unity Hub direkt mitinstalliert, am einfachsten. |
+| Versionskontrolle | **Git** + **Git LFS** | Git speichert jeden Stand (Checkpoint) und man kann jederzeit zurück. Git LFS ist nötig für große Dateien wie Bilder und Sounds. |
+| Online-Ablage | **GitHub**, privates Repository | Sicherung in der Cloud, Grundlage für Reviews und Automatisierung. |
+| Tests | **Unity Test Framework** | Automatische Prüfung, dass die Kampflogik stimmt. |
+| Pixel-Grafik | 💡 **Aseprite** (ca. 20 €) oder **LibreSprite** (kostenlos) | Standard-Werkzeuge für Pixel-Art und Animationen. |
+| Docker | **Nicht nötig** | Docker braucht man für Server. Ein Unity-Handyspiel läuft ohne. Erst beim Multiplayer-Server wird es wieder interessant. |
+| Automatisierung | 💡 später **GitHub Actions** mit **GameCI** | Baut und testet automatisch bei jedem Push. Lohnt sich erst nach dem MVP. |
+
+**Git vs. GitHub, kurz erklärt:** Git ist das Programm auf deinem PC, das alle Versionen speichert. GitHub ist die Webseite, auf der diese Versionen als Backup liegen und geteilt werden können. Wir brauchen beides.
+
+## 6. Arbeitsablauf pro Checkpoint ✅
+
+```
+1. PRD lesen      → Welcher Checkpoint ist dran? Was sind die Abnahmekriterien?
+2. Umsetzen       → Claude baut den Checkpoint.
+3. Prüfen         → Tests laufen lassen + Review (Code-Qualität UND Sicherheit).
+4. Abnahme        → Rasit schaut drauf (kurz testen oder Screenshot) und sagt OK.
+5. Commit         → Git-Commit mit klarer Nachricht, Push zu GitHub.
+6. PRD abhaken    → Checkpoint als erledigt markieren.
+```
+
+**Was das Sicherheits-Review prüft:**
+- Keine Geheimnisse im Repo (Passwörter, Schlüssel, Keystore für den Play Store).
+- Nur vertrauenswürdige Pakete und Assets (Unity Package Manager, Asset Store).
+- Keine unnötigen Android-Berechtigungen.
+- Spielstand-Dateien werden sauber gelesen (kaputte Datei darf das Spiel nicht abstürzen lassen).
+- Später bei Multiplayer: der Server entscheidet, nicht das Handy (Schutz gegen Schummeln).
+
+💡 **Weitere Empfehlungen zum Ablauf:**
+- **Ein Checkpoint = ein Commit** (oder wenige). Kleine Schritte, damit man leicht zurück kann.
+- **Branches:** 💡 Für jeden Checkpoint ein eigener Zweig (`cp-03-datenmodell`), danach Zusammenführen in `main` per Pull Request. So bleibt `main` immer lauffähig.
+- **Tags** für Meilensteine (z. B. `v0.1-menschen-prototyp`).
+- **CLAUDE.md** im Projekt: kurze Regeln für Claude, damit jede neue Sitzung gleich weiß, wie wir arbeiten.
+- **Backup:** GitHub ist das Backup. Nach jedem Checkpoint pushen.
+
+## 7. Checkpoints
+
+### Phase 0: Einrichtung
+
+**CP-00: Werkzeuge installieren** ✅ erledigt 16.12.2026
+- Git und Git LFS installieren, Git mit Name und E-Mail einrichten.
+- Unity Hub + Unity 6.7 LTS mit Modul „Android Build Support" (inkl. SDK/NDK/OpenJDK) und Visual Studio.
+- GitHub-Konto prüfen, privates Repository „war-of-champions" anlegen.
+- **Fertig, wenn:** `git --version` und `git lfs version` antworten, Unity Hub zeigt 6.7 LTS mit Android-Modul, leeres GitHub-Repo existiert.
+
+**CP-01: Repository einrichten** ✅ erledigt 16.12.2026
+- Ordnerstruktur: `docs/` (GDD, Handoff, PRD), Unity-Projekt im Hauptordner.
+- `.gitignore` für Unity (Library, Temp, Builds usw. nicht hochladen).
+- `.gitattributes` für Git LFS (png, psd, aseprite, wav, mp3 …).
+- `CLAUDE.md` mit Projektregeln.
+- **Fertig, wenn:** Erster Commit ist auf GitHub, keine Unity-Müllordner im Repo, Bilder laufen über LFS.
+
+**CP-02: Unity-Projekt anlegen**
+- Projekt mit Vorlage „Universal 2D".
+- Pixel-Art-Einstellungen (kein Weichzeichnen, Pixel Perfect Camera).
+- Build-Ziel Android, App-Name und Paket-ID gesetzt.
+- **Fertig, wenn:** Leere Szene startet im Editor ohne Fehler und eine leere Test-App lässt sich auf Rasits Handy installieren.
+
+### Phase 1: Menschen-Prototyp (MVP)
+
+**CP-03: Datenmodell**
+- Grundbausteine als Daten: Seltenheit (7 Stufen), Element, Attribute (STR/INT/RES/DEX), Rasse, Variante, Werte pro Seltenheit, Item mit Ausrüstungsplätzen (Waffe, Schild …).
+- **Fertig, wenn:** Man im Unity-Editor eine neue Rasse/Variante per Rechtsklick anlegen kann und automatische Tests für die Werte grün sind.
+
+**CP-04: Menschen-Inhalte und erste Waffen**
+- Rasse Mensch mit 3 Seltenheitsstufen und Startwerten.
+- Erste Ausrüstung: Schwert, Schild, Bogen. Die Waffe bestimmt Reichweite und Schadensart.
+- Platzhalter-Sprites.
+- **Fertig, wenn:** Ein Mensch mit Schwert und Schild sich im Test wie ein Nahkämpfer verhält und ein Mensch mit Bogen wie ein Fernkämpfer.
+
+**CP-05: Formationsraster (Logik)**
+- Raster als reines C#: 4 Blöcke à 3×6 pro Seite, Trennreihen, Ödland in der Mitte, Gegner gespiegelt.
+- Regeln: Feld frei/belegt, nicht auf Ödland setzen, Kapazität = eigene Einheiten.
+- **Fertig, wenn:** Tests prüfen Feldzahl (72 pro Seite), Spiegelung, Platzierungsregeln, alles grün.
+
+**CP-06: Formation anzeigen und aufstellen**
+- Raster auf dem Bildschirm, Einheiten per Finger ziehen und ablegen, wieder entfernen.
+- **Fertig, wenn:** Rasit kann auf dem Handy eine Aufstellung bauen. Ungültige Felder werden abgelehnt.
+
+**CP-07: Kampfsimulation (Logik)**
+- Reines C#, Tick-Schleife, Zielwahl (z. B. nächster Gegner), Bewegen, Angreifen, Sterben, Sieg/Niederlage.
+- Reichweite entscheidet: über Ödland schießen oder vorrücken.
+- **Fertig, wenn:** Tests zeigen: gleicher Start ergibt immer dasselbe Ergebnis, ein Kampf endet immer (kein Endlos-Kampf).
+
+**CP-08: Kampf anzeigen**
+- Die Grafik spielt den Kampf ab: Laufen, Angriff, Treffer, Tod, einfache Lebensbalken.
+- Ergebnis-Bildschirm mit Sieg/Niederlage und „Nochmal".
+- **Fertig, wenn:** Ein kompletter Kampf läuft auf dem Handy flüssig von Anfang bis Ende.
+
+**CP-09: Meilenstein Menschen-Prototyp**
+- Feste Gegner-Aufstellung, ein einfaches Menü (Aufstellen → Kampf → Ergebnis).
+- Review der ganzen Phase, Git-Tag `v0.1-menschen-prototyp`.
+- **Fertig, wenn:** Rasit spielt 5 Kämpfe hintereinander auf dem Handy ohne Absturz und sagt „passt".
+
+### Phase 2 und später (werden vor Beginn in kleine Checkpoints zerlegt)
+| Phase | Inhalt |
+|---|---|
+| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel |
+| 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
+| 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
+| 5 | Story-Modus und Kapitel |
+| 6 | Inventar, Packs/Truhen, Converter |
+| 7 | Balancing, Feinschliff, Play-Store-Vorbereitung |
+| 8 | Mehr Inhalte per Update, Multiplayer |
+
+## 8. Entscheidungen vom 16.12.2026 ✅
+
+- Claude darf Git, Git LFS, Unity und alles Nötige installieren.
+- Privates GitHub-Repo „war-of-champions“ wird angelegt.
+- Querformat.
+- Alle 4 Blöcke frei bestückbar (z. B. Nahkämpfer hinten als Taktik).
+- Rollen kommen aus der Ausrüstung, nicht aus Varianten. Belagerungswaffen werden von Einheiten bedient.
+
+## 9. Offene Fragen ❓
+
+1. **Trennreihen:** Bleibt zwischen den Blöcken je 1 Reihe Ödland (1×6), in der man nichts platzieren kann?
+2. **Ödland in der Mitte:** Wie viele Reihen breit im MVP? 💡 Vorschlag: 4.
+3. **Varianten:** Was ist dann eine Variante bei Menschen? 💡 Vorschlag: Herkunft/Volk mit eigenen Grundwerten und Elementen (z. B. Nordmensch mit Eis-Resistenz, Wüstenmensch mit Feuer). Für den MVP reicht 1 Variante.
+4. **Bezahlung (später):** Packs nur mit Spielwährung oder auch mit echtem Geld? Echtgeld-Lootboxen haben in manchen Ländern Regeln.
+5. **Grafik (später):** Wer macht die Pixel-Art (du, KI-Tools, Asset-Packs, Künstler)?

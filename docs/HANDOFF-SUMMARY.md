@@ -1,0 +1,101 @@
+# War of Champions – Full Handoff Summary
+
+Everything discussed so far in the claude.ai Project "War of Champions", in order.
+Source chat: "Spieleentwurf mit Cloudie" (13 Nov 2026) – https://claude.ai/chat/5272ab9b-f984-4dff-bfd7-9e8ca10706a3
+Main design doc: `GDD-War-of-Champions.md` (version 0.3, written in German) – lives in this folder and in the Project as `claude/GDD-War-of-Champions.md`.
+
+---
+
+## 1. The project in one paragraph
+
+"War of Champions" is a fantasy tactics / collection auto-battler for **Android (Google Play Store) first, Steam later maybe**. Built in **Unity**, solo developer, heavily AI-assisted, **pixel-art style** with simple battle animations. The player collects units from **8 races** (each with variants), equips them with **visible** gear (weapons, armor, mounts, accessories), places them on a **trench-style grid formation**, and watches **automatic real-time battles**. Progress through a **story campaign** (chapters across all race realms), a **7-tier rarity system**, a **pack/loot collecting feel** (like FIFA Ultimate Team packs / Genshin Impact banners), and a **converter** that recycles unwanted units/items into better ones. Multiplayer is planned for later, so the architecture must allow it from the start.
+
+## 2. How the conversation went (chronological)
+
+1. **Model question.** User asked which Claude model to use. Answer: a fast model for the back-and-forth design work, switch to Opus for hard code/architecture. Agreed to treat it as a long multi-phase project.
+2. **Platform.** Play Store first, maybe Steam later → mobile-first, port-friendly.
+3. **Original design prompt.** User pasted a long prompt describing the full idea. (That pasted text can't be retrieved from the chat anymore – its contents are reflected in GDD v0.1 below.)
+4. **GDD v0.1 created** with Claude's proposals (see section 5 – some still useful as reference) and 4 open questions.
+5. **User decisions, round 1:**
+   - Formation is an important part of the game; animations don't need to be complex; pixel graphics.
+   - Formation described as a "trench formation": 3 rows × 6 troops, then a free strip where nothing can be placed, then 3×6 again. Mentioned "16×4".
+   - Claude should define race attributes using common fantasy/gaming conventions; some races may be stronger, but **scaling must be fair and rise with rarity**; every race exists in several rarities and strengths.
+   - **Full elemental system** (ice etc.) tied to magic and weapon types, with resistances per race/damage type.
+   - **No energy/lives system** – players can retry a level as often as they want.
+   - Work **meticulously step by step**, explain more, and **ask the user questions** along the way.
+6. **GDD v0.2** written.
+7. **User decisions, round 2:**
+   - "4×16" is **one side**; the enemy has the same on the other side.
+   - Player does **not** have to fill all fields – how many they can fill depends on how many units they own/unlocked in the inventory.
+   - **Rarity expanded to 7 tiers:** Common, Uncommon, Rare, Very Rare, Epic, Legendary, Mythic.
+   - Between each 3×6 battle block there is **one free 1×6 row** (wasteland, nothing placeable), then the next 3×6 block, etc. – **4 blocks**. In the middle between player and enemy a larger **wasteland**, proportional, e.g. **4 or 6** rows. Enemy side (story mode or future online mode) mirrors the player side.
+   - **Not every race needs an element.** Races get **variants** (e.g. Wood Elf → Nature, Snow Elf → Ice). Elements/attributes can depend on **rarity** (e.g. Demons can bring Fire and also Darkness at higher rarity). Add mythic and legendary races/variants.
+   - **Variant count per race can differ** (e.g. 10 Orcs, 9 Humans, 12 Demons) as long as it's balanced. Can be complex – it should increase collecting fun. Optimizations later.
+   - Add lots of **weapons, bows, magic staffs, swords, catapults, horses, armor of all kinds and rarities** for a strong pack/collection factor.
+   - Unwanted items go into the **converter/recycler** to be turned into better game elements.
+8. **GDD v0.3** written (current version). Only one open item left (see section 4).
+
+## 3. Confirmed decisions (✅)
+
+| Topic | Decision |
+|---|---|
+| Platform | Android / Google Play first, Steam port possible later |
+| Engine | Unity |
+| Art style | Pixel art, simple battle animations |
+| Races | 8: Orc, Human, Elf, Dwarf, Demon, Angel, Undead, Monster/Beasts |
+| Variants | Each race has variants; counts differ per race; variants can differ per rarity |
+| Elements | Not fixed per race; attached to variant + rarity; purely physical units allowed |
+| Resistances | Full elemental resistance system, per damage type |
+| Rarity | 7 tiers: Common → Uncommon → Rare → Very Rare → Epic → Legendary → Mythic (units AND equipment) |
+| Equipment | Large variety in every category and rarity (pack/collection feel) |
+| Visible gear | Equipment changes how the unit looks (layered sprites) |
+| Formation | Each side has its own zone; filling all fields is not required; capacity is limited by owned units |
+| Battle | Automatic real-time; player influences via composition + positioning |
+| Campaign | Chapters through all race realms; **no energy/lives system**, unlimited retries |
+| Converter | Core system – recycle duplicates/unwanted into other, possibly rarer, things |
+| Working style | Step by step, meticulous, explain, ask questions rather than assume |
+
+## 4. Open items (⚠️) – resolve before writing grid code
+
+1. **Formation exact numbers.** Current interpretation: per side **4 blocks of 3 rows × 6 columns (18 cells each = 72 placeable cells)**, each block separated by **1 wasteland row (1×6)**, then a **central wasteland of 4–6 rows**, enemy side mirrored.
+   - ⚠️ Inconsistency to clarify: the user said "4×16" and "16 Kästchen" per block, but 3×6 = 18. Confirm whether blocks are 3×6 (18) or something else.
+   - Is the central wasteland a fixed value (e.g. 4) or configurable per game mode (story vs. online)?
+   - Which direction do rows run relative to the enemy (are blocks stacked front-to-back toward the enemy)?
+2. Not yet worked out (were planned as next steps): full attribute table per race × variant × 7 rarities; element list final mapping; converter exchange rates; drop rates/pack odds; damage formulas.
+
+## 5. Earlier proposals from GDD v0.1/v0.2 (NOT confirmed – reference only)
+
+- **Base stats (Common, 1–10 scale):** Orc 9/3/6/3 · Human 5/7/4/7 · Elf 3/9/3/9 · Dwarf 8/4/8/2 · Demon 7/7/5/5 (−30% RES vs Holy) · Angel 6/8/6/6 (weak to human banish abilities) · Undead 5/6/2/4 (lifesteal, revive, immune to poison/fear) · Monsters individual. (Order: STR/INT/RES/DEX)
+- **Formulas:** Melee = weapon base × (1 + STR/50) · Ranged = weapon base × (1 + DEX/50) · Crit chance = DEX × 0.5% · Mana = INT × 10 · Spell = spell base × (1 + INT/50) · Damage reduction = RES_type / (RES_type + 100).
+- **Rarity effect:** moderate raw stat increase (~+8% per tier), stronger effect via extra abilities at Epic+ so "rarer ≠ always better".
+- **Battle sim:** tick-based, ~10 ticks/sec, deterministic, decoupled from rendering (server can recompute for fair PvP later). Targeting: nearest / lowest HP / row priority. Range decides whether a unit can attack across wasteland or must advance.
+- **Size system:** foot 1×1 · mounted 1×2 · cannon/catapult 2×2–2×3 · big monsters 2×2–3×3; bigger units get range/AoE/blocker bonuses.
+- **Equipment slots:** weapon · armor · helmet · mount · 1–2 accessories; stat minimums (e.g. heavy armor needs STR ≥ X).
+- **Chests:** loot pool per chapter theme (dwarf chapter drops dwarf-related items), weighted by rarity.
+- **Converter (old 5-tier numbers, to be recalculated for 7 tiers):** 5 Common → 1 Uncommon, 5 → Rare, 8 → Epic, 10 → Legendary; cross-race costs more and gives random result in same role class; gold cost + time limit as abuse protection.
+- **Element start list:** Physical · Fire · Ice · Nature · Arcane · Holy · Curse/Dark · Earth/Metal.
+- **Scope advice:** big vision is fine, but first playable version should start small (2–3 variants per race, ~3 active rarities) and expand via updates.
+
+## 6. Planned development order
+
+1. Project setup + data model (incl. variant & rarity layers)
+2. One race (Human) with 1–2 variants as vertical prototype
+3. Grid placement (final formation)
+4. Battle simulation (tick loop)
+5. Attributes, elements & equipment incl. visual swap
+6. Races 2–8 with a small first variant selection
+7. Size system: mounts, siege weapons, monsters
+8. Story mode & chapter structure
+9. Inventory, pack/loot system, converter (final numbers)
+10. Balancing, polish, Play Store prep
+11. Later: more variants/rarities per update, multiplayer
+
+## 7. Files
+
+| File | What it is |
+|---|---|
+| `GDD-War-of-Champions.md` | The Game Design Document v0.3 (German) – the source of truth |
+| `HANDOFF-SUMMARY.md` | This summary (English) |
+| `CLAUDE-CODE-PROMPT.md` | Ready-to-paste starting prompt for Claude Code |
+
+No code, Unity project, art or other files exist yet.
