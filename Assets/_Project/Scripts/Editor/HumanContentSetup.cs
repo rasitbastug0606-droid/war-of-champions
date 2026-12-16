@@ -26,6 +26,13 @@ namespace WarOfChampions.EditorTools
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
+        public const string SwordsmanSpritePath = ArtFolder + "/Human_Field_SwordShield.png";
+        public const string ArcherSpritePath = ArtFolder + "/Human_Field_Bow.png";
+
+        private static readonly Color32 Steel = new Color32(0xC8, 0xD0, 0xE0, 0xFF);
+        private static readonly Color32 Wood = new Color32(0x9A, 0x62, 0x34, 0xFF);
+        private static readonly Color32 BowString = new Color32(0xE8, 0xE0, 0xC8, 0xFF);
+        private static readonly Color32 ShieldRed = new Color32(0xB2, 0x3A, 0x48, 0xFF);
 
         // Eclipse-Court-Palette (Platzhalter).
         private static readonly Color32 Outline = new Color32(0x1B, 0x16, 0x2A, 0xFF);
@@ -49,6 +56,8 @@ namespace WarOfChampions.EditorTools
 
             var field = CreateSprite(FieldSpritePath, DrawField(), new Vector2(0.5f, 0f));
             var portrait = CreateSprite(PortraitPath, DrawPortrait(), new Vector2(0.5f, 0.5f));
+            CreateSprite(SwordsmanSpritePath, DrawSwordsman(), new Vector2(0.5f, 0f));
+            CreateSprite(ArcherSpritePath, DrawArcher(), new Vector2(0.5f, 0f));
 
             var race = LoadOrCreate<RaceDefinition>(RacePath, out var raceIsNew);
             if (raceIsNew)
@@ -173,8 +182,46 @@ namespace WarOfChampions.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
+        /// <summary>Mensch mit Schwert (rechts) und Schild (links): Nahkämpfer.</summary>
+        private static Texture2D DrawSwordsman()
+        {
+            var t = DrawBody();
+            Fill(t, 13, 10, 13, 18, Steel);  // Klinge
+            Fill(t, 12, 10, 14, 10, Gold);   // Parierstange
+            Fill(t, 13, 8, 13, 9, Wood);     // Griff
+            Fill(t, 0, 8, 3, 14, ShieldRed); // Schild
+            Fill(t, 0, 11, 3, 11, Gold);
+            Fill(t, 1, 8, 2, 14, ShieldRed);
+            Set(t, 1, 11, Gold);
+            AddOutline(t);
+            t.Apply();
+            return t;
+        }
+
+        /// <summary>Mensch mit Bogen: Fernkämpfer.</summary>
+        private static Texture2D DrawArcher()
+        {
+            var t = DrawBody();
+            Fill(t, 14, 9, 14, 17, Wood);    // Bogen
+            Set(t, 13, 8, Wood);
+            Set(t, 13, 18, Wood);
+            Fill(t, 12, 9, 12, 17, BowString);  // Sehne
+            Fill(t, 5, 12, 6, 15, Wood);     // Köcher auf dem Rücken
+            AddOutline(t);
+            t.Apply();
+            return t;
+        }
+
         /// <summary>Feld-Sprite 16×24: kleine, klare Silhouette.</summary>
         private static Texture2D DrawField()
+        {
+            var t = DrawBody();
+            AddOutline(t);
+            t.Apply();
+            return t;
+        }
+
+        private static Texture2D DrawBody()
         {
             var t = NewTexture(16, 24);
             Fill(t, 5, 0, 6, 1, Outline);   // Stiefel
@@ -194,8 +241,6 @@ namespace WarOfChampions.EditorTools
             Fill(t, 10, 17, 10, 19, Hair);
             Set(t, 7, 18, Outline);         // Augen
             Set(t, 9, 18, Outline);
-            AddOutline(t);
-            t.Apply();
             return t;
         }
 
