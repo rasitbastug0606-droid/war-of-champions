@@ -9,7 +9,7 @@ namespace WarOfChampions.Data
     /// Die Waffe bestimmt Reichweite und Schadensart und damit die Rolle der Einheit.
     /// </summary>
     [CreateAssetMenu(fileName = "Gegenstand", menuName = "War of Champions/Gegenstand", order = 2)]
-    public class ItemDefinition : GameDefinition, IEquipment
+    public class ItemDefinition : GameDefinition, IItemStats
     {
         [SerializeField] private EquipmentSlot slot;
         [SerializeField] private Rarity rarity;

@@ -111,6 +111,38 @@ namespace WarOfChampions.Tests
         }
     }
 
+    public class CombatProfileTests
+    {
+        private class FakeStatsItem : IItemStats
+        {
+            public EquipmentSlot Slot { get; set; }
+            public bool IsTwoHandedWeapon => Weapon.twoHanded;
+            public Attributes BonusAttributes { get; set; }
+            public WeaponStats Weapon { get; set; }
+            public IReadOnlyList<ElementResistance> Resistances { get; set; } = new ElementResistance[0];
+        }
+
+        [Test]
+        public void Profile_AddsAttributesAndResistancesFromUnitAndItems()
+        {
+            var loadout = new Loadout<FakeStatsItem>();
+            loadout.Equip(new FakeStatsItem
+            {
+                Slot = EquipmentSlot.Armor,
+                BonusAttributes = new Attributes(0, 0, 5, 0),
+                Resistances = new[] { new ElementResistance(Element.Fire, 10) },
+            });
+            var profile = CombatProfile.Build(new Attributes(10, 10, 10, 10),
+                new[] { new ElementResistance(Element.Fire, 5), new ElementResistance(Element.Ice, 20) }, loadout);
+
+            Assert.AreEqual(new Attributes(10, 10, 15, 10), profile.Attributes);
+            Assert.AreEqual(15, profile.ResistanceAgainst(Element.Fire));
+            Assert.AreEqual(20, profile.ResistanceAgainst(Element.Ice));
+            Assert.AreEqual(0, profile.ResistanceAgainst(Element.Holy));
+            Assert.IsTrue(profile.IsMelee, "ohne Waffe Nahkampf");
+        }
+    }
+
     public class LoadoutTests
     {
         private class FakeItem : IEquipment

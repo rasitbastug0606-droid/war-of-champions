@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 663470a597a0b9445b28530b3d588cf1, type: 3}
+  m_Name: Variant_StandardHuman
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.UnitVariantDefinition
+  id: standard_human
+  displayName: Standardmensch
+  race: {fileID: 11400000, guid: 0035a39d50bfc054bb3426716fa65fed, type: 2}
+  description: "Der gew\xF6hnliche Mensch aus dem Kernland."
+  baseRarity: 0
+  portrait: {fileID: -4689918441678407372, guid: 4645d5d5fda7639449a4dbc2b008817b, type: 3}
+  fieldSprite: {fileID: -7686834456948882207, guid: cfc97fc29723d844992777a89189364f, type: 3}
+  overrideFootprint: 0
+  footprint:
+    width: 1
+    depth: 1
+  tiers:
+  - rarity: 0
+    bonusAttributes:
+      strength: 0
+      intelligence: 0
+      resilience: 0
+      dexterity: 0
+    elements: 
+    resistances: []
+  - rarity: 1
+    bonusAttributes:
+      strength: 2
+      intelligence: 2
+      resilience: 2
+      dexterity: 2
+    elements: 
+    resistances: []
+  - rarity: 2
+    bonusAttributes:
+      strength: 4
+      intelligence: 4
+      resilience: 4
+      dexterity: 4
+    elements: 
+    resistances: []
