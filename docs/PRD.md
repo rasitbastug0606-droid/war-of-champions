@@ -133,7 +133,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - `CLAUDE.md` mit Projektregeln.
 - **Fertig, wenn:** Erster Commit ist auf GitHub, keine Unity-Müllordner im Repo, Bilder laufen über LFS.
 
-**CP-02: Unity-Projekt anlegen** ✅ erledigt 16.12.2026
+**CP-02: Unity-Projekt anlegen** ✅ erledigt 17.12.2026
 - Projekt mit Vorlage „Universal 2D".
 - Pixel-Art-Einstellungen (kein Weichzeichnen, Pixel Perfect Camera).
 - Build-Ziel Android, App-Name und Paket-ID gesetzt.
