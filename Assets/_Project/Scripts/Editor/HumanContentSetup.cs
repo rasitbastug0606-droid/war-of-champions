@@ -173,6 +173,7 @@ namespace WarOfChampions.EditorTools
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 var settings = new TextureImporterSettings();
                 importer.ReadTextureSettings(settings);
+                settings.spriteMode = (int)SpriteImportMode.Single;
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;
                 settings.spritePivot = pivot;
                 importer.SetTextureSettings(settings);

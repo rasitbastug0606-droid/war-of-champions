@@ -34,6 +34,22 @@ namespace WarOfChampions.EditorTools
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
+        /// <summary>Windows-Testversion nur für Vorschaubilder am PC (nicht zum Verteilen).</summary>
+        public static void BuildWindowsPreview()
+        {
+            var output = GetArg("-buildOutput") ?? "Builds/Windows/WarOfChampions.exe";
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EnabledScenes(),
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.Development,
+            });
+            Debug.Log($"[BuildScript] {report.summary.result}: {output}");
+            if (Application.isBatchMode)
+                EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         /// <summary>Alle aktivierten Szenen aus den Build Settings, die erste ist die Start-Szene.</summary>
         private static string[] EnabledScenes()
         {

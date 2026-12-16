@@ -359,6 +359,24 @@ namespace WarOfChampions.Game
             }
         }
 
+        /// <summary>Beispiel für Vorschaubilder: vorne Schwertkämpfer, im zweiten Block Bogenschützen.</summary>
+        public void PlaceExampleForPreview()
+        {
+            foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 0))
+                if (cell.Row >= 13 && Remaining(0) > 0) PlaceNew(0, cell);
+            if (roster.Count > 1)
+                foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 1))
+                    if (cell.Row == 9 && Remaining(1) > 0) PlaceNew(1, cell);
+            SelectInfo(0);
+            RefreshAll();
+        }
+
+        private void PlaceNew(int type, CellCoord cell)
+        {
+            var id = nextUnitId++;
+            if (formation.Place(id, cell) == PlacementResult.Ok) unitType[id] = type;
+        }
+
         // ---------- Anzeige ----------
 
         private int Remaining(int type)
