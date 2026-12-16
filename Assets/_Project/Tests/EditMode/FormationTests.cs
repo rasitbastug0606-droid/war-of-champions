@@ -216,18 +216,20 @@ namespace WarOfChampions.Tests
         }
 
         [Test]
-        public void Catapult_TwoDeepThreeWideUsesSixCells()
+        public void Catapult_FullBlockDepthTwoWide_ThreeFillABlock()
         {
+            // Belagerungswaffe: ganze Blocktiefe (3 Richtung Gegner) × 2 breit = 6 Felder.
             var f = new Formation(L, Side.Player, 10);
-            var catapult = new Footprint(width: 3, depth: 2);
+            var catapult = new Footprint(width: 2, depth: 3);
             Assert.AreEqual(6, catapult.CellCount);
-            Assert.AreEqual(PlacementResult.Ok, f.Place(1, new CellCoord(0, 0), catapult));
-            Assert.AreEqual(6, L.CellsOfBlock(Side.Player, 3).Count(c => f.OccupantAt(c) == 1));
-            // Ein zweites passt daneben, ein drittes nicht mehr in dieselben zwei Reihen.
-            Assert.AreEqual(PlacementResult.Ok, f.Place(2, new CellCoord(0, 3), catapult));
-            Assert.AreEqual(PlacementResult.Occupied, f.Place(3, new CellCoord(0, 1), catapult));
-            // Ab der vordersten Blockreihe (2) würde es in die Ödland-Reihe (3) ragen.
-            Assert.AreEqual(PlacementResult.NotPlaceable, f.Place(4, new CellCoord(2, 0), catapult));
+            var block = L.CellsOfBlock(Side.Player, 0).ToList();
+            var rearRow = block.Min(c => c.Row);
+            for (var i = 0; i < 3; i++)
+                Assert.AreEqual(PlacementResult.Ok, f.Place(i, new CellCoord(rearRow, i * 2), catapult), $"Katapult {i}");
+            Assert.IsTrue(block.All(c => f.OccupantAt(c) != null), "3 Katapulte füllen alle 18 Felder");
+            // Eine Reihe weiter vorne würde es in die Ödland-/Mittelreihe ragen.
+            var g = new Formation(L, Side.Player, 10);
+            Assert.AreEqual(PlacementResult.NotPlaceable, g.Place(9, new CellCoord(rearRow + 1, 0), catapult));
         }
 
         [Test]

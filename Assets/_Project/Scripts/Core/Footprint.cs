@@ -4,7 +4,7 @@ namespace WarOfChampions.Core
 {
     /// <summary>
     /// Wie viele Felder eine Einheit oder ein Gerät belegt (Breite × Tiefe).
-    /// Fußtruppen 1×1, Reiter 1×2, Belagerungswaffen 2×2 bis 2×3, Monster bis 3×3.
+    /// Fußtruppen 1×1, Reiter 1 breit × 2 tief, Belagerungswaffen 2 breit × 3 tief, Monster bis 3×3.
     /// </summary>
     [System.Serializable]
     public struct Footprint
