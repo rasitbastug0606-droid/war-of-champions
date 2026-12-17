@@ -125,3 +125,19 @@ No code, Unity project, art or other files exist yet.
 - Nach Rasits „passt“ den PR selbst mergen (siehe CLAUDE.md).
 
 **Entscheidungen vom 17.12.** stehen in `docs/PRD.md` Abschnitt 8b/8c: Variante = Herkunft mit Grund-Seltenheit, zwei Detailstufen pro Figur, je 1 Reihe Ödland zwischen den Blöcken, ca. 4 Reihen in der Mitte.
+
+## Stand der Umsetzung (17.12.2026, nach CP-09)
+
+**Fertig (Phase 1, Menschen-Prototyp):**
+- CP-05 Formationsraster: 4 Blöcke à 3×6 pro Seite, 1 Ödland-Reihe zwischen Blöcken, 4 Mitte, Gegner gespiegelt. Größen: Reiter 2 Richtung Gegner × 1, Belagerung 3 Richtung Gegner × 2.
+- CP-05b Führung: Kosten je Seltenheit 1/1/2/2/3/4/5, Aufschlag Reiter +1, Belagerung +2, Monster +2, Varianten-Aufschlag. Limit 20, +2 pro Level, max. 60. Max. 1 mythisch, 3 legendär. Daten: `Data/Rules/Rules_Leadership.asset`.
+- CP-06 Aufstellungs-Bildschirm (`Game/FormationScreen.cs`): Ziehen per Finger, grün/rot mit Grund, Führung oben.
+- CP-07 Kampfsimulation (`Core/Combat/Battle.cs`): deterministisch, Ticks 10/s, nächstes Ziel, Laufen übers Ödland, Treffer gleichzeitig pro Tick, max. 3 Minuten. Zahlen in `BattleRules` (Platzhalter).
+- CP-08 Kampf-Anzeige (`Game/BattleScreen.cs`): spielt Ereignisse ab, Teamstriche blau/rot, Lebensbalken erst bei Schaden, Tod = kippen + verblassen, Tempo 1×/2×/4×, Ergebnis + Nochmal/Menü.
+- CP-09 Startmenü (`Game/MenuScreen.cs`), feste Gegner-Armee, „Großer Testkampf“ 72 gegen 72.
+- Szene wird per Editor-Skript gebaut: Menü „War of Champions > Aufstellungs-Szene anlegen“ (`Editor/FormationSceneSetup.cs`).
+- Vorschau am PC: `BuildScript.BuildWindowsPreview`, dann `WarOfChampions.exe -wocScreenshot <png> [-wocMenu | -wocBattleTicks N | -wocStress -wocBattleTicks N]` (nur Development-Build).
+
+**Rasits Entscheidungen dieser Runde:** Führung als Währung, Geld/Gems später. UX-Grundsätze (PRD 7b): komplex, aber durchschaubar. Tote verschwinden nach kurzer unblutiger Animation. Balancing später (Phase 7). Direkt nach CP-09: Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen, sichtbarer Wechsel) + Inventar-Liste. Schild ohne Priorität.
+
+**Arbeitsweise:** Rasit testet auf dem Handy (APK per USB in „Download“). Merge nur nach eindeutigem Satz von Rasit („Ja, übernimm PR … in main“), der Sicherheitsfilter verlangt das.

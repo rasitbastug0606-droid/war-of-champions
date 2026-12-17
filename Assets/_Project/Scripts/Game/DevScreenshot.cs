@@ -13,6 +13,7 @@ namespace WarOfChampions.Game
     {
         private string path;
         private int battleTicks = -1;
+        private bool stress;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -25,8 +26,10 @@ namespace WarOfChampions.Game
                 var go = new GameObject("DevScreenshot");
                 var shot = go.AddComponent<DevScreenshot>();
                 shot.path = args[i + 1];
-                for (var j = 0; j < args.Length - 1; j++)
-                    if (args[j] == "-wocBattleTicks" && int.TryParse(args[j + 1], out var t)) shot.battleTicks = t;
+                for (var j = 0; j < args.Length; j++)
+                    if (args[j] == "-wocBattleTicks" && j + 1 < args.Length && int.TryParse(args[j + 1], out var t)) shot.battleTicks = t;
+                    else if (args[j] == "-wocMenu") shot.battleTicks = -2;
+                    else if (args[j] == "-wocStress") shot.stress = true;
                 return;
             }
         }
@@ -34,10 +37,14 @@ namespace WarOfChampions.Game
         private IEnumerator Start()
         {
             yield return null;
-            var screen = FindFirstObjectByType<FormationScreen>();
-            if (screen != null)
+            var screen = FindFirstObjectByType<FormationScreen>(FindObjectsInactive.Include);
+            if (screen != null && battleTicks > -2)
             {
-                if (battleTicks >= 0) screen.StartExampleBattleForPreview(battleTicks);
+                screen.Show(FindFirstObjectByType<MenuScreen>());
+                var m = FindFirstObjectByType<MenuScreen>();
+                if (m != null) m.Hide();
+                if (stress) screen.StartStressBattleForPreview(battleTicks < 0 ? 0 : battleTicks);
+                else if (battleTicks >= 0) screen.StartExampleBattleForPreview(battleTicks);
                 else screen.PlaceExampleForPreview();
             }
             yield return new WaitForSeconds(1f);

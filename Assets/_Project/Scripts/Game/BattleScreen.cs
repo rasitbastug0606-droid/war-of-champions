@@ -83,6 +83,9 @@ namespace WarOfChampions.Game
         private SpriteRenderer againButton;
         private SpriteRenderer speedButton;
         private Action onAgain;
+        private Action onMenu;
+        private SpriteRenderer menuButton;
+        private Text menuLabel;
         private int speed = 1;
         private bool finished;
 
@@ -90,12 +93,13 @@ namespace WarOfChampions.Game
         public bool IsRunning => battle != null && !finished;
 
         /// <summary>Startet einen Kampf. onAgain wird bei „Nochmal“ aufgerufen.</summary>
-        public void Begin(Camera cam, FormationLayout fieldLayout, IEnumerable<Unit> units, Action again)
+        public void Begin(Camera cam, FormationLayout fieldLayout, IEnumerable<Unit> units, Action again, Action menu = null)
         {
             Clear();
             worldCamera = cam;
             layout = fieldLayout;
             onAgain = again;
+            onMenu = menu;
             finished = false;
             speed = 1;
             white = white != null ? white : CreateWhiteSprite();
@@ -208,10 +212,14 @@ namespace WarOfChampions.Game
             var buttonY = origin.y - 2.2f;
             speedButton = CreateQuad("Tempo", new Vector2(origin.x + 3f, buttonY), new Vector2(5f, 2.2f), ButtonColor, 40);
             speedText = AddWorldLabel("Tempo 1×", speedButton.transform.position, 14, Gold);
-            againButton = CreateQuad("Nochmal", new Vector2(0, buttonY), new Vector2(7f, 2.4f), ButtonColor, 40);
+            againButton = CreateQuad("Nochmal", new Vector2(-4f, buttonY), new Vector2(7f, 2.4f), ButtonColor, 40);
             AddWorldLabel("Nochmal", againButton.transform.position, 18, Gold);
             againButton.gameObject.SetActive(false);
             againLabel.enabled = false;
+            menuButton = CreateQuad("Menü", new Vector2(4f, buttonY), new Vector2(7f, 2.4f), ButtonColor, 40);
+            menuLabel = AddWorldLabel("Menü", menuButton.transform.position, 18, Gold);
+            menuButton.gameObject.SetActive(false);
+            menuLabel.enabled = false;
             UpdateTopText();
         }
 
@@ -417,6 +425,11 @@ namespace WarOfChampions.Game
             resultText.supportRichText = true;
             againButton.gameObject.SetActive(true);
             againLabel.enabled = true;
+            if (onMenu != null)
+            {
+                menuButton.gameObject.SetActive(true);
+                menuLabel.enabled = true;
+            }
         }
 
         private void HandleInput()
@@ -431,6 +444,13 @@ namespace WarOfChampions.Game
                 Clear();
                 gameObject.SetActive(false);
                 onAgain?.Invoke();
+                return;
+            }
+            if (finished && Contains(menuButton, world))
+            {
+                Clear();
+                gameObject.SetActive(false);
+                onMenu?.Invoke();
                 return;
             }
             if (!finished && Contains(speedButton, world))

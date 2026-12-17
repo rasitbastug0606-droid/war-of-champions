@@ -440,6 +440,58 @@ namespace WarOfChampions.Game
             if (formation.Place(id, cell, Footprint.Single, EntryOf(type)) == PlacementResult.Ok) unitType[id] = type;
         }
 
+        // ---------- Menü ----------
+
+        private MenuScreen menu;
+
+        /// <summary>Aufstellung zeigen (aus dem Menü).</summary>
+        public void Show(MenuScreen from)
+        {
+            menu = from;
+            gameObject.SetActive(true);
+            if (canvas != null) canvas.gameObject.SetActive(true);
+            lastScreen = default;
+        }
+
+        private void BackToMenu()
+        {
+            if (menu == null) { BackFromBattle(); return; }
+            gameObject.SetActive(true);
+            canvas.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            menu.Show();
+        }
+
+        /// <summary>Lesbarkeits-Test: alle 72 Felder pro Seite voll, vorne Schwertkämpfer, hinten Bogenschützen.</summary>
+        public void StartStressBattle()
+        {
+            if (battleScreen == null) return;
+            var layout = formation.Layout;
+            var units = new List<BattleScreen.Unit>();
+            var id = 1;
+            foreach (var side in new[] { Side.Player, Side.Enemy })
+                for (var block = 0; block < layout.BlocksPerSide; block++)
+                {
+                    var type = block < 2 || roster.Count < 2 ? 0 : 1;
+                    foreach (var cell in layout.CellsOfBlock(side, block))
+                        units.Add(new BattleScreen.Unit
+                        {
+                            Setup = new Core.Combat.BattleUnitSetup(id++, side, cell, profiles[type]),
+                            Sprite = roster[type].fieldSprite,
+                        });
+                }
+            dragging = false;
+            canvas.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            battleScreen.Begin(worldCamera, layout, units, BackFromBattle, BackToMenu);
+        }
+
+        public void StartStressBattleForPreview(int ticks)
+        {
+            StartStressBattle();
+            if (battleScreen != null) battleScreen.FastForward(ticks);
+        }
+
         // ---------- Kampf ----------
 
         /// <summary>Feste Gegner-Aufstellung für den Prototyp: vorne 12 Schwertkämpfer, dahinter 6 Bogenschützen.</summary>
@@ -485,7 +537,7 @@ namespace WarOfChampions.Game
             dragging = false;
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
-            battleScreen.Begin(worldCamera, formation.Layout, units, BackFromBattle);
+            battleScreen.Begin(worldCamera, formation.Layout, units, BackFromBattle, BackToMenu);
         }
 
         private void BackFromBattle()
