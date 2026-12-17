@@ -14,6 +14,7 @@ namespace WarOfChampions.Game
         private string path;
         private int battleTicks = -1;
         private bool stress;
+        private bool army;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -30,6 +31,7 @@ namespace WarOfChampions.Game
                     if (args[j] == "-wocBattleTicks" && j + 1 < args.Length && int.TryParse(args[j + 1], out var t)) shot.battleTicks = t;
                     else if (args[j] == "-wocMenu") shot.battleTicks = -2;
                     else if (args[j] == "-wocStress") shot.stress = true;
+                    else if (args[j] == "-wocArmy") shot.army = true;
                 return;
             }
         }
@@ -37,6 +39,14 @@ namespace WarOfChampions.Game
         private IEnumerator Start()
         {
             yield return null;
+            if (army)
+            {
+                var m0 = FindAnyObjectByType<MenuScreen>();
+                if (m0 != null) m0.Hide();
+                var a = FindAnyObjectByType<ArmyScreen>(FindObjectsInactive.Include);
+                if (a != null) a.ShowForPreview();
+                battleTicks = -2;
+            }
             var screen = FindFirstObjectByType<FormationScreen>(FindObjectsInactive.Include);
             if (screen != null && battleTicks > -2)
             {
