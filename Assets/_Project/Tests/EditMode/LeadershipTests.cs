@@ -33,10 +33,13 @@ namespace WarOfChampions.Tests
         }
 
         [Test]
-        public void Limit_Starts20AndGrowsWithLevel()
+        public void Limit_Starts20_Plus2PerLevel_Max60()
         {
             Assert.AreEqual(20, R.LimitForLevel(1));
-            Assert.AreEqual(29, R.LimitForLevel(10));
+            Assert.AreEqual(22, R.LimitForLevel(2));
+            Assert.AreEqual(38, R.LimitForLevel(10));
+            Assert.AreEqual(60, R.LimitForLevel(21), "Obergrenze 60 erreicht");
+            Assert.AreEqual(60, R.LimitForLevel(999), "nie über 60");
             Assert.AreEqual(20, R.LimitForLevel(0), "ungültiges Level zählt wie Level 1");
         }
 
@@ -128,6 +131,8 @@ namespace WarOfChampions.Tests
             var rules = asset.ToRules();
             for (var i = 0; i < RarityUtil.Count; i++) Assert.AreEqual(R.CostOf((Rarity)i), rules.CostOf((Rarity)i));
             Assert.AreEqual(20, rules.StartLimit);
+            Assert.AreEqual(60, rules.MaxLimit);
+            Assert.AreEqual(38, rules.LimitForLevel(10));
             Assert.AreEqual(1, rules.MaxMythic);
             Assert.AreEqual(3, rules.MaxLegendary);
         }
