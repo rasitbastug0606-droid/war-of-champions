@@ -39,6 +39,8 @@ namespace WarOfChampions.Game
         private IEnumerator Start()
         {
             yield return null;
+            var session = FindAnyObjectByType<GameSession>();
+            if (session != null) session.UseFreshArmyWithoutSaving();
             if (army)
             {
                 var m0 = FindAnyObjectByType<MenuScreen>();

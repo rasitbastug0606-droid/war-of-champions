@@ -63,6 +63,9 @@ namespace WarOfChampions.EditorTools
                 AssetDatabase.LoadAssetAtPath<StartingArmyDefinition>(HumanContentSetup.StartingArmyPath);
             sso.FindProperty("leadershipRules").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
+            // CP-12: Katalog aller Spieldaten, damit der Spielstand IDs wieder Assets zuordnen kann.
+            FillCatalog<UnitVariantDefinition>(sso.FindProperty("variants"));
+            FillCatalog<ItemDefinition>(sso.FindProperty("items"));
             sso.ApplyModifiedPropertiesWithoutUndo();
             so.FindProperty("session").objectReferenceValue = session;
 
@@ -97,6 +100,15 @@ namespace WarOfChampions.EditorTools
             };
             AssetDatabase.SaveAssets();
             Debug.Log("[FormationSceneSetup] Fertig.");
+        }
+
+        private static void FillCatalog<T>(SerializedProperty list) where T : Object
+        {
+            var guids = AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets/_Project/Data" });
+            System.Array.Sort(guids, (a, b) => string.CompareOrdinal(AssetDatabase.GUIDToAssetPath(a), AssetDatabase.GUIDToAssetPath(b)));
+            list.arraySize = guids.Length;
+            for (var i = 0; i < guids.Length; i++)
+                list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
         }
 
         private static void SetEntry(SerializedProperty e, string label, UnitVariantDefinition variant,

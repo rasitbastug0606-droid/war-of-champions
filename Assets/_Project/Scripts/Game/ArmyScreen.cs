@@ -73,6 +73,7 @@ namespace WarOfChampions.Game
 
         private void Close()
         {
+            if (session != null) session.Save();
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
             if (menu != null) menu.Show();
@@ -91,6 +92,7 @@ namespace WarOfChampions.Game
             {
                 if (!RectTransformUtility.RectangleContainsScreenPoint(buttons[i].rect, p)) continue;
                 buttons[i].onTap();
+                if (session != null) session.Save();
                 Refresh();
                 return;
             }

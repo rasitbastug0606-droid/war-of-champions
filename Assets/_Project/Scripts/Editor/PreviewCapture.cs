@@ -21,6 +21,8 @@ namespace WarOfChampions.EditorTools
         public static void CaptureFormation()
         {
             EditorSceneManager.OpenScene(FormationSceneSetup.ScenePath);
+            var session = Object.FindAnyObjectByType<GameSession>();
+            if (session != null) session.UseFreshArmyWithoutSaving();
             var screen = Object.FindFirstObjectByType<FormationScreen>();
             var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(FormationScreen).GetMethod("Awake", flags).Invoke(screen, null);

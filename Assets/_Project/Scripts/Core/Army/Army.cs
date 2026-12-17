@@ -78,10 +78,18 @@ namespace WarOfChampions.Core.Army
         /// Neue Einheit mit bereits angelegter Ausrüstung (z. B. Startarmee). Gegenstände, die nicht
         /// zusammenpassen, gehen ins Inventar, damit nichts verloren geht.
         /// </summary>
-        public ArmyUnit<TVariant, TItem> AddUnit(TVariant variant, Rarity rarity, IEnumerable<TItem> equipped = null)
+        public ArmyUnit<TVariant, TItem> AddUnit(TVariant variant, Rarity rarity, IEnumerable<TItem> equipped = null) =>
+            AddUnitWithId(nextId, variant, rarity, equipped);
+
+        /// <summary>
+        /// Wie AddUnit, aber mit fester ID (z. B. aus dem Spielstand). Null, wenn die ID ungültig oder schon vergeben ist.
+        /// </summary>
+        public ArmyUnit<TVariant, TItem> AddUnitWithId(int id, TVariant variant, Rarity rarity, IEnumerable<TItem> equipped = null)
         {
             if (variant == null) throw new ArgumentNullException(nameof(variant));
-            var unit = new ArmyUnit<TVariant, TItem>(nextId++, variant, rarity);
+            if (id <= 0 || byId.ContainsKey(id) || !RarityUtil.IsValid(rarity)) return null;
+            if (id >= nextId) nextId = id + 1;
+            var unit = new ArmyUnit<TVariant, TItem>(id, variant, rarity);
             units.Add(unit);
             byId[unit.Id] = unit;
             if (equipped != null)
