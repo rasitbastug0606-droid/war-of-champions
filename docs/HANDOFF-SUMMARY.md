@@ -141,3 +141,28 @@ No code, Unity project, art or other files exist yet.
 **Rasits Entscheidungen dieser Runde:** Führung als Währung, Geld/Gems später. UX-Grundsätze (PRD 7b): komplex, aber durchschaubar. Tote verschwinden nach kurzer unblutiger Animation. Balancing später (Phase 7). Direkt nach CP-09: Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen, sichtbarer Wechsel) + Inventar-Liste. Schild ohne Priorität.
 
 **Arbeitsweise:** Rasit testet auf dem Handy (APK per USB in „Download“). Merge nur nach eindeutigem Satz von Rasit („Ja, übernimm PR … in main“), der Sicherheitsfilter verlangt das.
+
+## Übergabe v0.1 Menschen-Prototyp (17.12.2026) – hier weitermachen
+
+**Stand:** Phase 1 abgeschlossen, Git-Tag `v0.1-menschen-prototyp`. Rasit hat auf dem Handy 5+ Kämpfe ohne Absturz gespielt (inkl. 72 gegen 72).
+
+**Architektur (Assemblies unter `Assets/_Project/Scripts`):**
+- `Core` (ohne UnityEngine, deterministisch): Rarity, Element, Attributes, Footprint, Equipment/Loadout, CombatProfile, Leadership, `Battlefield/` (FormationLayout, Formation), `Combat/` (Battle, BattleRules, BattleEvent).
+- `Data` (ScriptableObjects): GameDefinition, RaceDefinition, UnitVariantDefinition, ItemDefinition, LeadershipRulesDefinition. Assets unter `Data/Humans` und `Data/Rules`.
+- `Game` (Unity): MenuScreen → FormationScreen → BattleScreen (eine Szene `Scenes/Formation.unity`), BoardMapping, DevScreenshot.
+- `Editor`: ProjectSetup, PixelArtImporter, HumanContentSetup, FormationSceneSetup, BuildScript, PreviewCapture.
+- Tests: `Tests/EditMode` (89 Tests).
+
+**Bauen und prüfen (PowerShell):**
+- Tests: `unity test "<Projekt>" --mode EditMode --output <xml> --timeout 900 --format json`
+- Szene neu bauen: Unity batchmode `-executeMethod WarOfChampions.EditorTools.FormationSceneSetup.Run`
+- Test-APK: `-buildTarget Android -executeMethod WarOfChampions.EditorTools.BuildScript.BuildAndroidDev` → `Builds/Android/WarOfChampions-dev.apk`
+- PC-Vorschau + Bildschirmfoto: `BuildScript.BuildWindowsPreview`, dann `Builds/Windows/WarOfChampions.exe -wocScreenshot <png> [-wocMenu | -wocBattleTicks N | -wocStress -wocBattleTicks N]`
+
+**Offene Punkte / bekannt:**
+- Reiter, Katapult, Monster: Regeln fertig, aber noch keine Figuren im Spiel; Kampf rechnet größere Einheiten im MVP nur mit dem Ursprungsfeld.
+- Story-Bosse mit mehr Führung („Übermacht“) und Helden/Kommandanten: geplant (Phase 5 bzw. später).
+- Alle Zahlen sind Platzhalter (Balancing Phase 7). Grafik ist Platzhalter (Phase 2: echte Sprites, Aseprite kauft Rasit).
+- Spielstände gibt es noch nicht (beim Einbau robust lesen, siehe CLAUDE.md).
+
+**Nächster Schritt – Phase 2, zuerst:** Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen an Truppen anlegen, sichtbarer Wechsel am Sprite) und eine einfache Inventar-Liste. Schild niedrige Priorität. Vor Beginn Phase 2 im PRD in kleine Checkpoints zerlegen und Rasit kurz vorlegen.

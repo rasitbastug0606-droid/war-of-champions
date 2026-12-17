@@ -185,7 +185,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - **Lesbarkeits-Test:** Kampf mit 72 Einheiten pro Seite auf dem Handy. Freund und Feind am Teamzeichen (z. B. farbiger Ring) unterscheidbar? Falls zu klein: Zoom oder Kamerafahrt einplanen.
 - **Fertig, wenn:** Ein kompletter Kampf läuft auf dem Handy flüssig von Anfang bis Ende.
 
-**CP-09: Meilenstein Menschen-Prototyp**
+**CP-09: Meilenstein Menschen-Prototyp** ✅ 17.12.2026 (Rasit: „passt, keine Abstürze, funktioniert einwandfrei“)
 - Feste Gegner-Aufstellung, ein einfaches Menü (Aufstellen → Kampf → Ergebnis).
 - Review der ganzen Phase, Git-Tag `v0.1-menschen-prototyp`.
 - **Fertig, wenn:** Rasit spielt 5 Kämpfe hintereinander auf dem Handy ohne Absturz und sagt „passt".
