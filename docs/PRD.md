@@ -1,6 +1,6 @@
 # PRD: War of Champions
 
-**Version:** 0.2 (Entscheidungen vom 16.12.2026 eingetragen)
+**Version:** 0.3 (Phase 2 in Checkpoints zerlegt, 17.12.2026)
 **Stand:** 16.12.2026
 **Rollen:** Rasit = Management (entscheidet). Claude = Macher (setzt um, schlägt vor, prüft).
 **Grundlage:** `GDD-War-of-Champions.md` v0.3, `HANDOFF-SUMMARY.md`, Entscheidungen vom 16.12.2026
@@ -190,10 +190,62 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Review der ganzen Phase, Git-Tag `v0.1-menschen-prototyp`.
 - **Fertig, wenn:** Rasit spielt 5 Kämpfe hintereinander auf dem Handy ohne Absturz und sagt „passt".
 
-### Phase 2 und später (werden vor Beginn in kleine Checkpoints zerlegt)
+### Phase 2: Ausrüstung, Kampfwerte, Grafik (💡 Vorschlag 17.12.2026, Rasit hat den Start freigegeben)
+
+**Teil A: Ausrüstung**
+
+**CP-10: Ausrüstung in Schichten (Logik + Grafik)** 💡
+- Armee und Inventar als reines C#: jede Einheit hat eine feste ID, Variante, Seltenheit und Ausrüstung. Das Inventar zählt Gegenstände. Anlegen nimmt den Gegenstand aus dem Inventar, Ablegen legt ihn zurück. Zweihändig (Bogen) und Schild schließen sich aus.
+- Neuer Platz im Spiel: **Rüstung** (Lederrüstung, Kettenhemd). Dazu je eine bessere Waffe (Langschwert, Langbogen), damit das Inventar mehr als eine Seltenheit zeigt.
+- Sichtbarer Wechsel: die Figur besteht aus Schichten (Körper, Rüstung, Schild, Waffe). Jede Kombination wird automatisch zusammengesetzt, Kampf und Aufstellung zeigen sie sofort.
+- **Fertig, wenn:** Tests zeigen Anlegen/Ablegen/Tauschen mit korrektem Inventar, ein Vorschaubild zeigt dieselbe Figur in 4 Ausrüstungen.
+
+- ✅ Rasit 17.12.2026: **Jede Figur wird einzeln ausgerüstet** (Waffe, Rüstung, Zauberstab, Bogen …). Zauberstab kommt als Waffe dazu (Magie über INT, Details mit CP-13/14).
+
+**CP-11: Ausrüsten-Bildschirm und Inventar-Liste** 💡
+- Neuer Menüpunkt „Armee“. Links die Einheiten (gleiche Einheiten gestapelt, z. B. „Standardmensch · Schwert + Schild ×12“), Mitte die große Figur mit ihren Plätzen, rechts das Inventar.
+- Gegenstand antippen = anlegen. Werte vorher → nachher sichtbar, grün/rot mit Grund („Bogen braucht beide Hände, Schild wird abgelegt“).
+- Die Aufstellung nutzt danach die ausgerüsteten Einheiten.
+- **Fertig, wenn:** Rasit auf dem Handy umrüstet und den Wechsel an der Figur, in der Aufstellung und im Kampf sieht.
+
+**CP-12: Spielstand** 💡
+- Armee, Inventar und letzte Aufstellung werden auf dem Handy gespeichert.
+- Robust: kaputte oder fremde Datei → Spiel startet trotzdem (Sicherungskopie, sonst Startarmee), nie Absturz.
+- **Fertig, wenn:** Tests mit kaputten Dateien grün, und nach App-Neustart ist alles noch da.
+
+**Teil B: Kampfwerte**
+
+**CP-13: Schadensformeln und Attribute** 💡
+- Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf und Krit, RES senkt Schaden, Rüstung zählt mit. Zahlen in den Spieldaten.
+- Werte-Anzeige im Ausrüsten-Bildschirm (Schaden, Leben, Reichweite).
+- **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
+
+**CP-14: Elemente und Resistenzen** 💡
+- Elementschaden (z. B. Feuer) und Resistenzen wirken im Kampf, erstes Element-Item zum Ausprobieren.
+- **Fertig, wenn:** Tests zeigen: Resistenz senkt passenden Schaden, sonst nichts.
+
+**Teil C: Grafik und Gefühl**
+
+**CP-15: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
+- Mensch als Feld-Sprite und Portrait, Ausrüstung als eigene Schichten. Import mit dem offiziellen Unity-Aseprite-Importer.
+- **Fertig, wenn:** Rasit sagt: „So soll es aussehen.“
+
+**CP-16: Animationen** 💡
+- Laufen, Angriff je Waffe (Hieb, Schuss), Treffer, unblutiger Tod je Truppentyp.
+- **Fertig, wenn:** 72 gegen 72 läuft auf dem Handy weiterhin flüssig.
+
+**CP-17: Soundeffekte** 💡
+- Treffer, Schuss, Tod, Knöpfe, Sieg/Niederlage. Nur kommerziell nutzbare Sounds (z. B. CC0), Lautstärke einstellbar.
+- **Fertig, wenn:** Rasit hört alles auf dem Handy, Lizenzen stehen in der Tooling-Liste.
+
+**CP-18: Meilenstein v0.2** 💡
+- Review der ganzen Phase, Git-Tag `v0.2-ausruestung`.
+- **Fertig, wenn:** Rasit sagt „passt“.
+
+### Phase 3 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | **Zuerst (direkt nach CP-09):** Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen an Truppen anlegen, sichtbarer Wechsel am Sprite) und eine einfache Inventar-Liste. Schild hat für Rasit keine Priorität. Danach: Attribute, Elemente, Schadensformeln. Animationen (Kampf, Tod je Truppentyp) und Soundeffekte. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
+| 2 | Siehe oben: CP-10 bis CP-18 (Ausrüstung, Kampfwerte, Grafik, Sound) |
 | 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |

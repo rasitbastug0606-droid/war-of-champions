@@ -26,8 +26,27 @@ namespace WarOfChampions.EditorTools
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
-        public const string SwordsmanSpritePath = ArtFolder + "/Human_Field_SwordShield.png";
-        public const string ArcherSpritePath = ArtFolder + "/Human_Field_Bow.png";
+        public const string LongswordPath = DataFolder + "/Item_Longsword_Uncommon.asset";
+        public const string LongbowPath = DataFolder + "/Item_Longbow_Uncommon.asset";
+        public const string LeatherArmorPath = DataFolder + "/Item_LeatherArmor_Common.asset";
+        public const string ChainmailPath = DataFolder + "/Item_Chainmail_Uncommon.asset";
+
+        // Schichten für den sichtbaren Wechsel (CP-10): gleiche Größe und Fußlinie wie das Feld-Sprite.
+        public const string LayerFolder = ArtFolder + "/Layers";
+        private const string SwordLayerPath = LayerFolder + "/Layer_Sword.png";
+        private const string LongswordLayerPath = LayerFolder + "/Layer_Longsword.png";
+        private const string ShieldLayerPath = LayerFolder + "/Layer_Shield.png";
+        private const string BowLayerPath = LayerFolder + "/Layer_Bow.png";
+        private const string LongbowLayerPath = LayerFolder + "/Layer_Longbow.png";
+        private const string LeatherLayerPath = LayerFolder + "/Layer_LeatherArmor.png";
+        private const string ChainmailLayerPath = LayerFolder + "/Layer_Chainmail.png";
+
+        private static readonly Color32 Leather = new Color32(0x8A, 0x55, 0x30, 0xFF);
+        private static readonly Color32 LeatherDark = new Color32(0x5E, 0x38, 0x22, 0xFF);
+        private static readonly Color32 Chain = new Color32(0xA4, 0xAC, 0xC4, 0xFF);
+        private static readonly Color32 ChainDark = new Color32(0x6E, 0x74, 0x92, 0xFF);
+        private static readonly Color32 Turquoise = new Color32(0x4C, 0xD6, 0xC8, 0xFF);
+        private static readonly Color32 WoodDark = new Color32(0x6A, 0x3E, 0x22, 0xFF);
 
         private static readonly Color32 Steel = new Color32(0xC8, 0xD0, 0xE0, 0xFF);
         private static readonly Color32 Wood = new Color32(0x9A, 0x62, 0x34, 0xFF);
@@ -54,10 +73,18 @@ namespace WarOfChampions.EditorTools
             var rules = LoadOrCreate<LeadershipRulesDefinition>(LeadershipRulesPath, out var rulesIsNew);
             if (rulesIsNew) Set(rules, so => SetIdentity(so, "leadership", "Führung"));
 
-            var field = CreateSprite(FieldSpritePath, DrawField(), new Vector2(0.5f, 0f));
+            Directory.CreateDirectory(LayerFolder);
+            var field = CreateSprite(FieldSpritePath, DrawField(), new Vector2(0.5f, 0f), readable: true);
             var portrait = CreateSprite(PortraitPath, DrawPortrait(), new Vector2(0.5f, 0.5f));
-            CreateSprite(SwordsmanSpritePath, DrawSwordsman(), new Vector2(0.5f, 0f));
-            CreateSprite(ArcherSpritePath, DrawArcher(), new Vector2(0.5f, 0f));
+            var body = DrawField();
+            var swordLayer = CreateLayer(SwordLayerPath, DrawSword(), body);
+            var longswordLayer = CreateLayer(LongswordLayerPath, DrawLongsword(), body);
+            var shieldLayer = CreateLayer(ShieldLayerPath, DrawShield(), body);
+            var bowLayer = CreateLayer(BowLayerPath, DrawBow(), body);
+            var longbowLayer = CreateLayer(LongbowLayerPath, DrawLongbow(), body);
+            var leatherLayer = CreateLayer(LeatherLayerPath, DrawLeatherArmor(), body);
+            var chainLayer = CreateLayer(ChainmailLayerPath, DrawChainmail(), body);
+            Object.DestroyImmediate(body);
 
             var race = LoadOrCreate<RaceDefinition>(RacePath, out var raceIsNew);
             if (raceIsNew)
@@ -90,26 +117,38 @@ namespace WarOfChampions.EditorTools
                 });
             }
 
-            CreateItem(SwordPath, "sword_common", "Schwert", EquipmentSlot.Weapon, new Attributes(2, 0, 0, 0),
+            CreateItem(SwordPath, "sword_common", "Schwert", EquipmentSlot.Weapon, Rarity.Common, swordLayer, new Attributes(2, 0, 0, 0),
                 new WeaponStats { attackKind = AttackKind.Melee, range = 1, baseDamage = 6, damageElement = Element.Physical });
-            CreateItem(ShieldPath, "shield_common", "Holzschild", EquipmentSlot.Shield, new Attributes(0, 0, 4, 0),
+            CreateItem(ShieldPath, "shield_common", "Holzschild", EquipmentSlot.Shield, Rarity.Common, shieldLayer, new Attributes(0, 0, 4, 0),
                 new WeaponStats { range = 1 });
-            CreateItem(BowPath, "bow_common", "Kurzbogen", EquipmentSlot.Weapon, new Attributes(0, 0, 0, 2),
+            CreateItem(BowPath, "bow_common", "Kurzbogen", EquipmentSlot.Weapon, Rarity.Common, bowLayer, new Attributes(0, 0, 0, 2),
                 new WeaponStats { attackKind = AttackKind.Ranged, range = 6, baseDamage = 5, damageElement = Element.Physical, twoHanded = true });
+            CreateItem(LongswordPath, "longsword_uncommon", "Langschwert", EquipmentSlot.Weapon, Rarity.Uncommon, longswordLayer, new Attributes(4, 0, 0, 0),
+                new WeaponStats { attackKind = AttackKind.Melee, range = 1, baseDamage = 8, damageElement = Element.Physical });
+            CreateItem(LongbowPath, "longbow_uncommon", "Langbogen", EquipmentSlot.Weapon, Rarity.Uncommon, longbowLayer, new Attributes(0, 0, 0, 4),
+                new WeaponStats { attackKind = AttackKind.Ranged, range = 7, baseDamage = 6, damageElement = Element.Physical, twoHanded = true });
+            CreateItem(LeatherArmorPath, "leather_armor_common", "Lederrüstung", EquipmentSlot.Armor, Rarity.Common, leatherLayer, new Attributes(0, 0, 3, 0),
+                new WeaponStats { range = 1 });
+            CreateItem(ChainmailPath, "chainmail_uncommon", "Kettenhemd", EquipmentSlot.Armor, Rarity.Uncommon, chainLayer, new Attributes(0, 0, 6, 0),
+                new WeaponStats { range = 1 });
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
         }
 
-        private static void CreateItem(string path, string id, string displayName, EquipmentSlot slot, Attributes bonus, WeaponStats weapon)
+        private static void CreateItem(string path, string id, string displayName, EquipmentSlot slot, Rarity rarity,
+            Sprite layer, Attributes bonus, WeaponStats weapon)
         {
             var item = LoadOrCreate<ItemDefinition>(path, out var isNew);
+            // Bestehende Gegenstände behalten ihre Werte, bekommen aber ihre Bild-Schicht, falls sie fehlt.
+            if (item.FieldLayer == null && layer != null)
+                Set(item, so => so.FindProperty("fieldLayer").objectReferenceValue = layer);
             if (!isNew) return;
             Set(item, so =>
             {
                 SetIdentity(so, id, displayName);
                 so.FindProperty("slot").enumValueIndex = (int)slot;
-                so.FindProperty("rarity").enumValueIndex = (int)Rarity.Common;
+                so.FindProperty("rarity").enumValueIndex = (int)rarity;
                 SetAttributes(so.FindProperty("bonusAttributes"), bonus);
                 var w = so.FindProperty("weapon");
                 w.FindPropertyRelative("attackKind").enumValueIndex = (int)weapon.attackKind;
@@ -164,7 +203,7 @@ namespace WarOfChampions.EditorTools
 
         // ---------- Platzhalter-Grafik ----------
 
-        private static Sprite CreateSprite(string path, Texture2D texture, Vector2 pivot)
+        private static Sprite CreateSprite(string path, Texture2D texture, Vector2 pivot, bool readable = false)
         {
             if (!File.Exists(path))
             {
@@ -176,43 +215,118 @@ namespace WarOfChampions.EditorTools
                 settings.spriteMode = (int)SpriteImportMode.Single;
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;
                 settings.spritePivot = pivot;
+                settings.readable = readable;
                 importer.SetTextureSettings(settings);
                 importer.SaveAndReimport();
+            }
+            else if (readable)
+            {
+                // Für zusammengesetzte Figuren muss das Spiel die Pixel lesen dürfen.
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                if (importer != null && !importer.isReadable)
+                {
+                    importer.isReadable = true;
+                    importer.SaveAndReimport();
+                }
             }
             Object.DestroyImmediate(texture);
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        /// <summary>Mensch mit Schwert (rechts) und Schild (links): Nahkämpfer.</summary>
-        private static Texture2D DrawSwordsman()
+        /// <summary>Bild-Schicht mit eigenem Umriss dort, wo sie über den Körper hinausragt.</summary>
+        private static Sprite CreateLayer(string path, Texture2D layer, Texture2D body)
         {
-            var t = DrawBody();
-            Fill(t, 13, 10, 13, 18, Steel);  // Klinge
+            AddOutline(layer, body);
+            layer.Apply();
+            return CreateSprite(path, layer, new Vector2(0.5f, 0f), readable: true);
+        }
+
+        /// <summary>Schwert in der rechten Hand.</summary>
+        private static Texture2D DrawSword()
+        {
+            var t = NewTexture(16, 24);
+            Fill(t, 13, 11, 13, 18, Steel);  // Klinge
             Fill(t, 12, 10, 14, 10, Gold);   // Parierstange
             Fill(t, 13, 8, 13, 9, Wood);     // Griff
-            Fill(t, 0, 8, 3, 14, ShieldRed); // Schild
-            Fill(t, 0, 11, 3, 11, Gold);
-            Fill(t, 1, 8, 2, 14, ShieldRed);
-            Set(t, 1, 11, Gold);
-            AddOutline(t);
-            t.Apply();
             return t;
         }
 
-        /// <summary>Mensch mit Bogen: Fernkämpfer.</summary>
-        private static Texture2D DrawArcher()
+        /// <summary>Langschwert: längere Klinge, breite Parierstange, türkiser Stein.</summary>
+        private static Texture2D DrawLongsword()
         {
-            var t = DrawBody();
-            Fill(t, 14, 9, 14, 17, Wood);    // Bogen
+            var t = NewTexture(16, 24);
+            Fill(t, 13, 11, 13, 22, Steel);
+            Fill(t, 11, 10, 15, 10, Gold);
+            Set(t, 13, 10, Turquoise);
+            Fill(t, 13, 7, 13, 9, WoodDark);
+            Set(t, 13, 6, Gold);             // Knauf
+            return t;
+        }
+
+        /// <summary>Holzschild am linken Arm.</summary>
+        private static Texture2D DrawShield()
+        {
+            var t = NewTexture(16, 24);
+            Fill(t, 0, 8, 3, 14, ShieldRed);
+            Fill(t, 0, 11, 3, 11, Gold);
+            Set(t, 1, 11, Gold);
+            return t;
+        }
+
+        /// <summary>Kurzbogen vorne, Köcher auf dem Rücken.</summary>
+        private static Texture2D DrawBow()
+        {
+            var t = NewTexture(16, 24);
+            Fill(t, 14, 9, 14, 17, Wood);
             Set(t, 13, 8, Wood);
             Set(t, 13, 18, Wood);
-            Fill(t, 12, 9, 12, 17, BowString);  // Sehne
-            Fill(t, 5, 12, 6, 15, Wood);     // Köcher auf dem Rücken
-            AddOutline(t);
-            t.Apply();
+            Fill(t, 12, 9, 12, 17, BowString);
+            Fill(t, 5, 12, 6, 15, Wood);
             return t;
         }
 
+        /// <summary>Langbogen: deutlich höher, dunkles Holz mit goldenen Spitzen.</summary>
+        private static Texture2D DrawLongbow()
+        {
+            var t = NewTexture(16, 24);
+            Fill(t, 14, 6, 14, 19, WoodDark);
+            Set(t, 13, 5, Gold);
+            Set(t, 13, 20, Gold);
+            Fill(t, 12, 6, 12, 19, BowString);
+            Fill(t, 5, 11, 6, 15, Leather);  // Köcher
+            Set(t, 6, 15, Turquoise);         // Federn
+            return t;
+        }
+
+        /// <summary>Lederrüstung: braune Weste mit Schulterpolstern und Gurt.</summary>
+        private static Texture2D DrawLeatherArmor()
+        {
+            var t = NewTexture(16, 24);
+            Fill(t, 4, 9, 11, 15, Leather);
+            Fill(t, 4, 10, 11, 10, LeatherDark);  // Gurt
+            Fill(t, 7, 10, 8, 10, Gold);          // Schnalle
+            Fill(t, 7, 11, 8, 15, LeatherDark);   // Schnürung
+            Fill(t, 3, 14, 4, 15, LeatherDark);   // Schulterpolster
+            Fill(t, 11, 14, 12, 15, LeatherDark);
+            return t;
+        }
+
+        /// <summary>Kettenhemd: graues Kettengeflecht an Körper und Armen, dazu eine Kettenhaube.</summary>
+        private static Texture2D DrawChainmail()
+        {
+            var t = NewTexture(16, 24);
+            for (var y = 8; y <= 15; y++)
+                for (var x = 4; x <= 11; x++)
+                    Set(t, x, y, (x + y) % 2 == 0 ? Chain : ChainDark);
+            Fill(t, 3, 12, 3, 15, Chain);         // Ärmel
+            Fill(t, 12, 12, 12, 15, Chain);
+            Fill(t, 4, 10, 11, 10, Gold);         // Gürtel bleibt sichtbar
+            Fill(t, 5, 20, 10, 22, Chain);        // Haube
+            Fill(t, 5, 17, 5, 19, ChainDark);
+            Fill(t, 10, 17, 10, 19, ChainDark);
+            Fill(t, 6, 16, 9, 16, ChainDark);     // Halsschutz
+            return t;
+        }
         /// <summary>Feld-Sprite 16×24: kleine, klare Silhouette.</summary>
         private static Texture2D DrawField()
         {
@@ -290,14 +404,19 @@ namespace WarOfChampions.EditorTools
         }
 
         /// <summary>Dicker dunkler Umriss: jedes leere Pixel neben einer Figur wird Umriss.</summary>
-        private static void AddOutline(Texture2D t)
+        private static void AddOutline(Texture2D t) => AddOutline(t, null);
+
+        /// <summary>Wie oben, aber nur dort, wo auch der Körper (falls angegeben) leer ist.</summary>
+        private static void AddOutline(Texture2D t, Texture2D body)
         {
             var src = t.GetPixels32();
+            var under = body != null ? body.GetPixels32() : null;
             int w = t.width, h = t.height;
             for (var y = 0; y < h; y++)
             for (var x = 0; x < w; x++)
             {
                 if (src[y * w + x].a != 0) continue;
+                if (under != null && under[y * w + x].a != 0) continue;
                 var touches = false;
                 for (var dy = -1; dy <= 1 && !touches; dy++)
                 for (var dx = -1; dx <= 1 && !touches; dx++)

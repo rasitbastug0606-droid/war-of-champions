@@ -19,6 +19,10 @@ namespace WarOfChampions.Data
         [SerializeField] private Attributes bonusAttributes;
         [SerializeField] private List<ElementResistance> resistances = new List<ElementResistance>();
 
+        [Header("Grafik")]
+        [Tooltip("Schicht, die über das Feld-Sprite der Figur gelegt wird (sichtbarer Wechsel). Gleiche Bildgröße und Fußlinie wie das Feld-Sprite der Variante. Bild muss „Read/Write“ erlauben.")]
+        [SerializeField] private Sprite fieldLayer;
+
         [Header("Nur für Waffen")]
         [SerializeField] private WeaponStats weapon = new WeaponStats { range = 1 };
 
@@ -30,6 +34,7 @@ namespace WarOfChampions.Data
         public EquipmentSlot Slot => slot;
         public Rarity Rarity => rarity;
         public string Description => description;
+        public Sprite FieldLayer => fieldLayer;
         public Attributes BonusAttributes => bonusAttributes;
         public IReadOnlyList<ElementResistance> Resistances => resistances;
         public bool IsWeapon => slot == EquipmentSlot.Weapon;
