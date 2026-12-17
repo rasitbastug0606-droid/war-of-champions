@@ -41,6 +41,10 @@ namespace WarOfChampions.Data
         [SerializeField] private bool overrideFootprint;
         [SerializeField] private Footprint footprint = Footprint.Single;
 
+        [Header("Führung")]
+        [Tooltip("Eigener Aufschlag auf die Führungs-Kosten, z. B. für große Wesen wie Engel. Standard 0.")]
+        [SerializeField] private int extraLeadershipCost;
+
         [Header("Werte pro Seltenheit")]
         [Tooltip("Mindestens die Grund-Seltenheit eintragen. Höhere Stufen ohne eigenen Eintrag übernehmen die nächstniedrigere Stufe.")]
         [SerializeField] private List<RarityTier> tiers = new List<RarityTier>();
@@ -52,6 +56,11 @@ namespace WarOfChampions.Data
         public Sprite FieldSprite => fieldSprite;
         public IReadOnlyList<RarityTier> Tiers => tiers;
         public Footprint Footprint => overrideFootprint || race == null ? footprint : race.Footprint;
+        public int ExtraLeadershipCost => extraLeadershipCost;
+
+        /// <summary>Führungs-Kosten dieser Variante in einer Seltenheit und Größenklasse.</summary>
+        public int LeadershipCost(LeadershipRules rules, Rarity rarity, SizeClass size = SizeClass.Normal) =>
+            rules.CostOf(rarity, size, extraLeadershipCost);
 
         /// <summary>Gibt es die Variante in dieser Seltenheit? Ja, ab der Grund-Seltenheit aufwärts.</summary>
         public bool HasRarity(Rarity rarity) => FindTier(rarity) != null;
@@ -89,6 +98,7 @@ namespace WarOfChampions.Data
         {
             if (race == null) errors.Add($"{name}: Rasse fehlt.");
             if (overrideFootprint) footprint.Validate(name, errors);
+            if (extraLeadershipCost < 0) errors.Add($"{name}: Führungs-Aufschlag darf nicht negativ sein.");
             if (!RarityUtil.IsValid(baseRarity)) errors.Add($"{name}: Grund-Seltenheit ist ungültig.");
             var hasBaseTier = false;
 
@@ -121,5 +131,7 @@ namespace WarOfChampions.Data
             tiers = newTiers;
             baseRarity = newBaseRarity;
         }
+
+        internal void SetExtraLeadershipCost(int value) => extraLeadershipCost = value;
     }
 }
