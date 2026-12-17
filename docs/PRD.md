@@ -173,12 +173,12 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - **Lesbarkeits-Test:** Alle 4 Blöcke voll besetzt auf echter Handygröße prüfen. Sind Felder und Figuren noch gut zu treffen und zu erkennen?
 - **Fertig, wenn:** Rasit kann auf dem Handy eine Aufstellung bauen. Ungültige Felder werden abgelehnt.
 
-**CP-07: Kampfsimulation (Logik)**
+**CP-07: Kampfsimulation (Logik)** ✅ 17.12.2026
 - Reines C#, Tick-Schleife, Zielwahl (z. B. nächster Gegner), Bewegen, Angreifen, Sterben, Sieg/Niederlage.
 - Reichweite entscheidet: über Ödland schießen oder vorrücken.
 - **Fertig, wenn:** Tests zeigen: gleicher Start ergibt immer dasselbe Ergebnis, ein Kampf endet immer (kein Endlos-Kampf).
 
-**CP-08: Kampf anzeigen**
+**CP-08: Kampf anzeigen** ✅ 17.12.2026 (Rasit auf dem Handy: „läuft flüssig“)
 - Die Grafik spielt den Kampf ab: Laufen, Angriff, Treffer, Tod, einfache Lebensbalken.
 - Tod: kurze, unblutige Animation, danach verschwindet die Einheit (keine Leichen, spart Leistung). Lebensbalken über den Köpfen. Schöne Animationen und Sound kommen später (Phase 2). ✅ 17.12.2026
 - Ergebnis-Bildschirm mit Sieg/Niederlage und „Nochmal".
