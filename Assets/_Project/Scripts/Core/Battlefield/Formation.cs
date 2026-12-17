@@ -124,6 +124,13 @@ namespace WarOfChampions.Core.Battlefield
 
         public PlacementResult Place(int unitId, CellCoord origin) => Place(unitId, origin, Footprint.Single);
 
+        /// <summary>Prüft, ob eine aufgestellte Einheit dorthin umgesetzt werden darf (ändert nichts).</summary>
+        public PlacementResult CanMove(int unitId, CellCoord newOrigin)
+        {
+            if (!placements.TryGetValue(unitId, out var current)) return PlacementResult.OutOfBounds;
+            return CheckCells(unitId, newOrigin, current.Footprint, checkCapacity: false);
+        }
+
         /// <summary>Setzt eine bereits aufgestellte Einheit um. Bei Fehler bleibt sie, wo sie war.</summary>
         public PlacementResult Move(int unitId, CellCoord newOrigin)
         {

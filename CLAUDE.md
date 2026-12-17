@@ -9,6 +9,9 @@ Der Kampf läuft automatisch in Echtzeit, das erste Ziel ist der Menschen-Protot
 - **Rasit = Management.** Er entscheidet. Er ist kein Programmierer: alles einfach und auf Deutsch erklären, keine Fachbegriffe ohne Erklärung.
 - **Claude = Macher.** Setzt um, prüft, macht aktiv Vorschläge (mehrere Optionen mit Empfehlung). Große Design-Entscheidungen nie still treffen, sondern fragen.
 
+## UX-Leitlinie (Rasit, 17.12.2026)
+Komplex, aber durchschaubar: klares, aufgeräumtes Interface, wenige Knöpfe, große Felder, klare Rückmeldung (grün/rot). Glücks- und Converter-Mechaniken transparent (Wahrscheinlichkeiten, Pity, Kurse sichtbar). Details: PRD Abschnitt 7b.
+
 ## Quelle der Wahrheit
 - `docs/PRD.md`: Bauplan mit Checkpoints und Abnahmekriterien.
 - `docs/GDD-War-of-Champions.md`: Spieldesign im Detail. Bei Widerspruch gelten ✅-Entscheidungen.

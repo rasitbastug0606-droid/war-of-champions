@@ -19,6 +19,7 @@ namespace WarOfChampions.EditorTools
             if (!importer.importSettingsMissing) return;
 
             importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = ProjectSetup.PixelsPerUnit;
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;

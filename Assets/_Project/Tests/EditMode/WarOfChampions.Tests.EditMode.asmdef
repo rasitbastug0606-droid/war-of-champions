@@ -4,6 +4,7 @@
     "references": [
         "WarOfChampions.Core",
         "WarOfChampions.Data",
+        "WarOfChampions.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
