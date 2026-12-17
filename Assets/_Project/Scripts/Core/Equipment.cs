@@ -54,6 +54,9 @@ namespace WarOfChampions.Core
         WrongSlot,
         BlockedByTwoHandedWeapon,
         BlocksShield,
+        NotInInventory,   // kein freies Exemplar mehr im Inventar
+        AlreadyEquipped,  // trägt die Einheit schon
+        UnknownUnit,      // Einheit gibt es nicht
     }
 
     /// <summary>

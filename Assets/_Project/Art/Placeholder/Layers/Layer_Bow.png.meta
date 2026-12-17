@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2a12c2374367ba44c8951be79e613c6c
+guid: f2bd8d5eebb96ab4892c5c460a851042
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7776880377913761393
-    second: Human_Field_Bow_0
+      213: -4958352814120401907
+    second: Layer_Bow_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -24,7 +24,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Human_Field_Bow_0
+      name: Layer_Bow_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 0
-        width: 15
-        height: 24
+        x: 4
+        y: 6
+        width: 12
+        height: 15
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 17e514200870deb60800000000000000
-      internalID: 7776880377913761393
+      spriteID: d048b43d264603bb0800000000000000
+      internalID: -4958352814120401907
       vertices: []
       indices: 
       edges: []

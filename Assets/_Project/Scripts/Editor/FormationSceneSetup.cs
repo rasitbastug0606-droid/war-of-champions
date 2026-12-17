@@ -55,13 +55,12 @@ namespace WarOfChampions.EditorTools
             var sword = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.SwordPath);
             var shield = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.ShieldPath);
             var bow = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.BowPath);
-            var swordsman = AssetDatabase.LoadAssetAtPath<Sprite>(HumanContentSetup.SwordsmanSpritePath);
-            var archer = AssetDatabase.LoadAssetAtPath<Sprite>(HumanContentSetup.ArcherSpritePath);
+            var leather = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.LeatherArmorPath);
 
             var roster = so.FindProperty("roster");
             roster.arraySize = 2;
-            SetEntry(roster.GetArrayElementAtIndex(0), "Schwertkämpfer", variant, new List<ItemDefinition> { sword, shield }, swordsman, 12);
-            SetEntry(roster.GetArrayElementAtIndex(1), "Bogenschütze", variant, new List<ItemDefinition> { bow }, archer, 12);
+            SetEntry(roster.GetArrayElementAtIndex(0), "Schwertkämpfer", variant, new List<ItemDefinition> { sword, shield, leather }, 12);
+            SetEntry(roster.GetArrayElementAtIndex(1), "Bogenschütze", variant, new List<ItemDefinition> { bow }, 12);
             so.ApplyModifiedPropertiesWithoutUndo();
             screenGo.SetActive(false);
 
@@ -83,12 +82,11 @@ namespace WarOfChampions.EditorTools
         }
 
         private static void SetEntry(SerializedProperty e, string label, UnitVariantDefinition variant,
-            List<ItemDefinition> items, Sprite sprite, int owned)
+            List<ItemDefinition> items, int owned)
         {
             e.FindPropertyRelative("label").stringValue = label;
             e.FindPropertyRelative("variant").objectReferenceValue = variant;
             e.FindPropertyRelative("rarity").enumValueIndex = 0;
-            e.FindPropertyRelative("fieldSprite").objectReferenceValue = sprite;
             e.FindPropertyRelative("owned").intValue = owned;
             var list = e.FindPropertyRelative("items");
             list.arraySize = items.Count;

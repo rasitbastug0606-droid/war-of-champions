@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using WarOfChampions.Core;
 using WarOfChampions.Core.Battlefield;
+using WarOfChampions.Data;
 using WarOfChampions.Game;
 
 namespace WarOfChampions.EditorTools
@@ -45,6 +46,64 @@ namespace WarOfChampions.EditorTools
                 Render();
             };
             EditorApplication.update += tick;
+        }
+
+        /// <summary>
+        /// CP-10: dieselbe Figur in mehreren Ausrüstungen nebeneinander, 12-fach vergrößert,
+        /// nach Builds/Preview/Equipment.png. Kommandozeile: -executeMethod WarOfChampions.EditorTools.PreviewCapture.CaptureEquipment
+        /// </summary>
+        [MenuItem("War of Champions/Vorschaubild Ausrüstung")]
+        public static void CaptureEquipment()
+        {
+            HumanContentSetup.Run();
+            ItemDefinition Item(string path) => AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+            var variant = AssetDatabase.LoadAssetAtPath<UnitVariantDefinition>(HumanContentSetup.VariantPath);
+            var sword = Item(HumanContentSetup.SwordPath);
+            var shield = Item(HumanContentSetup.ShieldPath);
+            var bow = Item(HumanContentSetup.BowPath);
+            var longsword = Item(HumanContentSetup.LongswordPath);
+            var longbow = Item(HumanContentSetup.LongbowPath);
+            var leather = Item(HumanContentSetup.LeatherArmorPath);
+            var chain = Item(HumanContentSetup.ChainmailPath);
+            var sets = new[]
+            {
+                new ItemDefinition[0],
+                new[] { sword, shield },
+                new[] { sword, shield, leather },
+                new[] { longsword, shield, chain },
+                new[] { bow },
+                new[] { longbow, leather },
+            };
+
+            const int scale = 12, pad = 4;
+            var body = variant.FieldSprite;
+            int fw = (int)body.rect.width, fh = (int)body.rect.height;
+            int w = sets.Length * (fw + pad) + pad, h = fh + 2 * pad;
+            var tex = new Texture2D(w * scale, h * scale, TextureFormat.RGBA32, false);
+            var bg = new Color32(0x1B, 0x16, 0x2A, 0xFF);
+            var fill = new Color32[tex.width * tex.height];
+            for (var i = 0; i < fill.Length; i++) fill[i] = bg;
+            for (var s = 0; s < sets.Length; s++)
+            {
+                var px = UnitSpriteComposer.ComposePixels(body, sets[s], out _, out _);
+                var ox = pad + s * (fw + pad);
+                for (var y = 0; y < fh; y++)
+                for (var x = 0; x < fw; x++)
+                {
+                    var c = px[y * fw + x];
+                    if (c.a == 0) continue;
+                    for (var dy = 0; dy < scale; dy++)
+                    for (var dx = 0; dx < scale; dx++)
+                        fill[((pad + y) * scale + dy) * tex.width + (ox + x) * scale + dx] = c;
+                }
+            }
+            tex.SetPixels32(fill);
+            tex.Apply();
+            Directory.CreateDirectory("Builds/Preview");
+            File.WriteAllBytes("Builds/Preview/Equipment.png", tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            Debug.Log("[PreviewCapture] Builds/Preview/Equipment.png");
+            if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
         private static void Render()

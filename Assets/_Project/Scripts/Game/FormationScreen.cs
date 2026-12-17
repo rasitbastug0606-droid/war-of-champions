@@ -22,7 +22,6 @@ namespace WarOfChampions.Game
             public UnitVariantDefinition variant;
             public Rarity rarity = Rarity.Common;
             public List<ItemDefinition> items = new List<ItemDefinition>();
-            public Sprite fieldSprite;
             [Min(0)] public int owned = 12;
         }
 
@@ -56,6 +55,7 @@ namespace WarOfChampions.Game
         private readonly List<SpriteRenderer> slotViews = new List<SpriteRenderer>();
         private readonly List<Text> slotTexts = new List<Text>();
         private readonly List<CombatProfile> profiles = new List<CombatProfile>();
+        private readonly List<Sprite> sprites = new List<Sprite>();
         private readonly List<(Text text, Vector2 world)> anchoredTexts = new List<(Text, Vector2)>();
         private SpriteRenderer highlight;
         private SpriteRenderer dragView;
@@ -93,6 +93,8 @@ namespace WarOfChampions.Game
             mapping = new BoardMapping(layout, cellSize, boardOrigin);
 
             foreach (var e in roster) profiles.Add(BuildProfile(e));
+            // CP-10: Bild aus Körper + Ausrüstungs-Schichten (sichtbarer Wechsel).
+            foreach (var e in roster) sprites.Add(UnitSpriteComposer.Compose(e.variant != null ? e.variant.FieldSprite : null, e.items));
 
             BuildCanvas();
             BuildBoard();
@@ -160,7 +162,7 @@ namespace WarOfChampions.Game
                 var pos = SlotPosition(i);
                 var slot = CreateQuad($"Leiste {i}", pos, SlotSize, SlotColor, 1);
                 slotViews.Add(slot);
-                var icon = CreateSprite($"Leiste {i} Bild", roster[i].fieldSprite, pos + new Vector2(-SlotSize.x / 2f + 1.4f, -1.5f), 2);
+                var icon = CreateSprite($"Leiste {i} Bild", sprites[i], pos + new Vector2(-SlotSize.x / 2f + 1.4f, -1.5f), 2);
                 icon.transform.localScale = Vector3.one * 1.8f;
                 var label = AddWorldText("", pos + new Vector2(-SlotSize.x / 2f + 2.8f, 0), 13, Color.white);
                 label.alignment = TextAnchor.MiddleLeft;
@@ -311,7 +313,7 @@ namespace WarOfChampions.Game
             dragging = true;
             dragType = type;
             dragUnitId = unitId;
-            dragView.sprite = roster[type].fieldSprite;
+            dragView.sprite = sprites[type];
             dragView.enabled = true;
         }
 
@@ -477,7 +479,7 @@ namespace WarOfChampions.Game
                         units.Add(new BattleScreen.Unit
                         {
                             Setup = new Core.Combat.BattleUnitSetup(id++, side, cell, profiles[type]),
-                            Sprite = roster[type].fieldSprite,
+                            Sprite = sprites[type],
                         });
                 }
             dragging = false;
@@ -521,7 +523,7 @@ namespace WarOfChampions.Game
                 units.Add(new BattleScreen.Unit
                 {
                     Setup = new Core.Combat.BattleUnitSetup(p.UnitId, Side.Player, p.Origin, profiles[type]),
-                    Sprite = roster[type].fieldSprite,
+                    Sprite = sprites[type],
                 });
             }
             var enemyId = 100000;
@@ -530,7 +532,7 @@ namespace WarOfChampions.Game
                 units.Add(new BattleScreen.Unit
                 {
                     Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profiles[type]),
-                    Sprite = roster[type].fieldSprite,
+                    Sprite = sprites[type],
                 });
             }
 
@@ -572,7 +574,7 @@ namespace WarOfChampions.Game
             unitViews.Clear();
             foreach (var p in formation.Placements)
             {
-                var sprite = roster[unitType[p.UnitId]].fieldSprite;
+                var sprite = sprites[unitType[p.UnitId]];
                 var pos = mapping.CellCenter(p.Origin) - new Vector2(0, cellSize * 0.4f);
                 unitViews[p.UnitId] = CreateSprite($"Einheit {p.UnitId}", sprite, pos, 10 + p.Origin.Column);
             }
