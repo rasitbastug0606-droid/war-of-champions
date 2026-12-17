@@ -12,6 +12,7 @@ namespace WarOfChampions.Game
     public class DevScreenshot : MonoBehaviour
     {
         private string path;
+        private int battleTicks = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -22,7 +23,10 @@ namespace WarOfChampions.Game
             {
                 if (args[i] != "-wocScreenshot") continue;
                 var go = new GameObject("DevScreenshot");
-                go.AddComponent<DevScreenshot>().path = args[i + 1];
+                var shot = go.AddComponent<DevScreenshot>();
+                shot.path = args[i + 1];
+                for (var j = 0; j < args.Length - 1; j++)
+                    if (args[j] == "-wocBattleTicks" && int.TryParse(args[j + 1], out var t)) shot.battleTicks = t;
                 return;
             }
         }
@@ -31,7 +35,11 @@ namespace WarOfChampions.Game
         {
             yield return null;
             var screen = FindFirstObjectByType<FormationScreen>();
-            if (screen != null) screen.PlaceExampleForPreview();
+            if (screen != null)
+            {
+                if (battleTicks >= 0) screen.StartExampleBattleForPreview(battleTicks);
+                else screen.PlaceExampleForPreview();
+            }
             yield return new WaitForSeconds(1f);
             ScreenCapture.CaptureScreenshot(path);
             yield return new WaitForSeconds(1f);

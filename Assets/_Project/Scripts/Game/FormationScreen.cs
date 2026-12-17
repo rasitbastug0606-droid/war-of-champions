@@ -27,6 +27,8 @@ namespace WarOfChampions.Game
         }
 
         [SerializeField] private Camera worldCamera;
+        [Tooltip("Zeigt den Kampf an (eigenes Objekt in der Szene).")]
+        [SerializeField] private BattleScreen battleScreen;
         [SerializeField] private List<RosterEntry> roster = new List<RosterEntry>();
         [SerializeField] private LeadershipRulesDefinition leadershipRules;
         [Tooltip("Spielerlevel bestimmt das Führungs-Limit.")]
@@ -58,6 +60,7 @@ namespace WarOfChampions.Game
         private SpriteRenderer highlight;
         private SpriteRenderer dragView;
         private SpriteRenderer clearButton;
+        private SpriteRenderer fightButton;
         private Text statusText;
         private Text infoText;
         private Text feedbackText;
@@ -171,6 +174,11 @@ namespace WarOfChampions.Game
             clearButton = CreateQuad("Alle entfernen", clearPos, clearSize, SlotColor, 1);
             AddWorldText("Alle entfernen", clearPos, 14, Gold);
 
+            var fightSize = new Vector2(4.6f, 2.6f);
+            var fightPos = new Vector2(mapping.Origin.x + mapping.Width + 0.8f + fightSize.x / 2f, SlotY);
+            fightButton = CreateQuad("Kampf", fightPos, fightSize, Gold, 1);
+            AddWorldText("Kampf!", fightPos, 18, Background);
+
             feedbackText = AddWorldText("", new Vector2(mapping.Origin.x + mapping.Width / 2f, mapping.Origin.y - 1.1f), 14, Invalid);
             feedbackText.rectTransform.sizeDelta = new Vector2(400, 30);
         }
@@ -266,6 +274,13 @@ namespace WarOfChampions.Game
 
         private void BeginDrag(Vector2 world)
         {
+            if (Contains(fightButton, world))
+            {
+                if (formation.Count == 0) ShowFeedback("Stell zuerst Truppen auf.");
+                else StartBattle();
+                return;
+            }
+
             if (Contains(clearButton, world))
             {
                 formation.Clear();
@@ -423,6 +438,70 @@ namespace WarOfChampions.Game
         {
             var id = nextUnitId++;
             if (formation.Place(id, cell, Footprint.Single, EntryOf(type)) == PlacementResult.Ok) unitType[id] = type;
+        }
+
+        // ---------- Kampf ----------
+
+        /// <summary>Feste Gegner-Aufstellung für den Prototyp: vorne 12 Schwertkämpfer, dahinter 6 Bogenschützen.</summary>
+        private List<(CellCoord cell, int type)> EnemyArmy()
+        {
+            var list = new List<(CellCoord, int)>();
+            var layout = formation.Layout;
+            var front = new List<CellCoord>(layout.CellsOfBlock(Side.Enemy, 0));
+            front.Sort((a, b) => a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
+            for (var i = 0; i < 12 && i < front.Count; i++) list.Add((front[i], 0));
+            if (roster.Count > 1)
+            {
+                var second = new List<CellCoord>(layout.CellsOfBlock(Side.Enemy, 1));
+                second.Sort((a, b) => a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
+                for (var i = 0; i < 6 && i < second.Count; i++) list.Add((second[i], 1));
+            }
+            return list;
+        }
+
+        private void StartBattle()
+        {
+            if (battleScreen == null) return;
+            var units = new List<BattleScreen.Unit>();
+            foreach (var p in formation.Placements)
+            {
+                var type = unitType[p.UnitId];
+                units.Add(new BattleScreen.Unit
+                {
+                    Setup = new Core.Combat.BattleUnitSetup(p.UnitId, Side.Player, p.Origin, profiles[type]),
+                    Sprite = roster[type].fieldSprite,
+                });
+            }
+            var enemyId = 100000;
+            foreach (var (cell, type) in EnemyArmy())
+            {
+                units.Add(new BattleScreen.Unit
+                {
+                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profiles[type]),
+                    Sprite = roster[type].fieldSprite,
+                });
+            }
+
+            dragging = false;
+            canvas.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            battleScreen.Begin(worldCamera, formation.Layout, units, BackFromBattle);
+        }
+
+        private void BackFromBattle()
+        {
+            gameObject.SetActive(true);
+            canvas.gameObject.SetActive(true);
+            lastScreen = default;
+            RefreshAll();
+        }
+
+        /// <summary>Für Vorschaubilder: Beispiel aufstellen, Kampf starten und ein Stück vorspulen.</summary>
+        public void StartExampleBattleForPreview(int ticks)
+        {
+            if (formation.Count == 0) PlaceExampleForPreview();
+            StartBattle();
+            if (battleScreen != null) battleScreen.FastForward(ticks);
         }
 
         // ---------- Anzeige ----------

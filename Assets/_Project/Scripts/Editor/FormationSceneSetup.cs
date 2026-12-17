@@ -38,9 +38,14 @@ namespace WarOfChampions.EditorTools
             // Ohne Render-Texture-Upscaling, damit Finger-Positionen exakt umgerechnet werden.
             ppc.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
 
+            var battleGo = new GameObject("Kampf");
+            var battle = battleGo.AddComponent<BattleScreen>();
+            battleGo.SetActive(false);
+
             var screenGo = new GameObject("Aufstellung");
             var screen = screenGo.AddComponent<FormationScreen>();
             var so = new SerializedObject(screen);
+            so.FindProperty("battleScreen").objectReferenceValue = battle;
             so.FindProperty("worldCamera").objectReferenceValue = cam;
             so.FindProperty("leadershipRules").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
