@@ -63,6 +63,14 @@ namespace WarOfChampions.EditorTools
             SetEntry(roster.GetArrayElementAtIndex(0), "Schwertkämpfer", variant, new List<ItemDefinition> { sword, shield }, swordsman, 12);
             SetEntry(roster.GetArrayElementAtIndex(1), "Bogenschütze", variant, new List<ItemDefinition> { bow }, archer, 12);
             so.ApplyModifiedPropertiesWithoutUndo();
+            screenGo.SetActive(false);
+
+            var menuGo = new GameObject("Menü");
+            var menu = menuGo.AddComponent<MenuScreen>();
+            var mso = new SerializedObject(menu);
+            mso.FindProperty("worldCamera").objectReferenceValue = cam;
+            mso.FindProperty("formationScreen").objectReferenceValue = screen;
+            mso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[]
