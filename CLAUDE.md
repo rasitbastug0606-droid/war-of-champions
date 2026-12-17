@@ -22,7 +22,8 @@ Der Kampf läuft automatisch in Echtzeit, das erste Ziel ist der Menschen-Protot
 3. Prüfen: Tests laufen lassen + Review (Code-Qualität UND Sicherheit).
 4. Rasit nimmt ab (kurz testen oder Screenshot).
 5. Commit + Push, Pull Request in `main`.
-6. Checkpoint im PRD abhaken (✅ mit Datum).
+6. Nach Rasits Abnahme („passt“) den PR **selbst mergen**, ohne erneut zu fragen (Rasits Entscheidung vom 17.12.2026). Dann `main` lokal aktualisieren und den Zweig aufräumen.
+7. Checkpoint im PRD abhaken (✅ mit Datum).
 - Ein Checkpoint = ein Branch, wenige kleine Commits. `main` bleibt immer lauffähig.
 - Commit-Nachrichten auf Deutsch mit Präfix, z. B. `CP-03: Datenmodell angelegt`.
 - Alle 2 bis 3 Checkpoints den Stand für eine Übergabe dokumentieren (`docs/HANDOFF-SUMMARY.md`).

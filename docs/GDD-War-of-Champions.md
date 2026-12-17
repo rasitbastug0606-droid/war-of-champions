@@ -33,6 +33,8 @@
 
 ✅ **Entschieden:** Jede Rasse kann mehrere **Varianten/Typen** besitzen (z. B. Elf → Waldelf, Schnee-Elf), die eigene Attribute und Elementaraffinitäten mitbringen können. Die Anzahl der Varianten darf zwischen Rassen **unterschiedlich** sein (z. B. 10 Ork-Varianten, 9 Menschen-Varianten, 12 Dämonen-Varianten) – solange es balanciert bleibt. Varianten/Elemente können außerdem je **Seltenheitsstufe** variieren (z. B. gewöhnlicher Dämon = nur Feuer, legendärer Dämon = Feuer + Dunkelheit).
 
+✅ **Entschieden (17.12.2026):** Eine Variante ist eine **Herkunft/ein Volk** (z. B. Standardmensch, Nordmensch, Wüstenmensch) mit logischen Vorteilen (Nordmensch: Eis-Resistenz). Jede Variante hat eine **Grund-Seltenheit** und kommt nur ab dieser Stufe aufwärts vor (Standardmensch ab Gewöhnlich, Nordmensch/Wüstenmensch ab Ungewöhnlich bzw. Selten). Richtwert: pro Rasse **ungefähr gleich viele** Varianten. Jede Variante hat zwei Grafiken: ein detailreiches **Portrait** (Startbildschirm, Inventar, Detailansicht) und ein kleineres, klar erkennbares **Feld-Sprite** (Schlachtfeld).
+
 💡 Datenmodell-Konsequenz: `UnitVariant` (Rasse + Typ + Seltenheit) als eigene Datenebene über der Basis-`RaceDefinition` – passt gut zur geplanten ScriptableObject-Architektur, erhöht aber die Zahl der zu pflegenden Datensätze deutlich (siehe Scope-Hinweis oben).
 
 Rollen-Grundgerüst (unverändert):

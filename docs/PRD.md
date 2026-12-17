@@ -204,12 +204,24 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Hintergründe breiter als 16:9 anlegen (Handys sind meist 20:9).
 - Rechte: KI-Bilder nur als Referenz. Von Hand neu gezeichnete Sprites gehören klar Rasit. Steam verlangt später einen Hinweis auf KI-Inhalte.
 - Werkzeuge nur laden oder kaufen, wenn der Checkpoint sie braucht.
+- Die Referenzbilder hat Rasit mit seinem eigenen ChatGPT-Abo erstellt. Sie dienen nur als Stimmungsbilder. ✅ 17.12.2026
+- **Zwei Detailstufen pro Figur** ✅ 17.12.2026:
+  - **Portrait/Detail:** größere, detailreichere Pixel-Art für den Startbildschirm, das Inventar und die Einheiten-Detailansicht.
+  - **Feld-Sprite:** kleiner und gröber für das Schlachtfeld, aber klar erkennbar (eindeutige Silhouette, kein „Pixel-Slop“).
+  - Im Datenmodell hat jede Variante dafür zwei Bild-Felder (Portrait und Feld-Sprite).
+
+## 8c. Entscheidungen vom 17.12.2026 ✅
+
+- **Variante = Herkunft/Volk** (z. B. Standardmensch, Nordmensch, Wüstenmensch) mit logischen Vorteilen, z. B. Eis-Resistenz beim Nordmenschen.
+- Jede Variante hat eine **Grund-Seltenheit**: Standardmensch = Gewöhnlich, Nordmensch oder Wüstenmensch eher Ungewöhnlich bzw. Selten. Es gibt sie ab dieser Stufe aufwärts, nie darunter.
+- Pro Rasse ungefähr gleich viele Varianten (Richtwert, kein Zwang im Code). Claude entwirft die Varianten frei und sinnvoll, Balancing kommt später.
+- Formation: Zwischen den 4 Blöcken liegt je 1 Reihe Ödland (nicht platzierbar), in der Mitte ca. 4 Reihen Lücke.
 
 ## 9. Offene Fragen ❓
 
-1. **Trennreihen:** Bleibt zwischen den Blöcken je 1 Reihe Ödland (1×6), in der man nichts platzieren kann?
-2. **Ödland in der Mitte:** Wie viele Reihen breit im MVP? 💡 Vorschlag: 4.
-3. **Varianten:** Was ist dann eine Variante bei Menschen? 💡 Vorschlag: Herkunft/Volk mit eigenen Grundwerten und Elementen (z. B. Nordmensch mit Eis-Resistenz, Wüstenmensch mit Feuer). Für den MVP reicht 1 Variante.
+1. ~~**Trennreihen:** Bleibt zwischen den Blöcken je 1 Reihe Ödland?~~ ✅ Beantwortet 17.12.2026: Ja, je 1 Reihe (1×6), nicht platzierbar.
+2. ~~**Ödland in der Mitte:** Wie viele Reihen breit im MVP?~~ ✅ Beantwortet 17.12.2026: ca. 4 Reihen.
+3. ~~**Varianten:** Was ist eine Variante bei Menschen?~~ ✅ Beantwortet 17.12.2026: Herkunft/Volk mit Grund-Seltenheit, siehe 8c.
 4. **Bezahlung (später):** Packs nur mit Spielwährung oder auch mit echtem Geld? Echtgeld-Lootboxen haben in manchen Ländern Regeln.
 5. ~~**Grafik:** Wer macht die Pixel-Art?~~ ✅ Beantwortet 16.12.2026: Claude zeichnet die Sprites (Platzhalter im MVP, echte ab Phase 2), Vorlage sind Rasits Eclipse-Court-Bilder. KI-Tools nur ergänzend.
 6. ~~**Herkunft der Vorlage:** Woher stammt die „RPG-Figurenübersicht“?~~ ✅ Beantwortet 16.12.2026: Rasit hat ChatGPT die Figuren selbst beschrieben. Claude gestaltet die finalen Sprites eigenständig im Eclipse-Court-Stil.
