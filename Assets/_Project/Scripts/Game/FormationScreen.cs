@@ -28,8 +28,11 @@ namespace WarOfChampions.Game
 
         [SerializeField] private Camera worldCamera;
         [SerializeField] private List<RosterEntry> roster = new List<RosterEntry>();
+        [SerializeField] private LeadershipRulesDefinition leadershipRules;
+        [Tooltip("Spielerlevel bestimmt das Führungs-Limit.")]
+        [SerializeField, Min(1)] private int playerLevel = 1;
         [SerializeField] private float cellSize = 2f;
-        [SerializeField] private Vector2 boardOrigin = new Vector2(-15f, -3.5f);
+        [SerializeField] private Vector2 boardOrigin = new Vector2(-15f, -4.5f);
 
         // Farben (Eclipse Court).
         private static readonly Color Background = new Color32(0x1B, 0x16, 0x2A, 0xFF);
@@ -57,6 +60,8 @@ namespace WarOfChampions.Game
         private SpriteRenderer clearButton;
         private Text statusText;
         private Text infoText;
+        private Text feedbackText;
+        private float feedbackUntil;
         private Canvas canvas;
         private Vector2Int lastScreen;
         private float lastScale = -1f;
@@ -68,8 +73,8 @@ namespace WarOfChampions.Game
         private float flashUntil;
         private CellCoord flashCell;
 
-        private const float SlotSize = 4f;
-        private const float SlotY = -8f;
+        private static readonly Vector2 SlotSize = new Vector2(10.5f, 3.6f);
+        private const float SlotY = -8.2f;
 
         public Formation Formation => formation;
 
@@ -80,7 +85,8 @@ namespace WarOfChampions.Game
             var layout = FormationLayout.Default;
             var capacity = 0;
             foreach (var e in roster) capacity += e.owned;
-            formation = new Formation(layout, Side.Player, capacity);
+            var rules = leadershipRules != null ? leadershipRules.ToRules() : LeadershipRules.Default;
+            formation = new Formation(layout, Side.Player, capacity, new LeadershipBudget(rules, rules.LimitForLevel(playerLevel)));
             mapping = new BoardMapping(layout, cellSize, boardOrigin);
 
             foreach (var e in roster) profiles.Add(BuildProfile(e));
@@ -140,7 +146,7 @@ namespace WarOfChampions.Game
                 AddWorldText($"{b + 1}", mapping.BlockLabelPosition(b), 26, Gold);
             }
 
-            var front = mapping.Origin + new Vector2(mapping.Width + cellSize * 0.6f, mapping.Height / 2f);
+            var front = mapping.Origin + new Vector2(mapping.Width + cellSize * 1.2f, mapping.Height / 2f);
             AddWorldText("Gegner\n→", front, 16, new Color(1f, 1f, 1f, 0.6f));
         }
 
@@ -149,20 +155,28 @@ namespace WarOfChampions.Game
             for (var i = 0; i < roster.Count; i++)
             {
                 var pos = SlotPosition(i);
-                var slot = CreateQuad($"Leiste {i}", pos, Vector2.one * SlotSize, SlotColor, 1);
+                var slot = CreateQuad($"Leiste {i}", pos, SlotSize, SlotColor, 1);
                 slotViews.Add(slot);
-                var icon = CreateSprite($"Leiste {i} Bild", roster[i].fieldSprite, pos + new Vector2(0, -1.3f), 2);
-                icon.transform.localScale = Vector3.one * 2f;
-                slotTexts.Add(AddWorldText("", pos + new Vector2(0, -SlotSize / 2f - 0.9f), 15, Color.white));
+                var icon = CreateSprite($"Leiste {i} Bild", roster[i].fieldSprite, pos + new Vector2(-SlotSize.x / 2f + 1.4f, -1.5f), 2);
+                icon.transform.localScale = Vector3.one * 1.8f;
+                var label = AddWorldText("", pos + new Vector2(-SlotSize.x / 2f + 2.8f, 0), 13, Color.white);
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.pivot = new Vector2(0, 0.5f);
+                label.rectTransform.sizeDelta = new Vector2(160, 40);
+                slotTexts.Add(label);
             }
 
-            var clearPos = new Vector2(mapping.Origin.x + mapping.Width - SlotSize / 2f, SlotY);
-            clearButton = CreateQuad("Alle entfernen", clearPos, new Vector2(SlotSize * 1.5f, SlotSize * 0.6f), SlotColor, 1);
-            AddWorldText("Alle\nentfernen", clearPos, 14, Gold);
+            var clearSize = new Vector2(6f, 2.6f);
+            var clearPos = new Vector2(mapping.Origin.x + mapping.Width - clearSize.x / 2f, SlotY);
+            clearButton = CreateQuad("Alle entfernen", clearPos, clearSize, SlotColor, 1);
+            AddWorldText("Alle entfernen", clearPos, 14, Gold);
+
+            feedbackText = AddWorldText("", new Vector2(mapping.Origin.x + mapping.Width / 2f, mapping.Origin.y - 1.1f), 14, Invalid);
+            feedbackText.rectTransform.sizeDelta = new Vector2(400, 30);
         }
 
         private Vector2 SlotPosition(int index) =>
-            new Vector2(mapping.Origin.x + SlotSize / 2f + index * (SlotSize + 1.5f), SlotY);
+            new Vector2(mapping.Origin.x + SlotSize.x / 2f + index * (SlotSize.x + 1f), SlotY);
 
         private void BuildCanvas()
         {
@@ -175,16 +189,16 @@ namespace WarOfChampions.Game
             scaler.referenceResolution = new Vector2(640, 360);
             scaler.matchWidthOrHeight = 1f;
 
-            statusText = CreateText("Status", 16, Gold, TextAnchor.UpperLeft);
+            statusText = CreateText("Status", 14, Gold, TextAnchor.UpperLeft);
             var rt = statusText.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
             rt.anchoredPosition = new Vector2(12, -8);
             rt.sizeDelta = new Vector2(400, 40);
 
-            infoText = CreateText("Info", 12, Color.white, TextAnchor.LowerRight);
+            infoText = CreateText("Info", 12, Color.white, TextAnchor.UpperRight);
             rt = infoText.rectTransform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 0);
-            rt.anchoredPosition = new Vector2(-12, 8);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
+            rt.anchoredPosition = new Vector2(-12, -8);
             rt.sizeDelta = new Vector2(330, 60);
         }
 
@@ -314,9 +328,7 @@ namespace WarOfChampions.Game
                 {
                     if (dragUnitId == 0)
                     {
-                        var id = nextUnitId++;
-                        formation.Place(id, cell);
-                        unitType[id] = dragType;
+                        PlaceNew(dragType, cell);
                     }
                     else
                     {
@@ -327,6 +339,7 @@ namespace WarOfChampions.Game
                 {
                     flashCell = cell;
                     flashUntil = Time.time + 0.35f;
+                    ShowFeedback(Reason(result));
                 }
             }
             else if (dragUnitId != 0)
@@ -340,10 +353,45 @@ namespace WarOfChampions.Game
         }
 
         private PlacementResult Check(CellCoord cell) =>
-            dragUnitId == 0 ? formation.CanPlace(nextUnitId, cell, Footprint.Single) : formation.CanMove(dragUnitId, cell);
+            dragUnitId == 0 ? formation.CanPlace(nextUnitId, cell, Footprint.Single, EntryOf(dragType)) : formation.CanMove(dragUnitId, cell);
+
+        private LeadershipEntry EntryOf(int type)
+        {
+            var e = roster[type];
+            var cost = e.variant != null
+                ? e.variant.LeadershipCost(formation.Leadership.Rules, e.rarity)
+                : formation.Leadership.Rules.CostOf(e.rarity, SizeClass.Normal);
+            return new LeadershipEntry(cost, e.rarity);
+        }
+
+        /// <summary>Kurzer, verständlicher Grund, warum es nicht geht (UX: klare Rückmeldung).</summary>
+        private static string Reason(PlacementResult r)
+        {
+            switch (r)
+            {
+                case PlacementResult.NotPlaceable: return "Ödland: hier kann niemand stehen.";
+                case PlacementResult.Occupied: return "Feld ist schon belegt.";
+                case PlacementResult.WrongSide: return "Das ist die Seite des Gegners.";
+                case PlacementResult.CapacityReached: return "Alle deine Einheiten stehen schon.";
+                case PlacementResult.NotEnoughLeadership: return "Nicht genug Führung übrig.";
+                case PlacementResult.RarityLimitReached: return "Zu viele mythische oder legendäre Einheiten.";
+                default: return "Hier geht das nicht.";
+            }
+        }
+
+        private void ShowFeedback(string message)
+        {
+            feedbackText.text = message;
+            feedbackUntil = Time.time + 2f;
+        }
 
         private void UpdateFlash()
         {
+            if (feedbackUntil > 0 && Time.time > feedbackUntil)
+            {
+                feedbackText.text = "";
+                feedbackUntil = 0;
+            }
             if (dragging) return;
             var active = Time.time < flashUntil;
             if (active)
@@ -374,7 +422,7 @@ namespace WarOfChampions.Game
         private void PlaceNew(int type, CellCoord cell)
         {
             var id = nextUnitId++;
-            if (formation.Place(id, cell) == PlacementResult.Ok) unitType[id] = type;
+            if (formation.Place(id, cell, Footprint.Single, EntryOf(type)) == PlacementResult.Ok) unitType[id] = type;
         }
 
         // ---------- Anzeige ----------
@@ -401,11 +449,13 @@ namespace WarOfChampions.Game
             for (var i = 0; i < roster.Count; i++)
             {
                 var left = Remaining(i);
-                slotTexts[i].text = $"{roster[i].label}\n{left} von {roster[i].owned}";
+                slotTexts[i].text = $"{roster[i].label}\n{left} von {roster[i].owned} · Führung {EntryOf(i).Cost}";
                 slotViews[i].color = left > 0 ? SlotColor : new Color(0.15f, 0.13f, 0.2f);
             }
 
-            statusText.text = $"Aufstellung   {formation.Count} / {formation.Capacity} Einheiten";
+            var l = formation.Leadership;
+            statusText.text = $"Führung  {l.Spent} / {l.Limit}      Einheiten  {formation.Count} / {formation.Capacity}";
+            statusText.color = l.Remaining > 0 ? Gold : Invalid;
         }
 
         private void SelectInfo(int type)

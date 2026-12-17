@@ -42,6 +42,9 @@ namespace WarOfChampions.EditorTools
             var screen = screenGo.AddComponent<FormationScreen>();
             var so = new SerializedObject(screen);
             so.FindProperty("worldCamera").objectReferenceValue = cam;
+            so.FindProperty("leadershipRules").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
+            so.FindProperty("boardOrigin").vector2Value = new Vector2(-15f, -4.5f);
 
             var variant = AssetDatabase.LoadAssetAtPath<UnitVariantDefinition>(HumanContentSetup.VariantPath);
             var sword = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.SwordPath);

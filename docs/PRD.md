@@ -199,6 +199,14 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 | 7 | Balancing, Feinschliff, Play-Store-Vorbereitung |
 | 8 | Mehr Inhalte per Update, Multiplayer |
 
+## 7b. UX-Grundsätze ✅ 17.12.2026 (gilt ab CP-06 für jedes UI)
+
+- Das Spiel darf komplex sein, muss aber **durchschaubar** wirken. Nie unübersichtlich.
+- Klares, aufgeräumtes Interface: wenige Knöpfe, große Felder, gut lesbare Texte.
+- Klare Rückmeldung: grün = passt, rot = geht nicht, mit kurzem Grund.
+- Wichtige Zahlen immer sichtbar (z. B. Führung: verbraucht / Limit).
+- Spätere Glücks-Mechaniken (Packs, Truhen, Converter) transparent: Drop-Wahrscheinlichkeiten sichtbar, Garantie-System (Pity), Converter-Kurse vorher sichtbar. Auch wegen Lootbox-Regeln in manchen Ländern.
+
 ## 8. Entscheidungen vom 16.12.2026 ✅
 
 - Claude darf Git, Git LFS, Unity und alles Nötige installieren.
