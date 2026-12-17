@@ -16,12 +16,14 @@ namespace WarOfChampions.Data
         [SerializeField] private int[] surchargeBySize = { 0, 1, 2, 2 };
         [SerializeField] private int startLimit = 20;
         [Tooltip("So viel Führung kommt pro Spielerlevel dazu.")]
-        [SerializeField] private int limitPerLevel = 1;
+        [SerializeField] private int limitPerLevel = 2;
+        [Tooltip("Höchstes Limit, egal wie hoch das Level ist.")]
+        [SerializeField] private int maxLimit = 60;
         [SerializeField] private int maxMythic = 1;
         [SerializeField] private int maxLegendary = 3;
 
         public LeadershipRules ToRules() =>
-            new LeadershipRules(costByRarity, surchargeBySize, startLimit, limitPerLevel, maxMythic, maxLegendary);
+            new LeadershipRules(costByRarity, surchargeBySize, startLimit, limitPerLevel, maxMythic, maxLegendary, maxLimit);
 
         protected override void ValidateContent(List<string> errors)
         {
@@ -37,6 +39,7 @@ namespace WarOfChampions.Data
                     if (s < 0) errors.Add($"{name}: Aufschläge dürfen nicht negativ sein.");
             if (startLimit < 1) errors.Add($"{name}: Startlimit muss mindestens 1 sein.");
             if (limitPerLevel < 0) errors.Add($"{name}: Zuwachs pro Level darf nicht negativ sein.");
+            if (maxLimit < startLimit) errors.Add($"{name}: Höchstlimit muss mindestens so groß wie das Startlimit sein.");
             if (maxMythic < 0 || maxLegendary < 0) errors.Add($"{name}: Höchstzahlen dürfen nicht negativ sein.");
         }
 

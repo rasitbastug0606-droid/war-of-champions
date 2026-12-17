@@ -162,7 +162,9 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 **CP-05b: Führung (Logik)** ✅ umgesetzt 17.12.2026, wartet auf Abnahme
 - Kosten je Seltenheit (Platzhalter): Gewöhnlich 1, Ungewöhnlich 1, Selten 2, Sehr selten 2, Episch 3, Legendär 4, Mythisch 5.
 - Größen-Aufschlag: Reiter +1, Belagerungswaffe +2, großes Monster +2. Varianten können einen eigenen Aufschlag haben (z. B. Engel).
-- Startlimit 20, +1 pro Spielerlevel (Platzhalter). Höchstens 1 mythische und 3 legendäre Einheiten pro Armee.
+- Startlimit 20, +2 pro Spielerlevel, höchstens 60 (Platzhalter, Rasit 17.12.2026). Höchstens 1 mythische und 3 legendäre Einheiten pro Armee.
+- Story-Bosse dürfen mehr Führung haben als der Spieler. Das wird vor dem Kampf angezeigt („Übermacht: Gegner hat 30 Führung“). Umsetzung mit dem Story-Modus (Phase 5).
+- Später (notiert): Ein Held/Kommandant kann die Führung erhöhen (z. B. +5), wie in King’s Bounty.
 - Alle Zahlen stehen in den Spieldaten (`Data/Rules/Rules_Leadership.asset`), nicht im Code. Balancing später.
 - **Fertig, wenn:** Tests zeigen: Limit wird eingehalten, Entfernen gibt Führung zurück, 2. mythische Einheit wird abgelehnt.
 

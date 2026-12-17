@@ -35,24 +35,27 @@ namespace WarOfChampions.Core
 
         public int StartLimit { get; }
         public int LimitPerLevel { get; }
+        /// <summary>Höchstes Führungs-Limit, egal wie hoch das Level ist.</summary>
+        public int MaxLimit { get; }
         public int MaxMythic { get; }
         public int MaxLegendary { get; }
 
         public LeadershipRules(int[] costByRarity, int[] surchargeBySize, int startLimit, int limitPerLevel,
-            int maxMythic, int maxLegendary)
+            int maxMythic, int maxLegendary, int maxLimit = int.MaxValue)
         {
             this.costByRarity = Copy(costByRarity, RarityUtil.Count, 1);
             this.surchargeBySize = Copy(surchargeBySize, 4, 0);
             StartLimit = startLimit < 0 ? 0 : startLimit;
             LimitPerLevel = limitPerLevel < 0 ? 0 : limitPerLevel;
+            MaxLimit = maxLimit < StartLimit ? StartLimit : maxLimit;
             MaxMythic = maxMythic < 0 ? 0 : maxMythic;
             MaxLegendary = maxLegendary < 0 ? 0 : maxLegendary;
         }
 
         /// <summary>Platzhalter-Startwerte (Rasit, 17.12.2026).</summary>
         public static LeadershipRules Default => new LeadershipRules(
-            new[] { 1, 1, 2, 2, 3, 4, 5 }, new[] { 0, 1, 2, 2 }, startLimit: 20, limitPerLevel: 1,
-            maxMythic: 1, maxLegendary: 3);
+            new[] { 1, 1, 2, 2, 3, 4, 5 }, new[] { 0, 1, 2, 2 }, startLimit: 20, limitPerLevel: 2,
+            maxMythic: 1, maxLegendary: 3, maxLimit: 60);
 
         public int CostOf(Rarity rarity) => RarityUtil.IsValid(rarity) ? costByRarity[(int)rarity] : 0;
         public int SurchargeOf(SizeClass size) => (int)size >= 0 && (int)size < surchargeBySize.Length ? surchargeBySize[(int)size] : 0;
@@ -65,7 +68,11 @@ namespace WarOfChampions.Core
         }
 
         /// <summary>Führungs-Limit für ein Spielerlevel (ab Level 1).</summary>
-        public int LimitForLevel(int level) => StartLimit + LimitPerLevel * (level < 1 ? 0 : level - 1);
+        public int LimitForLevel(int level)
+        {
+            var limit = (long)StartLimit + (long)LimitPerLevel * (level < 1 ? 0 : level - 1);
+            return limit > MaxLimit ? MaxLimit : (int)limit;
+        }
 
         private static int[] Copy(int[] source, int length, int fallback)
         {
