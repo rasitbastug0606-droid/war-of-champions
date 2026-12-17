@@ -143,23 +143,23 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 ### Phase 1: Menschen-Prototyp (MVP)
 
-**CP-03: Datenmodell**
+**CP-03: Datenmodell** ✅ 17.12.2026
 - Grundbausteine als Daten: Seltenheit (7 Stufen), Element, Attribute (STR/INT/RES/DEX), Rasse, Variante, Werte pro Seltenheit, Item mit Ausrüstungsplätzen (Waffe, Schild …).
 - **Fertig, wenn:** Man im Unity-Editor eine neue Rasse/Variante per Rechtsklick anlegen kann und automatische Tests für die Werte grün sind.
 
-**CP-04: Menschen-Inhalte und erste Waffen**
+**CP-04: Menschen-Inhalte und erste Waffen** ✅ 17.12.2026
 - Rasse Mensch mit 3 Seltenheitsstufen und Startwerten.
 - Erste Ausrüstung: Schwert, Schild, Bogen. Die Waffe bestimmt Reichweite und Schadensart.
 - Platzhalter-Sprites (Pixelorama, ca. 32 × 32 Pixel, gemeinsame Fußlinie).
 - **Fertig, wenn:** Ein Mensch mit Schwert und Schild sich im Test wie ein Nahkämpfer verhält und ein Mensch mit Bogen wie ein Fernkämpfer.
 
-**CP-05: Formationsraster (Logik)**
+**CP-05: Formationsraster (Logik)** ✅ 17.12.2026
 - Raster als reines C#: 4 Blöcke à 3×6 pro Seite, Trennreihen, Ödland in der Mitte, Gegner gespiegelt.
 - Regeln: Feld frei/belegt, nicht auf Ödland setzen, Kapazität = eigene Einheiten.
 - **Fertig, wenn:** Tests prüfen Feldzahl (72 pro Seite), Spiegelung, Platzierungsregeln, alles grün.
 - Größen (Bildschirmsicht, Block = 3 Spalten Richtung Gegner × 6 Zeilen): Reiter = 2 Felder Richtung Gegner × 1 Zeile (6 Reiter + 6 Fußtruppen füllen einen Block). Belagerungswaffe = 3 Felder Richtung Gegner × 2 Zeilen (3 füllen einen Block). ✅ 17.12.2026
 
-**CP-05b: Führung (Logik)** ✅ umgesetzt 17.12.2026, wartet auf Abnahme
+**CP-05b: Führung (Logik)** ✅ 17.12.2026
 - Kosten je Seltenheit (Platzhalter): Gewöhnlich 1, Ungewöhnlich 1, Selten 2, Sehr selten 2, Episch 3, Legendär 4, Mythisch 5.
 - Größen-Aufschlag: Reiter +1, Belagerungswaffe +2, großes Monster +2. Varianten können einen eigenen Aufschlag haben (z. B. Engel).
 - Startlimit 20, +2 pro Spielerlevel, höchstens 60 (Platzhalter, Rasit 17.12.2026). Höchstens 1 mythische und 3 legendäre Einheiten pro Armee.
@@ -168,7 +168,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Alle Zahlen stehen in den Spieldaten (`Data/Rules/Rules_Leadership.asset`), nicht im Code. Balancing später.
 - **Fertig, wenn:** Tests zeigen: Limit wird eingehalten, Entfernen gibt Führung zurück, 2. mythische Einheit wird abgelehnt.
 
-**CP-06: Formation anzeigen und aufstellen**
+**CP-06: Formation anzeigen und aufstellen** ✅ 17.12.2026 (Rasit auf dem Handy: Felder übersichtlich, Ziehen klappt, Grafik später)
 - Raster auf dem Bildschirm, Einheiten per Finger ziehen und ablegen, wieder entfernen.
 - **Lesbarkeits-Test:** Alle 4 Blöcke voll besetzt auf echter Handygröße prüfen. Sind Felder und Figuren noch gut zu treffen und zu erkennen?
 - **Fertig, wenn:** Rasit kann auf dem Handy eine Aufstellung bauen. Ungültige Felder werden abgelehnt.
@@ -193,7 +193,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 ### Phase 2 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Attribute, Elemente, Schadensformeln, Ausrüstung mit sichtbarem Sprite-Wechsel. Animationen (Kampf, Tod je Truppentyp) und Soundeffekte. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
+| 2 | **Zuerst (direkt nach CP-09):** Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen an Truppen anlegen, sichtbarer Wechsel am Sprite) und eine einfache Inventar-Liste. Schild hat für Rasit keine Priorität. Danach: Attribute, Elemente, Schadensformeln. Animationen (Kampf, Tod je Truppentyp) und Soundeffekte. Zu Beginn Aseprite kaufen (Rasit) und echte Sprites im Eclipse-Court-Stil zeichnen. |
 | 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
