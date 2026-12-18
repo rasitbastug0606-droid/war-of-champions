@@ -166,3 +166,12 @@ No code, Unity project, art or other files exist yet.
 - Spielstände gibt es noch nicht (beim Einbau robust lesen, siehe CLAUDE.md).
 
 **Nächster Schritt – Phase 2, zuerst:** Ausrüsten-Bildschirm (Schwert, Rüstung, Bogen an Truppen anlegen, sichtbarer Wechsel am Sprite) und eine einfache Inventar-Liste. Schild niedrige Priorität. Vor Beginn Phase 2 im PRD in kleine Checkpoints zerlegen und Rasit kurz vorlegen.
+
+## Stand Phase 2 (17.12.2026, nach CP-12)
+
+- **CP-10** ✅ (PR 14, gemergt): `Core/Army` (Armee, Inventar, `Army.Equip/Unequip/EquipMany/Groups`), neue Items Langschwert, Langbogen, Lederrüstung, Kettenhemd. `Game/UnitSpriteComposer` setzt Feld-Sprite + `ItemDefinition.FieldLayer` zusammen (Schichten unter `Art/Placeholder/Layers`, müssen Read/Write haben).
+- **CP-11** (PR 15, wartet auf Rasits Handy-Test): `Game/ArmyScreen` (Menü „Armee ausrüsten“), `Game/GameSession` hält die Armee, `Data/Rules/StartingArmy.asset`. Aufstellung zeigt Stapel der echten Armee (3 pro Seite, Blättern), Antippen zum Platzieren (Rasits Wunsch) plus Ziehen.
+- **CP-12** (PR 16, baut auf 15 auf): `Core/Army/ArmySave` + `Game/SaveStore` (JSON, `.bak`-Sicherung, 1-MB-Limit). Gespeichert bei Änderungen, Kampfstart, App-Pause.
+- Rasits Entscheidungen: jede Figur einzeln ausrüsten (Waffe, Rüstung, Zauberstab, Bogen …), „Alle N gleichen“ nur als Abkürzung. Antippen zum Platzieren.
+- Nächstes: CP-13 Schadensformeln (dabei Zauberstab einplanen), CP-14 Elemente, CP-15 echte Sprites (Rasit kauft Aseprite).
+- Tests: 127 EditMode. Vorschaubild Armee: `WarOfChampions.exe -wocScreenshot <png> -wocArmy`.

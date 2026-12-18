@@ -92,6 +92,7 @@ namespace WarOfChampions.Game
         private float lastScale = -1f;
         private int page;
         private int selectedGroup = -1;
+        private bool restored;
         private int armedGroup = -1;   // Antippen zum Platzieren: dieser Stapel ist „in der Hand“
         private Vector2 pressWorld;
         private Vector2 currentLift;
@@ -173,6 +174,16 @@ namespace WarOfChampions.Game
             foreach (var p in formation.Placements)
                 if (!unitGroup.ContainsKey(p.UnitId)) gone.Add(p.UnitId);
             foreach (var id in gone) formation.Remove(id);
+
+            // CP-12: Beim ersten Mal die gespeicherte Aufstellung wiederherstellen.
+            if (!restored && session != null)
+            {
+                restored = true;
+                if (formation.Count == 0)
+                    foreach (var p in session.SavedFormation)
+                        if (unitGroup.TryGetValue(p.unit, out var g))
+                            formation.Place(p.unit, new CellCoord(p.row, p.column), Footprint.Single, EntryOf(g));
+            }
 
             page = Mathf.Clamp(page, 0, PageCount - 1);
             if (selectedGroup >= groups.Count) selectedGroup = -1;
@@ -669,6 +680,7 @@ namespace WarOfChampions.Game
         private void StartBattle()
         {
             if (battleScreen == null) return;
+            if (session != null) session.Save();
             var units = new List<BattleScreen.Unit>();
             foreach (var p in formation.Placements)
             {
@@ -759,6 +771,14 @@ namespace WarOfChampions.Game
             var l = formation.Leadership;
             statusText.text = $"Führung  {l.Spent} / {l.Limit}      Einheiten  {formation.Count} / {formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
+
+            if (session != null)
+            {
+                var saved = new List<SavedPlacement>();
+                foreach (var p in formation.Placements)
+                    saved.Add(new SavedPlacement { unit = p.UnitId, row = p.Origin.Row, column = p.Origin.Column });
+                session.SetFormation(saved);
+            }
         }
 
         private void SelectInfo(int group)
