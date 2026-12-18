@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using WarOfChampions.Core;
+using WarOfChampions.Core.Army;
 using WarOfChampions.Core.Battlefield;
 using WarOfChampions.Data;
 
@@ -11,10 +13,13 @@ namespace WarOfChampions.Game
     /// <summary>
     /// CP-06: Aufstellungs-Bildschirm. Einheiten aus der Leiste unten per Finger auf die
     /// eigenen 4 Blöcke ziehen, aufgestellte Einheiten umsetzen oder zurück auf die Leiste ziehen.
+    /// CP-11: Die Leiste zeigt die echte Armee des Spielers, gleiche Figuren gestapelt
+    /// (gleiche Variante, Seltenheit und Ausrüstung). Jede aufgestellte Figur ist eine bestimmte Einheit.
     /// Die Regeln kommen komplett aus der Core-Logik (Formation), die Szene zeigt sie nur an.
     /// </summary>
     public class FormationScreen : MonoBehaviour
     {
+        /// <summary>Feste Truppentypen für Gegner und Testkampf.</summary>
         [System.Serializable]
         public class RosterEntry
         {
@@ -22,16 +27,25 @@ namespace WarOfChampions.Game
             public UnitVariantDefinition variant;
             public Rarity rarity = Rarity.Common;
             public List<ItemDefinition> items = new List<ItemDefinition>();
-            [Min(0)] public int owned = 12;
+        }
+
+        /// <summary>Ein Stapel gleicher Figuren der eigenen Armee, wie er in der Leiste steht.</summary>
+        private sealed class Group
+        {
+            public UnitGroup<UnitVariantDefinition, ItemDefinition> Data;
+            public Sprite Sprite;
+            public CombatProfile Profile;
+            public string Label;
         }
 
         [SerializeField] private Camera worldCamera;
         [Tooltip("Zeigt den Kampf an (eigenes Objekt in der Szene).")]
         [SerializeField] private BattleScreen battleScreen;
-        [SerializeField] private List<RosterEntry> roster = new List<RosterEntry>();
-        [SerializeField] private LeadershipRulesDefinition leadershipRules;
-        [Tooltip("Spielerlevel bestimmt das Führungs-Limit.")]
-        [SerializeField, Min(1)] private int playerLevel = 1;
+        [Tooltip("Armee des Spielers (CP-11).")]
+        [SerializeField] private GameSession session;
+        [Tooltip("Truppentypen der festen Gegner-Armee: 0 = vorne, 1 = dahinter.")]
+        [FormerlySerializedAs("roster")]
+        [SerializeField] private List<RosterEntry> enemyTypes = new List<RosterEntry>();
         [SerializeField] private float cellSize = 2f;
         [SerializeField] private Vector2 boardOrigin = new Vector2(-15f, -4.5f);
 
@@ -45,22 +59,30 @@ namespace WarOfChampions.Game
         private static readonly Color Gold = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
         private static readonly Color SlotColor = new Color32(0x2E, 0x28, 0x4A, 0xFF);
         private static readonly Color SlotSelected = new Color32(0x56, 0x4E, 0xA6, 0xFF);
+        private static readonly Color SlotEmpty = new Color(0.15f, 0.13f, 0.2f);
+        private static readonly Color SlotArmed = new Color32(0x3A, 0x7A, 0x52, 0xFF);
+        private static readonly Color FeedbackGood = new Color(0.55f, 0.95f, 0.6f);
 
         private Formation formation;
         private BoardMapping mapping;
         private Sprite white;
-        private int nextUnitId = 1;
-        private readonly Dictionary<int, int> unitType = new Dictionary<int, int>();
+        private readonly List<Group> groups = new List<Group>();
+        private readonly Dictionary<int, int> unitGroup = new Dictionary<int, int>(); // Einheit → Stapel
         private readonly Dictionary<int, SpriteRenderer> unitViews = new Dictionary<int, SpriteRenderer>();
         private readonly List<SpriteRenderer> slotViews = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> slotIcons = new List<SpriteRenderer>();
         private readonly List<Text> slotTexts = new List<Text>();
-        private readonly List<CombatProfile> profiles = new List<CombatProfile>();
-        private readonly List<Sprite> sprites = new List<Sprite>();
+        private readonly List<CombatProfile> enemyProfiles = new List<CombatProfile>();
+        private readonly List<Sprite> enemySprites = new List<Sprite>();
         private readonly List<(Text text, Vector2 world)> anchoredTexts = new List<(Text, Vector2)>();
         private SpriteRenderer highlight;
         private SpriteRenderer dragView;
         private SpriteRenderer clearButton;
         private SpriteRenderer fightButton;
+        private SpriteRenderer prevButton;
+        private SpriteRenderer nextButton;
+        private Text prevText;
+        private Text nextText;
         private Text statusText;
         private Text infoText;
         private Text feedbackText;
@@ -68,33 +90,41 @@ namespace WarOfChampions.Game
         private Canvas canvas;
         private Vector2Int lastScreen;
         private float lastScale = -1f;
+        private int page;
+        private int selectedGroup = -1;
+        private int armedGroup = -1;   // Antippen zum Platzieren: dieser Stapel ist „in der Hand“
+        private Vector2 pressWorld;
+        private Vector2 currentLift;
 
         // Ziehen
         private bool dragging;
-        private int dragType = -1;
+        private int dragGroup = -1;
         private int dragUnitId; // 0 = neue Einheit aus der Leiste
         private float flashUntil;
         private CellCoord flashCell;
 
-        private static readonly Vector2 SlotSize = new Vector2(10.5f, 3.6f);
+        private const int SlotsPerPage = 3;
+        private static readonly Vector2 SlotSize = new Vector2(6.4f, 3.6f);
+        private const float SlotGap = 0.6f;
+        private const float ArrowWidth = 1.6f;
         private const float SlotY = -8.2f;
 
         public Formation Formation => formation;
 
+        private Army<UnitVariantDefinition, ItemDefinition> Army => session != null ? session.Army : null;
+
         private void Awake()
         {
             if (worldCamera == null) worldCamera = Camera.main;
+            if (session == null) session = FindAnyObjectByType<GameSession>();
             white = CreateWhiteSprite();
-            var layout = FormationLayout.Default;
-            var capacity = 0;
-            foreach (var e in roster) capacity += e.owned;
-            var rules = leadershipRules != null ? leadershipRules.ToRules() : LeadershipRules.Default;
-            formation = new Formation(layout, Side.Player, capacity, new LeadershipBudget(rules, rules.LimitForLevel(playerLevel)));
-            mapping = new BoardMapping(layout, cellSize, boardOrigin);
+            mapping = new BoardMapping(FormationLayout.Default, cellSize, boardOrigin);
 
-            foreach (var e in roster) profiles.Add(BuildProfile(e));
-            // CP-10: Bild aus Körper + Ausrüstungs-Schichten (sichtbarer Wechsel).
-            foreach (var e in roster) sprites.Add(UnitSpriteComposer.Compose(e.variant != null ? e.variant.FieldSprite : null, e.items));
+            foreach (var e in enemyTypes)
+            {
+                enemyProfiles.Add(ArmyText.Profile(e.variant, e.rarity, e.items));
+                enemySprites.Add(UnitSpriteComposer.Compose(e.variant != null ? e.variant.FieldSprite : null, e.items));
+            }
 
             BuildCanvas();
             BuildBoard();
@@ -103,23 +133,63 @@ namespace WarOfChampions.Game
             highlight.enabled = false;
             dragView = CreateSprite("Gezogene Einheit", null, Vector2.zero, 20);
             dragView.enabled = false;
+            RebuildFromArmy();
+        }
+
+        /// <summary>
+        /// Stapel aus der Armee neu bilden, z. B. nachdem im Armee-Bildschirm umgerüstet wurde.
+        /// Aufgestellte Figuren bleiben stehen und zeigen danach ihre neue Ausrüstung.
+        /// </summary>
+        public void RebuildFromArmy()
+        {
+            var army = Army;
+            var capacity = army != null ? army.Units.Count : 0;
+            if (formation == null || formation.Capacity != capacity)
+            {
+                var rules = session != null && session.LeadershipRules != null ? session.LeadershipRules.ToRules() : LeadershipRules.Default;
+                var level = session != null ? session.PlayerLevel : 1;
+                formation = new Formation(mapping.Layout, Side.Player, capacity, new LeadershipBudget(rules, rules.LimitForLevel(level)));
+            }
+
+            armedGroup = -1;
+            groups.Clear();
+            unitGroup.Clear();
+            if (army != null)
+                foreach (var g in army.Groups())
+                {
+                    var index = groups.Count;
+                    groups.Add(new Group
+                    {
+                        Data = g,
+                        Sprite = UnitSpriteComposer.Compose(g.Variant.FieldSprite, g.Items),
+                        Profile = ArmyText.Profile(g.Variant, g.Rarity, g.Items),
+                        Label = ShortLabel(g.Items),
+                    });
+                    foreach (var id in g.UnitIds) unitGroup[id] = index;
+                }
+
+            // Figuren, die es nicht mehr gibt, vom Feld nehmen.
+            var gone = new List<int>();
+            foreach (var p in formation.Placements)
+                if (!unitGroup.ContainsKey(p.UnitId)) gone.Add(p.UnitId);
+            foreach (var id in gone) formation.Remove(id);
+
+            page = Mathf.Clamp(page, 0, PageCount - 1);
+            if (selectedGroup >= groups.Count) selectedGroup = -1;
+            if (selectedGroup >= 0) SelectInfo(selectedGroup);
+            else if (infoText != null) infoText.text = "";
             RefreshAll();
         }
 
-        private static CombatProfile BuildProfile(RosterEntry e)
+        /// <summary>Für die Leiste: nur die Waffe (oder „Ohne Waffe“), der Rest steht oben rechts.</summary>
+        private static string ShortLabel(IReadOnlyList<ItemDefinition> items)
         {
-            var loadout = new Loadout<ItemDefinition>();
-            foreach (var item in e.items)
-                if (item != null) loadout.Equip(item);
-            var attributes = default(Attributes);
-            IReadOnlyList<ElementResistance> resistances = null;
-            if (e.variant != null && e.variant.TryGetAttributes(e.rarity, out var a))
-            {
-                attributes = a;
-                resistances = e.variant.FindTier(e.rarity).resistances;
-            }
-            return CombatProfile.Build(attributes, resistances, loadout);
+            foreach (var item in items)
+                if (item.Slot == EquipmentSlot.Weapon) return item.DisplayName;
+            return "Ohne Waffe";
         }
+
+        private int PageCount => Mathf.Max(1, (groups.Count + SlotsPerPage - 1) / SlotsPerPage);
 
         // ---------- Aufbau ----------
 
@@ -157,19 +227,29 @@ namespace WarOfChampions.Game
 
         private void BuildRoster()
         {
-            for (var i = 0; i < roster.Count; i++)
+            var arrowSize = new Vector2(ArrowWidth, SlotSize.y);
+            var prevPos = new Vector2(mapping.Origin.x + ArrowWidth / 2f, SlotY);
+            prevButton = CreateQuad("Leiste zurück", prevPos, arrowSize, SlotColor, 1);
+            prevText = AddWorldText("<", prevPos, 16, Gold);
+
+            for (var i = 0; i < SlotsPerPage; i++)
             {
                 var pos = SlotPosition(i);
                 var slot = CreateQuad($"Leiste {i}", pos, SlotSize, SlotColor, 1);
                 slotViews.Add(slot);
-                var icon = CreateSprite($"Leiste {i} Bild", sprites[i], pos + new Vector2(-SlotSize.x / 2f + 1.4f, -1.5f), 2);
-                icon.transform.localScale = Vector3.one * 1.8f;
-                var label = AddWorldText("", pos + new Vector2(-SlotSize.x / 2f + 2.8f, 0), 13, Color.white);
+                var icon = CreateSprite($"Leiste {i} Bild", null, pos + new Vector2(-SlotSize.x / 2f + 1.2f, -1.5f), 2);
+                icon.transform.localScale = Vector3.one * 1.6f;
+                slotIcons.Add(icon);
+                var label = AddWorldText("", pos + new Vector2(-SlotSize.x / 2f + 2.3f, 0), 11, Color.white);
                 label.alignment = TextAnchor.MiddleLeft;
                 label.rectTransform.pivot = new Vector2(0, 0.5f);
-                label.rectTransform.sizeDelta = new Vector2(160, 40);
+                label.rectTransform.sizeDelta = new Vector2(70, 50);
                 slotTexts.Add(label);
             }
+
+            var nextPos = new Vector2(SlotPosition(SlotsPerPage - 1).x + SlotSize.x / 2f + SlotGap + ArrowWidth / 2f, SlotY);
+            nextButton = CreateQuad("Leiste weiter", nextPos, arrowSize, SlotColor, 1);
+            nextText = AddWorldText(">", nextPos, 16, Gold);
 
             var clearSize = new Vector2(6f, 2.6f);
             var clearPos = new Vector2(mapping.Origin.x + mapping.Width - clearSize.x / 2f, SlotY);
@@ -186,7 +266,7 @@ namespace WarOfChampions.Game
         }
 
         private Vector2 SlotPosition(int index) =>
-            new Vector2(mapping.Origin.x + SlotSize.x / 2f + index * (SlotSize.x + 1f), SlotY);
+            new Vector2(mapping.Origin.x + ArrowWidth + SlotGap + SlotSize.x / 2f + index * (SlotSize.x + SlotGap), SlotY);
 
         private void BuildCanvas()
         {
@@ -266,6 +346,7 @@ namespace WarOfChampions.Game
             var world = (Vector2)worldCamera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, 0));
             // Auf dem Handy die Figur etwas über dem Finger zeigen, damit man das Ziel sieht.
             var lift = pointer is Touchscreen ? new Vector2(0, cellSize * 0.9f) : Vector2.zero;
+            currentLift = lift;
 
             if (pointer.press.wasPressedThisFrame) BeginDrag(world);
             if (dragging) UpdateDrag(world + lift);
@@ -276,6 +357,7 @@ namespace WarOfChampions.Game
 
         private void BeginDrag(Vector2 world)
         {
+            pressWorld = world;
             if (Contains(fightButton, world))
             {
                 if (formation.Count == 0) ShowFeedback("Stell zuerst Truppen auf.");
@@ -286,34 +368,46 @@ namespace WarOfChampions.Game
             if (Contains(clearButton, world))
             {
                 formation.Clear();
-                unitType.Clear();
+                Disarm();
                 RefreshAll();
                 return;
             }
 
+            if (Contains(prevButton, world) && page > 0) { page--; Disarm(); RefreshAll(); return; }
+            if (Contains(nextButton, world) && page < PageCount - 1) { page++; Disarm(); RefreshAll(); return; }
+
             for (var i = 0; i < slotViews.Count; i++)
             {
                 if (!Contains(slotViews[i], world)) continue;
-                SelectInfo(i);
-                if (Remaining(i) <= 0) return;
-                StartDrag(i, 0);
+                var g = page * SlotsPerPage + i;
+                if (g >= groups.Count) return;
+                SelectInfo(g);
+                if (Remaining(g) <= 0) return;
+                StartDrag(g, 0);
                 return;
             }
 
-            if (mapping.TryGetCell(world, out var cell) && formation.OccupantAt(cell) is int id)
+            // Antippen zum Platzieren: Stapel ist gewählt, freies Feld antippen.
+            if (armedGroup >= 0 && mapping.TryGetCell(world, out var tapCell) && formation.OccupantAt(tapCell) == null)
             {
-                SelectInfo(unitType[id]);
-                StartDrag(unitType[id], id);
+                TapPlace(tapCell);
+                return;
+            }
+
+            if (mapping.TryGetCell(world, out var cell) && formation.OccupantAt(cell) is int id && unitGroup.TryGetValue(id, out var group))
+            {
+                SelectInfo(group);
+                StartDrag(group, id);
                 if (unitViews.TryGetValue(id, out var view)) view.color = new Color(1, 1, 1, 0.35f);
             }
         }
 
-        private void StartDrag(int type, int unitId)
+        private void StartDrag(int group, int unitId)
         {
             dragging = true;
-            dragType = type;
+            dragGroup = group;
             dragUnitId = unitId;
-            dragView.sprite = sprites[type];
+            dragView.sprite = groups[group].Sprite;
             dragView.enabled = true;
         }
 
@@ -338,19 +432,22 @@ namespace WarOfChampions.Game
             dragView.enabled = false;
             highlight.enabled = false;
 
+            // Nur angetippt (Finger kaum bewegt): nichts verschieben.
+            var tapped = Vector2.Distance(world - currentLift, pressWorld) < cellSize * 0.4f;
+            if (tapped)
+            {
+                if (dragUnitId == 0) ToggleArm(dragGroup);
+                RefreshAll();
+                return;
+            }
+
             if (mapping.TryGetCell(world, out var cell))
             {
                 var result = Check(cell);
                 if (result == PlacementResult.Ok)
                 {
-                    if (dragUnitId == 0)
-                    {
-                        PlaceNew(dragType, cell);
-                    }
-                    else
-                    {
-                        formation.Move(dragUnitId, cell);
-                    }
+                    if (dragUnitId == 0) PlaceNew(dragGroup, cell);
+                    else formation.Move(dragUnitId, cell);
                 }
                 else
                 {
@@ -363,22 +460,23 @@ namespace WarOfChampions.Game
             {
                 // Vom Feld heruntergezogen: zurück in die Leiste.
                 formation.Remove(dragUnitId);
-                unitType.Remove(dragUnitId);
             }
 
             RefreshAll();
         }
 
-        private PlacementResult Check(CellCoord cell) =>
-            dragUnitId == 0 ? formation.CanPlace(nextUnitId, cell, Footprint.Single, EntryOf(dragType)) : formation.CanMove(dragUnitId, cell);
-
-        private LeadershipEntry EntryOf(int type)
+        private PlacementResult Check(CellCoord cell)
         {
-            var e = roster[type];
-            var cost = e.variant != null
-                ? e.variant.LeadershipCost(formation.Leadership.Rules, e.rarity)
-                : formation.Leadership.Rules.CostOf(e.rarity, SizeClass.Normal);
-            return new LeadershipEntry(cost, e.rarity);
+            if (dragUnitId != 0) return formation.CanMove(dragUnitId, cell);
+            var next = NextFreeUnit(dragGroup);
+            return next == 0 ? PlacementResult.CapacityReached : formation.CanPlace(next, cell, Footprint.Single, EntryOf(dragGroup));
+        }
+
+        private LeadershipEntry EntryOf(int group)
+        {
+            var g = groups[group].Data;
+            var cost = g.Variant.LeadershipCost(formation.Leadership.Rules, g.Rarity);
+            return new LeadershipEntry(cost, g.Rarity);
         }
 
         /// <summary>Kurzer, verständlicher Grund, warum es nicht geht (UX: klare Rückmeldung).</summary>
@@ -396,9 +494,12 @@ namespace WarOfChampions.Game
             }
         }
 
-        private void ShowFeedback(string message)
+        private void ShowFeedback(string message) => ShowFeedback(message, false);
+
+        private void ShowFeedback(string message, bool good)
         {
             feedbackText.text = message;
+            feedbackText.color = good ? FeedbackGood : Invalid;
             feedbackUntil = Time.time + 2f;
         }
 
@@ -424,22 +525,69 @@ namespace WarOfChampions.Game
             }
         }
 
-        /// <summary>Beispiel für Vorschaubilder: vorne Schwertkämpfer, im zweiten Block Bogenschützen.</summary>
+        /// <summary>Beispiel für Vorschaubilder: vorne der erste Stapel, im zweiten Block der zweite.</summary>
         public void PlaceExampleForPreview()
         {
+            if (groups.Count == 0) return;
             foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 0))
                 if (cell.Row >= 13 && Remaining(0) > 0) PlaceNew(0, cell);
-            if (roster.Count > 1)
+            if (groups.Count > 1)
                 foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 1))
                     if (cell.Row == 9 && Remaining(1) > 0) PlaceNew(1, cell);
             SelectInfo(0);
             RefreshAll();
         }
 
-        private void PlaceNew(int type, CellCoord cell)
+        /// <summary>Stapel antippen = „in die Hand nehmen“, nochmal antippen = loslassen.</summary>
+        private void ToggleArm(int group)
         {
-            var id = nextUnitId++;
-            if (formation.Place(id, cell, Footprint.Single, EntryOf(type)) == PlacementResult.Ok) unitType[id] = type;
+            if (armedGroup == group || group < 0 || Remaining(group) <= 0) { Disarm(); return; }
+            armedGroup = group;
+            ShowFeedback($"Tippe auf freie Felder, um „{groups[group].Label}“ aufzustellen.", true);
+        }
+
+        private void Disarm()
+        {
+            if (armedGroup < 0) return;
+            armedGroup = -1;
+            feedbackText.text = "";
+        }
+
+        /// <summary>Eine Figur des gewählten Stapels auf das angetippte Feld stellen.</summary>
+        private void TapPlace(CellCoord cell)
+        {
+            var group = armedGroup;
+            var next = NextFreeUnit(group);
+            var result = next == 0 ? PlacementResult.CapacityReached : formation.CanPlace(next, cell, Footprint.Single, EntryOf(group));
+            if (result != PlacementResult.Ok)
+            {
+                flashCell = cell;
+                flashUntil = Time.time + 0.35f;
+                ShowFeedback(Reason(result));
+                return;
+            }
+            PlaceNew(group, cell);
+            if (Remaining(group) <= 0)
+            {
+                Disarm();
+                ShowFeedback($"Alle „{groups[group].Label}“ stehen.", true);
+            }
+            RefreshAll();
+        }
+
+        private void PlaceNew(int group, CellCoord cell)
+        {
+            var id = NextFreeUnit(group);
+            if (id != 0) formation.Place(id, cell, Footprint.Single, EntryOf(group));
+        }
+
+        /// <summary>Erste Figur dieses Stapels, die noch nicht auf dem Feld steht (0 = keine).</summary>
+        private int NextFreeUnit(int group)
+        {
+            if (group < 0 || group >= groups.Count) return 0;
+            foreach (var id in groups[group].Data.UnitIds)
+                if (!formation.TryGetPlacement(id, out _)) return id;
+            return 0;
         }
 
         // ---------- Menü ----------
@@ -451,7 +599,11 @@ namespace WarOfChampions.Game
         {
             menu = from;
             gameObject.SetActive(true);
-            if (canvas != null) canvas.gameObject.SetActive(true);
+            if (canvas != null)
+            {
+                canvas.gameObject.SetActive(true);
+                RebuildFromArmy();
+            }
             lastScreen = default;
         }
 
@@ -467,19 +619,19 @@ namespace WarOfChampions.Game
         /// <summary>Lesbarkeits-Test: alle 72 Felder pro Seite voll, vorne Schwertkämpfer, hinten Bogenschützen.</summary>
         public void StartStressBattle()
         {
-            if (battleScreen == null) return;
+            if (battleScreen == null || enemyTypes.Count == 0) return;
             var layout = formation.Layout;
             var units = new List<BattleScreen.Unit>();
             var id = 1;
             foreach (var side in new[] { Side.Player, Side.Enemy })
                 for (var block = 0; block < layout.BlocksPerSide; block++)
                 {
-                    var type = block < 2 || roster.Count < 2 ? 0 : 1;
+                    var type = block < 2 || enemyTypes.Count < 2 ? 0 : 1;
                     foreach (var cell in layout.CellsOfBlock(side, block))
                         units.Add(new BattleScreen.Unit
                         {
-                            Setup = new Core.Combat.BattleUnitSetup(id++, side, cell, profiles[type]),
-                            Sprite = sprites[type],
+                            Setup = new Core.Combat.BattleUnitSetup(id++, side, cell, enemyProfiles[type]),
+                            Sprite = enemySprites[type],
                         });
                 }
             dragging = false;
@@ -500,11 +652,12 @@ namespace WarOfChampions.Game
         private List<(CellCoord cell, int type)> EnemyArmy()
         {
             var list = new List<(CellCoord, int)>();
+            if (enemyTypes.Count == 0) return list;
             var layout = formation.Layout;
             var front = new List<CellCoord>(layout.CellsOfBlock(Side.Enemy, 0));
             front.Sort((a, b) => a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
             for (var i = 0; i < 12 && i < front.Count; i++) list.Add((front[i], 0));
-            if (roster.Count > 1)
+            if (enemyTypes.Count > 1)
             {
                 var second = new List<CellCoord>(layout.CellsOfBlock(Side.Enemy, 1));
                 second.Sort((a, b) => a.Row != b.Row ? a.Row.CompareTo(b.Row) : a.Column.CompareTo(b.Column));
@@ -519,11 +672,11 @@ namespace WarOfChampions.Game
             var units = new List<BattleScreen.Unit>();
             foreach (var p in formation.Placements)
             {
-                var type = unitType[p.UnitId];
+                if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
                 units.Add(new BattleScreen.Unit
                 {
-                    Setup = new Core.Combat.BattleUnitSetup(p.UnitId, Side.Player, p.Origin, profiles[type]),
-                    Sprite = sprites[type],
+                    Setup = new Core.Combat.BattleUnitSetup(p.UnitId, Side.Player, p.Origin, groups[g].Profile),
+                    Sprite = groups[g].Sprite,
                 });
             }
             var enemyId = 100000;
@@ -531,8 +684,8 @@ namespace WarOfChampions.Game
             {
                 units.Add(new BattleScreen.Unit
                 {
-                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profiles[type]),
-                    Sprite = sprites[type],
+                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, enemyProfiles[type]),
+                    Sprite = enemySprites[type],
                 });
             }
 
@@ -560,11 +713,12 @@ namespace WarOfChampions.Game
 
         // ---------- Anzeige ----------
 
-        private int Remaining(int type)
+        private int Remaining(int group)
         {
-            var placed = 0;
-            foreach (var kv in unitType) if (kv.Value == type) placed++;
-            return roster[type].owned - placed;
+            var left = 0;
+            foreach (var id in groups[group].Data.UnitIds)
+                if (!formation.TryGetPlacement(id, out _)) left++;
+            return left;
         }
 
         private void RefreshAll()
@@ -574,37 +728,64 @@ namespace WarOfChampions.Game
             unitViews.Clear();
             foreach (var p in formation.Placements)
             {
-                var sprite = sprites[unitType[p.UnitId]];
+                if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
                 var pos = mapping.CellCenter(p.Origin) - new Vector2(0, cellSize * 0.4f);
-                unitViews[p.UnitId] = CreateSprite($"Einheit {p.UnitId}", sprite, pos, 10 + p.Origin.Column);
+                unitViews[p.UnitId] = CreateSprite($"Einheit {p.UnitId}", groups[g].Sprite, pos, 10 + p.Origin.Column);
             }
 
-            for (var i = 0; i < roster.Count; i++)
+            for (var i = 0; i < SlotsPerPage; i++)
             {
-                var left = Remaining(i);
-                slotTexts[i].text = $"{roster[i].label}\n{left} von {roster[i].owned} · Führung {EntryOf(i).Cost}";
-                slotViews[i].color = left > 0 ? SlotColor : new Color(0.15f, 0.13f, 0.2f);
+                var g = page * SlotsPerPage + i;
+                var has = g < groups.Count;
+                slotIcons[i].sprite = has ? groups[g].Sprite : null;
+                if (!has)
+                {
+                    slotTexts[i].text = "";
+                    slotViews[i].color = SlotEmpty;
+                    continue;
+                }
+                var left = Remaining(g);
+                var data = groups[g].Data;
+                slotTexts[i].text = $"{groups[g].Label}\n{left} von {data.Count}";
+                slotTexts[i].color = ArmyText.RarityColor(data.Rarity);
+                slotViews[i].color = g == armedGroup ? SlotArmed : g == selectedGroup ? SlotSelected : (left > 0 ? SlotColor : SlotEmpty);
             }
+
+            var paged = PageCount > 1;
+            prevButton.enabled = nextButton.enabled = paged;
+            prevText.text = paged && page > 0 ? "<" : "";
+            nextText.text = paged && page < PageCount - 1 ? ">" : "";
 
             var l = formation.Leadership;
             statusText.text = $"Führung  {l.Spent} / {l.Limit}      Einheiten  {formation.Count} / {formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
         }
 
-        private void SelectInfo(int type)
+        private void SelectInfo(int group)
         {
-            var p = profiles[type];
-            var kind = p.IsMelee ? "Nahkampf" : "Fernkampf";
-            var shield = p.HasShield ? " · mit Schild" : "";
-            infoText.text = $"{roster[type].label}: {kind} · Reichweite {p.Range}{shield}\n{p.Attributes}";
-            for (var i = 0; i < slotViews.Count; i++)
-                slotViews[i].color = i == type ? SlotSelected : (Remaining(i) > 0 ? SlotColor : new Color(0.15f, 0.13f, 0.2f));
+            if (group < 0 || group >= groups.Count) return;
+            selectedGroup = group;
+            var g = groups[group];
+            var shield = g.Profile.HasShield ? " · mit Schild" : "";
+            infoText.text = $"{g.Data.Variant.DisplayName} ({RarityUtil.GermanName(g.Data.Rarity)}) ×{g.Data.Count} · {ArmyText.Gear(g.Data.Items)}\n" +
+                            $"{ArmyText.Role(g.Profile)} · Reichweite {g.Profile.Range}{shield} · Führung {EntryOf(group).Cost} · {g.Profile.Attributes}";
+            RefreshSlotColors();
+        }
+
+        private void RefreshSlotColors()
+        {
+            for (var i = 0; i < SlotsPerPage; i++)
+            {
+                var g = page * SlotsPerPage + i;
+                if (g >= groups.Count) continue;
+                slotViews[i].color = g == armedGroup ? SlotArmed : g == selectedGroup ? SlotSelected : (Remaining(g) > 0 ? SlotColor : SlotEmpty);
+            }
         }
 
         // ---------- Hilfen ----------
 
         private static bool Contains(SpriteRenderer r, Vector2 world) =>
-            r != null && r.bounds.Contains(new Vector3(world.x, world.y, r.bounds.center.z));
+            r != null && r.enabled && r.bounds.Contains(new Vector3(world.x, world.y, r.bounds.center.z));
 
         private SpriteRenderer CreateQuad(string name, Vector2 center, Vector2 size, Color color, int order)
         {

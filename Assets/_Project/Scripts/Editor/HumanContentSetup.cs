@@ -23,6 +23,7 @@ namespace WarOfChampions.EditorTools
         public const string BowPath = DataFolder + "/Item_Bow_Common.asset";
         public const string RulesFolder = "Assets/_Project/Data/Rules";
         public const string LeadershipRulesPath = RulesFolder + "/Rules_Leadership.asset";
+        public const string StartingArmyPath = RulesFolder + "/StartingArmy.asset";
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
@@ -132,8 +133,50 @@ namespace WarOfChampions.EditorTools
             CreateItem(ChainmailPath, "chainmail_uncommon", "Kettenhemd", EquipmentSlot.Armor, Rarity.Uncommon, chainLayer, new Attributes(0, 0, 6, 0),
                 new WeaponStats { range = 1 });
 
+            CreateStartingArmy(variant);
+
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
+        }
+
+        /// <summary>CP-11: Startarmee. Bewusst ohne Rüstung, damit man das Ausrüsten gleich ausprobieren kann.</summary>
+        private static void CreateStartingArmy(UnitVariantDefinition variant)
+        {
+            var army = LoadOrCreate<StartingArmyDefinition>(StartingArmyPath, out var isNew);
+            if (!isNew) return;
+            ItemDefinition Item(string path) => AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+            Set(army, so =>
+            {
+                SetIdentity(so, "starting_army", "Startarmee");
+                var units = so.FindProperty("units");
+                units.arraySize = 3;
+                SetUnits(units.GetArrayElementAtIndex(0), variant, Rarity.Common, 12, Item(SwordPath), Item(ShieldPath));
+                SetUnits(units.GetArrayElementAtIndex(1), variant, Rarity.Common, 12, Item(BowPath));
+                SetUnits(units.GetArrayElementAtIndex(2), variant, Rarity.Uncommon, 2);
+                var inv = so.FindProperty("inventory");
+                var stock = new (string path, int count)[]
+                {
+                    (LeatherArmorPath, 8), (ChainmailPath, 3), (LongswordPath, 2), (LongbowPath, 2),
+                    (SwordPath, 2), (BowPath, 2), (ShieldPath, 4),
+                };
+                inv.arraySize = stock.Length;
+                for (var i = 0; i < stock.Length; i++)
+                {
+                    var e = inv.GetArrayElementAtIndex(i);
+                    e.FindPropertyRelative("item").objectReferenceValue = Item(stock[i].path);
+                    e.FindPropertyRelative("count").intValue = stock[i].count;
+                }
+            });
+        }
+
+        private static void SetUnits(SerializedProperty e, UnitVariantDefinition variant, Rarity rarity, int count, params ItemDefinition[] items)
+        {
+            e.FindPropertyRelative("variant").objectReferenceValue = variant;
+            e.FindPropertyRelative("rarity").enumValueIndex = (int)rarity;
+            e.FindPropertyRelative("count").intValue = count;
+            var list = e.FindPropertyRelative("items");
+            list.arraySize = items.Length;
+            for (var i = 0; i < items.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
         }
 
         private static void CreateItem(string path, string id, string displayName, EquipmentSlot slot, Rarity rarity,

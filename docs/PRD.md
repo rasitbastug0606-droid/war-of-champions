@@ -194,7 +194,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 **Teil A: Ausrüstung**
 
-**CP-10: Ausrüstung in Schichten (Logik + Grafik)** 💡
+**CP-10: Ausrüstung in Schichten (Logik + Grafik)** ✅ 17.12.2026 (Rasit: „sieht gut aus, passt“)
 - Armee und Inventar als reines C#: jede Einheit hat eine feste ID, Variante, Seltenheit und Ausrüstung. Das Inventar zählt Gegenstände. Anlegen nimmt den Gegenstand aus dem Inventar, Ablegen legt ihn zurück. Zweihändig (Bogen) und Schild schließen sich aus.
 - Neuer Platz im Spiel: **Rüstung** (Lederrüstung, Kettenhemd). Dazu je eine bessere Waffe (Langschwert, Langbogen), damit das Inventar mehr als eine Seltenheit zeigt.
 - Sichtbarer Wechsel: die Figur besteht aus Schichten (Körper, Rüstung, Schild, Waffe). Jede Kombination wird automatisch zusammengesetzt, Kampf und Aufstellung zeigen sie sofort.
@@ -206,6 +206,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 - Neuer Menüpunkt „Armee“. Links die Einheiten (gleiche Einheiten gestapelt, z. B. „Standardmensch · Schwert + Schild ×12“), Mitte die große Figur mit ihren Plätzen, rechts das Inventar.
 - Gegenstand antippen = anlegen. Werte vorher → nachher sichtbar, grün/rot mit Grund („Bogen braucht beide Hände, Schild wird abgelegt“).
 - Die Aufstellung nutzt danach die ausgerüsteten Einheiten.
+- ✅ Rasit 17.12.2026: Aufstellen auch per **Antippen**: Truppe unten antippen, dann freie Felder antippen (eine Figur pro Tipp). Ziehen von der Leiste und Verschieben auf dem Feld bleiben zusätzlich.
 - **Fertig, wenn:** Rasit auf dem Handy umrüstet und den Wechsel an der Figur, in der Aufstellung und im Kampf sieht.
 
 **CP-12: Spielstand** 💡

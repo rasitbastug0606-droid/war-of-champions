@@ -25,16 +25,8 @@ namespace WarOfChampions.EditorTools
             var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(FormationScreen).GetMethod("Awake", flags).Invoke(screen, null);
 
-            // Beispiel: vorne Schwertkämpfer, im zweiten Block Bogenschützen.
-            var formation = screen.Formation;
-            var types = (System.Collections.Generic.Dictionary<int, int>)typeof(FormationScreen)
-                .GetField("unitType", flags).GetValue(screen);
-            var id = 1000;
-            foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 0))
-                if (cell.Row == 14 || cell.Row == 13) { formation.Place(id, cell); types[id++] = 0; }
-            foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 1))
-                if (cell.Row == 9 && types.Count < 24) { formation.Place(id, cell); types[id++] = 1; }
-            typeof(FormationScreen).GetMethod("RefreshAll", flags).Invoke(screen, null);
+            // Beispiel: vorne der erste Stapel, im zweiten Block der zweite.
+            screen.PlaceExampleForPreview();
 
             var frames = 0;
             EditorApplication.CallbackFunction tick = null;

@@ -12,6 +12,7 @@ namespace WarOfChampions.Game
     {
         [SerializeField] private Camera worldCamera;
         [SerializeField] private FormationScreen formationScreen;
+        [SerializeField] private ArmyScreen armyScreen;
 
         private static readonly Color Background = new Color32(0x1B, 0x16, 0x2A, 0xFF);
         private static readonly Color Gold = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
@@ -19,6 +20,7 @@ namespace WarOfChampions.Game
 
         private Canvas canvas;
         private RectTransform playButton;
+        private RectTransform armyButton;
         private RectTransform testButton;
 
         private void Awake()
@@ -54,9 +56,10 @@ namespace WarOfChampions.Game
 
             Label("War of Champions", 40, Gold, new Vector2(0, 95));
             Label("Menschen-Prototyp", 16, new Color(1f, 1f, 1f, 0.7f), new Vector2(0, 58));
-            playButton = Button("Spielen", 22, new Vector2(0, -5), new Vector2(200, 46));
-            testButton = Button("Großer Testkampf (72 gegen 72)", 13, new Vector2(0, -65), new Vector2(260, 34));
-            Label("Stell deine Truppen auf, dann drück „Kampf!“.", 12, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -130));
+            playButton = Button("Spielen", 22, new Vector2(0, 5), new Vector2(200, 46));
+            armyButton = Button("Armee ausrüsten", 16, new Vector2(0, -50), new Vector2(200, 38));
+            testButton = Button("Großer Testkampf (72 gegen 72)", 13, new Vector2(0, -98), new Vector2(260, 30));
+            Label("Rüste deine Figuren aus, stell sie auf, dann drück „Kampf!“.", 12, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -145));
         }
 
         private Text Label(string content, int size, Color color, Vector2 position)
@@ -95,6 +98,7 @@ namespace WarOfChampions.Game
             var p = pointer.position.ReadValue();
             if (RectTransformUtility.RectangleContainsScreenPoint(playButton, p)) Open(stress: false);
             else if (RectTransformUtility.RectangleContainsScreenPoint(testButton, p)) Open(stress: true);
+            else if (armyScreen != null && RectTransformUtility.RectangleContainsScreenPoint(armyButton, p)) OpenArmy();
         }
 
         private void Open(bool stress)
@@ -103,6 +107,13 @@ namespace WarOfChampions.Game
             gameObject.SetActive(false);
             formationScreen.Show(this);
             if (stress) formationScreen.StartStressBattle();
+        }
+
+        private void OpenArmy()
+        {
+            canvas.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            armyScreen.Show(this);
         }
 
         public void Hide()

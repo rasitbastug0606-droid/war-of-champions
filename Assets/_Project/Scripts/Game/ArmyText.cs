@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using UnityEngine;
+using WarOfChampions.Core;
+using WarOfChampions.Data;
+
+namespace WarOfChampions.Game
+{
+    /// <summary>CP-11: Kurze, verständliche Texte und Farben rund um Armee und Ausrüstung (UX: durchschaubar).</summary>
+    public static class ArmyText
+    {
+        public static string SlotName(EquipmentSlot slot)
+        {
+            switch (slot)
+            {
+                case EquipmentSlot.Weapon: return "Waffe";
+                case EquipmentSlot.Shield: return "Schild";
+                case EquipmentSlot.Armor: return "Rüstung";
+                case EquipmentSlot.Helmet: return "Helm";
+                case EquipmentSlot.Mount: return "Reittier";
+                case EquipmentSlot.Accessory: return "Accessoire";
+                default: return slot.ToString();
+            }
+        }
+
+        /// <summary>Farbe je Seltenheit (gängige Sammelspiel-Farben, gut unterscheidbar).</summary>
+        public static Color RarityColor(Rarity rarity)
+        {
+            switch (rarity)
+            {
+                case Rarity.Common: return new Color32(0xD8, 0xD8, 0xE0, 0xFF);
+                case Rarity.Uncommon: return new Color32(0x6E, 0xD3, 0x7A, 0xFF);
+                case Rarity.Rare: return new Color32(0x5A, 0x9C, 0xF0, 0xFF);
+                case Rarity.VeryRare: return new Color32(0x4C, 0xD6, 0xC8, 0xFF);
+                case Rarity.Epic: return new Color32(0xB0, 0x6E, 0xF0, 0xFF);
+                case Rarity.Legendary: return new Color32(0xF2, 0xA3, 0x3C, 0xFF);
+                case Rarity.Mythic: return new Color32(0xF0, 0x5A, 0x6E, 0xFF);
+                default: return Color.white;
+            }
+        }
+
+        /// <summary>Kurzname der Ausrüstung, z. B. „Schwert · Holzschild · Lederrüstung“ oder „ohne Ausrüstung“.</summary>
+        public static string Gear(IEnumerable<ItemDefinition> items)
+        {
+            var parts = new List<string>();
+            if (items != null)
+                foreach (var item in items)
+                    if (item != null) parts.Add(item.DisplayName);
+            return parts.Count == 0 ? "ohne Ausrüstung" : string.Join(" · ", parts);
+        }
+
+        /// <summary>Rolle in einem Wort, je nach Waffe.</summary>
+        public static string Role(CombatProfile profile) =>
+            profile == null ? "" : profile.IsRanged ? "Fernkampf" : "Nahkampf";
+
+        public static string Stats(CombatProfile p) =>
+            p == null ? "" : $"{Role(p)} · Reichweite {p.Range}\nSTR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}";
+
+        /// <summary>Warum es nicht geht, in einem kurzen Satz.</summary>
+        public static string Reason(EquipResult result, ItemDefinition item)
+        {
+            switch (result)
+            {
+                case EquipResult.Ok: return "";
+                case EquipResult.NotInInventory: return $"Kein freies Exemplar von {item?.DisplayName} mehr.";
+                case EquipResult.AlreadyEquipped: return "Trägt die Figur schon.";
+                case EquipResult.BlockedByTwoHandedWeapon: return "Geht nicht: Der Bogen braucht beide Hände.";
+                case EquipResult.BlocksShield: return "Geht nicht: Erst den Schild ablegen.";
+                case EquipResult.UnknownUnit: return "Wähle zuerst eine Figur.";
+                default: return "Passt hier nicht.";
+            }
+        }
+
+        /// <summary>Unterschiede zweier Profile, z. B. „RES 13 → 19“. Leer, wenn sich nichts ändert.</summary>
+        public static string Change(CombatProfile before, CombatProfile after)
+        {
+            if (before == null || after == null) return "";
+            var parts = new List<string>();
+            void Add(string name, int a, int b)
+            {
+                if (a != b) parts.Add($"{name} {a} → {b}");
+            }
+            if (before.IsRanged != after.IsRanged) parts.Add($"{Role(before)} → {Role(after)}");
+            Add("Reichweite", before.Range, after.Range);
+            Add("STR", before.Attributes.strength, after.Attributes.strength);
+            Add("INT", before.Attributes.intelligence, after.Attributes.intelligence);
+            Add("RES", before.Attributes.resilience, after.Attributes.resilience);
+            Add("DEX", before.Attributes.dexterity, after.Attributes.dexterity);
+            return string.Join(", ", parts);
+        }
+
+        /// <summary>Kampfwerte einer Figur: Rasse + Variante + Seltenheit + Ausrüstung.</summary>
+        public static CombatProfile Profile(UnitVariantDefinition variant, Rarity rarity, Loadout<ItemDefinition> loadout)
+        {
+            var attributes = default(Attributes);
+            IReadOnlyList<ElementResistance> resistances = null;
+            if (variant != null && variant.TryGetAttributes(rarity, out var a))
+            {
+                attributes = a;
+                resistances = variant.FindTier(rarity).resistances;
+            }
+            return CombatProfile.Build(attributes, resistances, loadout);
+        }
+
+        public static CombatProfile Profile(UnitVariantDefinition variant, Rarity rarity, IEnumerable<ItemDefinition> items)
+        {
+            var loadout = new Loadout<ItemDefinition>();
+            if (items != null)
+                foreach (var item in items)
+                    if (item != null) loadout.Equip(item);
+            return Profile(variant, rarity, loadout);
+        }
+    }
+}

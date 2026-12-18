@@ -47,8 +47,6 @@ namespace WarOfChampions.EditorTools
             var so = new SerializedObject(screen);
             so.FindProperty("battleScreen").objectReferenceValue = battle;
             so.FindProperty("worldCamera").objectReferenceValue = cam;
-            so.FindProperty("leadershipRules").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
             so.FindProperty("boardOrigin").vector2Value = new Vector2(-15f, -4.5f);
 
             var variant = AssetDatabase.LoadAssetAtPath<UnitVariantDefinition>(HumanContentSetup.VariantPath);
@@ -57,18 +55,38 @@ namespace WarOfChampions.EditorTools
             var bow = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.BowPath);
             var leather = AssetDatabase.LoadAssetAtPath<ItemDefinition>(HumanContentSetup.LeatherArmorPath);
 
-            var roster = so.FindProperty("roster");
-            roster.arraySize = 2;
-            SetEntry(roster.GetArrayElementAtIndex(0), "Schwertkämpfer", variant, new List<ItemDefinition> { sword, shield, leather }, 12);
-            SetEntry(roster.GetArrayElementAtIndex(1), "Bogenschütze", variant, new List<ItemDefinition> { bow }, 12);
+            // CP-11: Die Armee des Spielers lebt in der GameSession (Startarmee aus den Spieldaten).
+            var sessionGo = new GameObject("Spielstand");
+            var session = sessionGo.AddComponent<GameSession>();
+            var sso = new SerializedObject(session);
+            sso.FindProperty("startingArmy").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<StartingArmyDefinition>(HumanContentSetup.StartingArmyPath);
+            sso.FindProperty("leadershipRules").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
+            sso.ApplyModifiedPropertiesWithoutUndo();
+            so.FindProperty("session").objectReferenceValue = session;
+
+            // Feste Gegner: vorne Schwertkämpfer mit Lederrüstung, dahinter Bogenschützen.
+            var enemies = so.FindProperty("enemyTypes");
+            enemies.arraySize = 2;
+            SetEntry(enemies.GetArrayElementAtIndex(0), "Schwertkämpfer", variant, new List<ItemDefinition> { sword, shield, leather });
+            SetEntry(enemies.GetArrayElementAtIndex(1), "Bogenschütze", variant, new List<ItemDefinition> { bow });
             so.ApplyModifiedPropertiesWithoutUndo();
             screenGo.SetActive(false);
+
+            var armyGo = new GameObject("Armee");
+            var armyScreen = armyGo.AddComponent<ArmyScreen>();
+            var aso = new SerializedObject(armyScreen);
+            aso.FindProperty("session").objectReferenceValue = session;
+            aso.ApplyModifiedPropertiesWithoutUndo();
+            armyGo.SetActive(false);
 
             var menuGo = new GameObject("Menü");
             var menu = menuGo.AddComponent<MenuScreen>();
             var mso = new SerializedObject(menu);
             mso.FindProperty("worldCamera").objectReferenceValue = cam;
             mso.FindProperty("formationScreen").objectReferenceValue = screen;
+            mso.FindProperty("armyScreen").objectReferenceValue = armyScreen;
             mso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -82,12 +100,11 @@ namespace WarOfChampions.EditorTools
         }
 
         private static void SetEntry(SerializedProperty e, string label, UnitVariantDefinition variant,
-            List<ItemDefinition> items, int owned)
+            List<ItemDefinition> items)
         {
             e.FindPropertyRelative("label").stringValue = label;
             e.FindPropertyRelative("variant").objectReferenceValue = variant;
             e.FindPropertyRelative("rarity").enumValueIndex = 0;
-            e.FindPropertyRelative("owned").intValue = owned;
             var list = e.FindPropertyRelative("items");
             list.arraySize = items.Count;
             for (var i = 0; i < items.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
