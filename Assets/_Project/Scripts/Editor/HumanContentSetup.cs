@@ -72,6 +72,26 @@ namespace WarOfChampions.EditorTools
             public System.Func<Texture2D> Draw;
         }
 
+        /// <summary>
+        /// CP-16 (Claudes Konzept): kritische Treffer je Waffentyp (Chance %, Schaden %). Leichte, präzise Waffen
+        /// treffen öfter kritisch, schwere Waffen seltener, dafür härter. Armbrust: selten, aber doppelt.
+        /// </summary>
+        public static (int chance, int damage) CritFor(ItemCategory category)
+        {
+            switch (category)
+            {
+                case ItemCategory.Dagger: return (25, 200);
+                case ItemCategory.Sword: return (12, 150);
+                case ItemCategory.Axe: return (10, 175);
+                case ItemCategory.Mace: return (5, 150);
+                case ItemCategory.Polearm: return (8, 150);
+                case ItemCategory.Bow: return (15, 150);
+                case ItemCategory.Crossbow: return (20, 200);
+                case ItemCategory.Thrown: return (10, 150);
+                default: return (0, 0);
+            }
+        }
+
         private static WeaponStats Melee(int damage, int ticks, int reach = 1, bool twoHanded = false) =>
             new WeaponStats { attackKind = AttackKind.Melee, range = reach, baseDamage = damage, attackTicks = ticks, twoHanded = twoHanded, damageElement = Element.Physical };
 
@@ -389,6 +409,9 @@ namespace WarOfChampions.EditorTools
                 w.FindPropertyRelative("damageElement").enumValueIndex = (int)weapon.damageElement;
                 w.FindPropertyRelative("twoHanded").boolValue = weapon.twoHanded;
                 w.FindPropertyRelative("attackTicks").intValue = weapon.attackTicks;
+                var (critChance, critDamage) = spec.Slot == EquipmentSlot.Weapon ? CritFor(spec.Category) : (0, 0);
+                w.FindPropertyRelative("critChance").intValue = critChance;
+                w.FindPropertyRelative("critDamage").intValue = critDamage;
             });
         }
 

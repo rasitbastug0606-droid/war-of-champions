@@ -292,7 +292,7 @@ namespace WarOfChampions.Game
                 Button(text, 11, new Vector2(0, -24 - i * 25), new Vector2(180, 22), item != null ? Row : RowEmpty, color, () => UnequipSlot(slot));
             }
 
-            Label(ArmyText.Stats(ProfileOf(unit)), 9, Color.white, new Vector2(0, -103), new Vector2(190, 30), TextAnchor.MiddleCenter);
+            Label(ArmyText.Stats(ProfileOf(unit)), 8, Color.white, new Vector2(0, -101), new Vector2(190, 36), TextAnchor.MiddleCenter);
 
             // Gilt für: diese Figur / alle gleichen Figuren.
             // CP-13: Anzahl wählen: 1, − / +, Alle. Gilt für die gewählte Figur und die nächsten im Stapel.

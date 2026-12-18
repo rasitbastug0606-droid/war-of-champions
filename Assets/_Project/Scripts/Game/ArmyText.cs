@@ -61,7 +61,12 @@ namespace WarOfChampions.Game
             p == null ? "" :
             $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
             $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
+            $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)} · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" +
             (p.ExtraMoveTicks > 0 ? $"\nSchwer: +{Seconds(p.ExtraMoveTicks)} pro Feld" : "");
+
+        /// <summary>CP-16: Prozent als Faktor, z. B. 150 → „1,5“, 200 → „2“.</summary>
+        public static string Factor(int percent) =>
+            percent % 100 == 0 ? (percent / 100).ToString() : $"{percent / 100},{percent % 100 / 10}";
 
         /// <summary>CP-14: Kurzbeschreibung eines Gegenstands fürs Inventar, z. B. „Reichweite 2 · 1,1 s · einhändig“.</summary>
         public static string ItemFacts(ItemDefinition item)
@@ -75,6 +80,7 @@ namespace WarOfChampions.Game
                 parts.Add($"Schaden {w.baseDamage}");
                 var ticks = w.attackTicks > 0 ? w.attackTicks : w.attackKind == AttackKind.Ranged ? Rules.RangedAttackTicks : Rules.MeleeAttackTicks;
                 parts.Add(Seconds(ticks));
+                if (w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
                 if (w.twoHanded) parts.Add("2 Hände");
             }
             var b = item.BonusAttributes;
@@ -83,7 +89,8 @@ namespace WarOfChampions.Game
             if (b.dexterity > 0) parts.Add($"DEX +{b.dexterity}");
             if (b.intelligence > 0) parts.Add($"INT +{b.intelligence}");
             if (item.ExtraMoveTicks > 0) parts.Add("schwer");
-            return string.Join(" · ", parts);
+            // Geschützte Leerzeichen: ein Teil wie „Krit 8 %“ wird beim Umbrechen nie auseinandergerissen.
+            return string.Join(" · ", parts.ConvertAll(p => p.Replace(' ', '\u00A0')));
         }
 
         /// <summary>Warum es nicht geht, in einem kurzen Satz.</summary>
@@ -115,6 +122,10 @@ namespace WarOfChampions.Game
             var ta = before.AttackTicks(Rules);
             var tb = after.AttackTicks(Rules);
             if (ta != tb) parts.Add($"Schlag alle {Seconds(ta)} → {Seconds(tb)}");
+            Add("Schaden", before.HitDamage(Rules), after.HitDamage(Rules));
+            var ca = before.CritChance(Rules);
+            var cb = after.CritChance(Rules);
+            if (ca != cb) parts.Add($"Krit {ca} % → {cb} %");
             if (before.ExtraMoveTicks != after.ExtraMoveTicks) parts.Add(after.ExtraMoveTicks > before.ExtraMoveTicks ? "langsamer" : "schneller");
             Add("STR", before.Attributes.strength, after.Attributes.strength);
             Add("INT", before.Attributes.intelligence, after.Attributes.intelligence);

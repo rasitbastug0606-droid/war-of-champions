@@ -41,6 +41,9 @@ namespace WarOfChampions.Core.Combat
         public bool IsAlive => Health > 0;
         internal int MoveCooldown;
         internal int AttackCooldown;
+        /// <summary>CP-16: Krit- und Fehlschlag-Leiste (0 bis 99). Bei 100 passiert es.</summary>
+        internal int CritMeter;
+        internal int MissMeter;
 
         internal BattleUnit(BattleUnitSetup s, int maxHealth)
         {
@@ -61,6 +64,8 @@ namespace WarOfChampions.Core.Combat
     /// CP-14: Reichweite gilt auch über eigene Einheiten hinweg. Ein Speer (Reichweite 2) trifft daher
     /// aus der zweiten Reihe, ein Langbogen schießt weiter als ein Kurzbogen. Angriffs- und Lauftempo
     /// kommen aus der Waffe und dem Gewicht der Ausrüstung.
+    /// CP-16: Krits und Fehlschläge kommen über Leisten statt über Würfel (siehe BattleRules),
+    /// der Kampf bleibt also ohne Zufall.
     /// </summary>
     public sealed class Battle
     {
@@ -90,8 +95,9 @@ namespace WarOfChampions.Core.Combat
                 if (!ids.Add(s.Id)) throw new ArgumentException($"Einheit {s.Id} ist doppelt.");
                 if (!layout.InBounds(s.Cell)) throw new ArgumentException($"Einheit {s.Id} steht außerhalb des Feldes.");
                 if (occupied.ContainsKey(s.Cell)) throw new ArgumentException($"Feld {s.Cell} ist doppelt belegt.");
-                var hp = Rules.BaseHealth + Rules.HealthPerResilience * s.Profile.Attributes.resilience;
+                var hp = s.Profile.Health(Rules);
                 var unit = new BattleUnit(s, hp);
+                unit.CritMeter = unit.MissMeter = Rules.MeterStart;
                 units.Add(unit);
                 occupied[s.Cell] = unit;
             }
@@ -161,12 +167,11 @@ namespace WarOfChampions.Core.Combat
             return Outcome;
         }
 
-        /// <summary>Schaden eines Treffers von attacker auf target (ohne Zufall).</summary>
-        public int DamageOf(CombatProfile attacker, CombatProfile target)
+        /// <summary>Schaden eines Treffers von attacker auf target. CP-16: Ein Krit vervielfacht den Schaden vor der Rüstung.</summary>
+        public int DamageOf(CombatProfile attacker, CombatProfile target, bool critical = false)
         {
-            var a = attacker.Attributes;
-            var attribute = attacker.IsRanged ? a.dexterity : a.strength;
-            var raw = attacker.Weapon.baseDamage + attribute / Math.Max(1, Rules.AttributeDamageDivisor);
+            var raw = attacker.HitDamage(Rules);
+            if (critical) raw = raw * attacker.CritDamage(Rules) / 100;
             raw -= target.Attributes.resilience / Math.Max(1, Rules.ResilienceArmorDivisor);
             if (target.HasShield) raw -= Rules.ShieldBlock;
             // Element-Widerstand in Prozent (z. B. 25 = ein Viertel weniger).
@@ -174,6 +179,13 @@ namespace WarOfChampions.Core.Combat
             if (resist > 100) resist = 100;
             raw = raw * (100 - resist) / 100;
             return raw < Rules.MinimumDamage ? Rules.MinimumDamage : raw;
+        }
+
+        /// <summary>CP-16: Trefferchance in Prozent: Grundwert + (DEX Angreifer − DEX Ziel) / Teiler, zwischen Minimum und 100.</summary>
+        public int HitChance(CombatProfile attacker, CombatProfile target)
+        {
+            var c = Rules.BaseHitChance + (attacker.Attributes.dexterity - target.Attributes.dexterity) / Math.Max(1, Rules.HitChancePerDexterityDivisor);
+            return c < Rules.MinHitChance ? Rules.MinHitChance : c > 100 ? 100 : c;
         }
 
         // Abstand in Feldern: auch schräg zählt 1 (wie der König beim Schach).
@@ -210,10 +222,21 @@ namespace WarOfChampions.Core.Combat
         // gleichzeitig zu, und niemand ist im Vorteil, nur weil er zuerst an der Reihe ist (fair, auch online).
         private void Attack(BattleUnit u, BattleUnit target)
         {
-            var damage = DamageOf(u.Profile, target.Profile);
             u.AttackCooldown = u.Profile.AttackTicks(Rules);
+            u.MissMeter += 100 - HitChance(u.Profile, target.Profile);
+            if (u.MissMeter >= 100)
+            {
+                u.MissMeter -= 100;
+                events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, 0, HitKind.Miss));
+                return;
+            }
+            u.CritMeter += u.Profile.CritChance(Rules);
+            var critical = u.CritMeter >= 100;
+            if (critical) u.CritMeter -= 100;
+            var damage = DamageOf(u.Profile, target.Profile, critical);
             hits.Add((u, target, damage));
-            events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, damage));
+            events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, damage,
+                critical ? HitKind.Critical : HitKind.Normal));
         }
 
         private void ApplyHits()

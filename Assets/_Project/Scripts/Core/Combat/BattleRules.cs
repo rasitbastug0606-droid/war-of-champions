@@ -24,6 +24,22 @@ namespace WarOfChampions.Core.Combat
         public int ShieldBlock = 2;
         public int MinimumDamage = 1;
 
+        // CP-16: Treffer und kritische Treffer. Ohne Zufall: Jede Einheit hat eine "Krit-Leiste" und eine
+        // "Fehlschlag-Leiste". Jeder Angriff füllt sie um die Chance in Prozent; bei 100 passiert es und die
+        // Leiste fängt von vorn an. 20 % Krit heißt also: genau jeder 5. Schlag. Fair, vorhersehbar, online-tauglich.
+        /// <summary>Krit-Schaden in Prozent, wenn die Waffe nichts eigenes hat (150 = anderthalbfach).</summary>
+        public int DefaultCritDamage = 150;
+        /// <summary>DEX geteilt durch diesen Wert gibt zusätzliche Krit-Chance in Prozent.</summary>
+        public int CritChancePerDexterityDivisor = 5;
+        public int MaxCritChance = 60;
+        /// <summary>Trefferchance bei gleicher DEX in Prozent.</summary>
+        public int BaseHitChance = 95;
+        /// <summary>Unterschied der DEX (Angreifer minus Ziel) geteilt durch diesen Wert verändert die Trefferchance.</summary>
+        public int HitChancePerDexterityDivisor = 2;
+        public int MinHitChance = 70;
+        /// <summary>Startwert der Leisten (50 = in der Mitte, damit der erste Krit nicht zu spät kommt).</summary>
+        public int MeterStart = 50;
+
         public static BattleRules Default => new BattleRules();
     }
 }

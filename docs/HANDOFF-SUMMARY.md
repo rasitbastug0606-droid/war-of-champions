@@ -207,3 +207,12 @@ No code, Unity project, art or other files exist yet.
 - Tests: 160 EditMode grün, neu ist `Tests/EditMode/ContentCp15Tests.cs`.
 - **Rasit hat entschieden (18.12.2026):** Goblin bleibt eine Variante der Orks, und vorerst bleibt es bei 8 Rassen. Starke Arten dürfen erst ab höheren Seltenheiten beginnen, auch über Ungewöhnlich hinaus, damit sie schwer zu bekommen sind.
 - **Nächste Schritte:** Rasit testet → bei „passt“ PR mergen. Danach CP-16 Kampfwerte (Krit je Waffe), dann CP-17 Elemente, Zauberstab und weitere Rassen (Zwerge, Kobolde).
+
+## Stand 18.12.2026 (CP-16 gebaut) – hier weitermachen
+
+- **CP-16 Kampfwerte** ist auf Branch `cp-16-kampfwerte` gebaut. Die Details stehen in `docs/PRD.md` unter CP-16.
+- **Krits und Fehlschläge ohne Zufall:** `BattleUnit.CritMeter` und `MissMeter` sind Leisten, die um die Chance in Prozent wachsen. Bei 100 löst es aus. Die Zahlen stehen in `BattleRules` (DefaultCritDamage, CritChancePerDexterityDivisor, MaxCritChance, BaseHitChance, HitChancePerDexterityDivisor, MinHitChance, MeterStart).
+- `CombatProfile` hat die neuen Methoden `Health`, `HitDamage`, `CritChance` und `CritDamage`. `Battle.HitChance` liefert die Trefferchance, und `DamageOf(…, critical)` rechnet den Krit vor der Rüstung ein. `BattleEvent.Hit` sagt, ob ein Schlag Normal, Critical oder Miss war.
+- Die Krit-Werte je Waffentyp kommen aus `HumanContentSetup.CritFor(category)`.
+- Tests: 170 EditMode, alle grün. Neu ist `Tests/EditMode/CombatCp16Tests.cs`.
+- **Offene Frage an Rasit:** Sollen die Leisten bleiben, oder will er echten Zufall? Echter Zufall bräuchte einen eigenen, festen Zufallsgenerator mit Startzahl, damit Kämpfe online gleich bleiben.

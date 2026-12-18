@@ -46,6 +46,23 @@ namespace WarOfChampions.Core
         /// <summary>CP-14: Ticks pro Feld beim Laufen (Grundtempo + Gewicht der Ausrüstung).</summary>
         public int MoveTicks(Combat.BattleRules rules) => rules.TicksPerCell + ExtraMoveTicks;
 
+        /// <summary>CP-16: Krit-Chance in Prozent: Waffe + DEX / Teiler, höchstens MaxCritChance.</summary>
+        public int CritChance(Combat.BattleRules rules)
+        {
+            var c = Weapon.critChance + Attributes.dexterity / System.Math.Max(1, rules.CritChancePerDexterityDivisor);
+            return c < 0 ? 0 : c > rules.MaxCritChance ? rules.MaxCritChance : c;
+        }
+
+        /// <summary>CP-16: Lebenspunkte = Grundwert + RES × Faktor.</summary>
+        public int Health(Combat.BattleRules rules) => rules.BaseHealth + rules.HealthPerResilience * Attributes.resilience;
+
+        /// <summary>CP-16: Schaden pro Schlag vor der Rüstung des Ziels: Waffe + STR (Nahkampf) bzw. DEX (Fernkampf) / Teiler.</summary>
+        public int HitDamage(Combat.BattleRules rules) =>
+            Weapon.baseDamage + (IsRanged ? Attributes.dexterity : Attributes.strength) / System.Math.Max(1, rules.AttributeDamageDivisor);
+
+        /// <summary>CP-16: Krit-Schaden in Prozent (Waffe oder Standard).</summary>
+        public int CritDamage(Combat.BattleRules rules) => Weapon.critDamage >= 100 ? Weapon.critDamage : rules.DefaultCritDamage;
+
         private CombatProfile(Attributes attributes, WeaponStats weapon, bool hasShield, int extraMoveTicks, Dictionary<Element, int> resistances)
         {
             Attributes = attributes;
