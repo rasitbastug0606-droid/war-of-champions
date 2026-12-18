@@ -33,6 +33,8 @@ MonoBehaviour:
     damageElement: 0
     twoHanded: 1
     attackTicks: 25
+    critChance: 20
+    critDamage: 200
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

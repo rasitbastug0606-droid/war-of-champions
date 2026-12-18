@@ -42,6 +42,10 @@ namespace WarOfChampions.Core
         /// Leichte Waffen (Dolch) schlagen schneller, schwere (Streitaxt, Armbrust) langsamer.
         /// </summary>
         public int attackTicks;
+        /// <summary>CP-16: Grund-Chance auf einen kritischen Treffer in Prozent (Dolch hoch, Keule niedrig).</summary>
+        public int critChance;
+        /// <summary>CP-16: Schaden eines kritischen Treffers in Prozent (150 = anderthalbfach). 0 = Standard aus den Kampfregeln.</summary>
+        public int critDamage;
 
         public void Validate(string context, List<string> errors)
         {
@@ -50,6 +54,8 @@ namespace WarOfChampions.Core
             if (attackKind == AttackKind.Melee && range > MaxMeleeReach)
                 errors.Add($"{context}: Nahkampfwaffe mit Reichweite {range}, höchstens {MaxMeleeReach} erlaubt.");
             if (attackTicks < 0) errors.Add($"{context}: Angriffstempo darf nicht negativ sein ({attackTicks}).");
+            if (critChance < 0 || critChance > 100) errors.Add($"{context}: Krit-Chance muss zwischen 0 und 100 liegen ({critChance}).");
+            if (critDamage != 0 && critDamage < 100) errors.Add($"{context}: Krit-Schaden muss 0 (Standard) oder mindestens 100 sein ({critDamage}).");
         }
     }
 

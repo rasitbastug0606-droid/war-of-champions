@@ -612,12 +612,19 @@ namespace WarOfChampions.Game
         public void PlaceExampleForPreview()
         {
             if (groups.Count == 0) return;
+            // Bewaffnete Stapel zuerst (mit der Sandbox stehen sonst unbewaffnete Mythische vorne).
+            var armed = new List<int>();
+            for (var i = 0; i < groups.Count && armed.Count < 2; i++)
+                foreach (var item in groups[i].Data.Items)
+                    if (item != null && item.IsWeapon) { armed.Add(i); break; }
+            if (armed.Count == 0) armed.Add(0);
+            var first = armed[0];
             foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 0))
-                if (cell.Row >= 13 && Remaining(0) > 0) PlaceNew(0, cell);
-            if (groups.Count > 1)
+                if (cell.Row >= 13 && Remaining(first) > 0) PlaceNew(first, cell);
+            if (armed.Count > 1)
                 foreach (var cell in formation.Layout.CellsOfBlock(Side.Player, 1))
-                    if (cell.Row == 9 && Remaining(1) > 0) PlaceNew(1, cell);
-            SelectInfo(0);
+                    if (cell.Row == 9 && Remaining(armed[1]) > 0) PlaceNew(armed[1], cell);
+            SelectInfo(first);
             RefreshAll();
         }
 

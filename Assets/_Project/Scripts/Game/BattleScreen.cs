@@ -36,6 +36,8 @@ namespace WarOfChampions.Game
             public float LungeUntil;
             public Vector2 LungeDir;
             public float HitUntil;
+            /// <summary>CP-16: Farbe des Treffer-Blitzes (rot normal, gold bei Krit).</summary>
+            public Color HitColor;
             public float DeathStart = -1f;
             public bool Removed;
         }
@@ -332,7 +334,13 @@ namespace WarOfChampions.Game
                 a.LungeDir = (to - from).normalized;
                 a.LungeUntil = Time.time + 0.15f;
             }
-            t.HitUntil = Time.time + 0.12f;
+            // CP-16: Fehlschlag = kein Blitz. Krit = längerer goldener Blitz.
+            if (e.Hit != HitKind.Miss)
+            {
+                var crit = e.Hit == HitKind.Critical;
+                t.HitUntil = Time.time + (crit ? 0.25f : 0.12f);
+                t.HitColor = crit ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 0.55f, 0.55f);
+            }
             var target = battle.Find(e.TargetId);
             if (target != null)
             {
@@ -362,7 +370,7 @@ namespace WarOfChampions.Game
                 v.BarBack.transform.position = barPos;
                 var fillWidth = v.BarFill.transform.localScale.x;
                 v.BarFill.transform.position = barPos - new Vector2((CellW * 0.8f - fillWidth) / 2f, 0f);
-                v.Body.color = Time.time < v.HitUntil ? new Color(1f, 0.55f, 0.55f) : Color.white;
+                v.Body.color = Time.time < v.HitUntil ? v.HitColor : Color.white;
 
                 if (v.DeathStart >= 0f)
                 {

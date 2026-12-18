@@ -264,10 +264,36 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - Tests: 160 EditMode grün (u. a. Sandbox füllt auf und nimmt nichts weg, alle Sortierungen, Rassen haben eigene Stärken, Engel/Dämon teurer, alle 5 Level enden).
 - **Fertig, wenn:** Rasit auf dem Handy von allem 30 hat, sortieren kann und mit den neuen Rassen kämpft.
 
-**CP-16: Kampfwerte** 💡
+**CP-16: Kampfwerte** 🔨 gebaut 18.12.2026, wartet auf Rasits Handy-Test (Branch `cp-16-kampfwerte`)
 - Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf, Treffer und **kritische Treffer je Waffe** (z. B. Dolch/Bogen höher), RES und Rüstung senken Schaden. Zahlen in den Spieldaten.
 - Werte-Anzeige im Ausrüsten-Bildschirm (Schaden, Leben, Krit, Reichweite). Rasit gibt danach seine Meinung.
 - **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
+
+*Umgesetzt (💡 Claudes Konzepte, Zahlen in `BattleRules`, Platzhalter):*
+- **Ohne Würfel: Leisten.** Jede Figur hat eine Krit-Leiste und eine Fehlschlag-Leiste. Jeder Angriff füllt sie um die Chance in Prozent. Bei 100 passiert es, dann beginnt die Leiste von vorn. 20 % Krit heißt also genau jeder 5. Schlag. Das ist fair, vorhersehbar und durchschaubar (UX-Leitlinie), und gleiche Aufstellung ergibt weiterhin den gleichen Kampf (online-tauglich). Die Leisten starten in der Mitte (50). ⚠️ Rasit fragen, ob das so bleibt oder ob er echten Zufall will.
+- **Leben** = 40 + 2 × RES. **Schaden pro Schlag** = Waffe + STR (Nahkampf) bzw. DEX (Fernkampf) / 2. Danach wird der Schaden um RES/4 kleiner, und ein Schild hält 2 ab (unverändert).
+- **Krit-Chance** = Waffe + DEX / 5, höchstens 60 %. Ein **Krit** vervielfacht den Schaden **vor** der Rüstung (Standard ×1,5).
+- **Trefferchance** = 95 % + (DEX Angreifer − DEX Ziel) / 2, zwischen 70 und 100 %. Flinke Ziele (Elfen, Goblins) weichen öfter aus. Ein Fehlschlag macht keinen Schaden.
+- **Krit je Waffentyp** (Chance, Schaden):
+
+  | Waffentyp | Krit-Chance | Krit-Schaden |
+  |---|---|---|
+  | Dolch | 25 % | ×2 |
+  | Schwert | 12 % | ×1,5 |
+  | Axt | 10 % | ×1,75 |
+  | Keule/Hammer | 5 % | ×1,5 |
+  | Stangenwaffe | 8 % | ×1,5 |
+  | Bogen | 15 % | ×1,5 |
+  | Armbrust | 20 % | ×2 |
+  | Wurfwaffe | 10 % | ×1,5 |
+
+  Gespeichert ist das in `WeaponStats.critChance` und `critDamage`, gesetzt über `HumanContentSetup.CritFor`.
+- **Anzeige:**
+  - Die Figur zeigt „Leben · Schaden · Krit % ×Faktor“.
+  - Das Inventar zeigt „Krit x %“.
+  - Beim Ausrüsten siehst du „Schaden a → b, Krit a % → b %“.
+  - Im Kampf blitzt ein Krit gold auf, ein Fehlschlag gar nicht.
+- Tests: 170 EditMode grün. Geprüft wird u. a.: genau jeder 5. Schlag ist ein Krit, ein Krit wirkt vor der Rüstung, ein flinkes Ziel weicht 15 von 100 Mal aus, und jede Waffe hat Krit-Werte.
 
 **CP-17: Elemente, Resistenzen, Zauberstab** 💡
 - Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT). Weitere Rassen (Zwerge, Kobolde …) mit eigenen Elementen.
