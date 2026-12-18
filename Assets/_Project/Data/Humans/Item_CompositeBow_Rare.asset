@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8afd4379ff98e408680f0e92593392, type: 3}
+  m_Name: Item_CompositeBow_Rare
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
+  id: composite_bow_rare
+  displayName: Kompositbogen
+  slot: 0
+  rarity: 2
+  description: 'Aus Horn und Holz: kurz wie ein Kurzbogen, fast so weit wie ein Langbogen.'
+  bonusAttributes:
+    strength: 0
+    intelligence: 0
+    resilience: 0
+    dexterity: 5
+  resistances: []
+  extraMoveTicks: 0
+  fieldLayer: {fileID: 21300000, guid: c66d62956ab44ea43954789986683c3b, type: 3}
+  weapon:
+    attackKind: 1
+    range: 7
+    baseDamage: 7
+    damageElement: 0
+    twoHanded: 1
+    attackTicks: 13
+  isSiegeWeapon: 0
+  siegeFootprint:
+    width: 2
+    depth: 2

@@ -16,13 +16,14 @@ MonoBehaviour:
   displayName: Holzschild
   slot: 1
   rarity: 0
-  description: 
+  description: "Leicht. H\xE4lt etwas Schaden ab."
   bonusAttributes:
     strength: 0
     intelligence: 0
     resilience: 4
     dexterity: 0
   resistances: []
+  extraMoveTicks: 0
   fieldLayer: {fileID: 21300000, guid: cec6e1b8106547c4e906c05cbaaaa3f8, type: 3}
   weapon:
     attackKind: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
     baseDamage: 0
     damageElement: 0
     twoHanded: 0
+    attackTicks: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8afd4379ff98e408680f0e92593392, type: 3}
+  m_Name: Item_HandAxe_Common
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
+  id: hand_axe_common
+  displayName: Handaxt
+  slot: 0
+  rarity: 0
+  description: "Langsamer als ein Schwert, aber h\xE4rtere Treffer. Gut gegen R\xFCstung."
+  bonusAttributes:
+    strength: 2
+    intelligence: 0
+    resilience: 0
+    dexterity: 0
+  resistances: []
+  extraMoveTicks: 0
+  fieldLayer: {fileID: 21300000, guid: d07a32e5bc273ec47acb5663565ecec1, type: 3}
+  weapon:
+    attackKind: 0
+    range: 1
+    baseDamage: 9
+    damageElement: 0
+    twoHanded: 0
+    attackTicks: 13
+  isSiegeWeapon: 0
+  siegeFootprint:
+    width: 2
+    depth: 2

@@ -628,10 +628,15 @@ namespace WarOfChampions.Game
 
         private MenuScreen menu;
 
-        /// <summary>Aufstellung zeigen (aus dem Menü).</summary>
-        public void Show(MenuScreen from)
+        private LevelDefinition level;
+        private readonly List<CombatProfile> levelProfiles = new List<CombatProfile>();
+        private readonly List<Sprite> levelSprites = new List<Sprite>();
+
+        /// <summary>Aufstellung zeigen (aus dem Menü). CP-14: mit dem gewählten Level als Gegner.</summary>
+        public void Show(MenuScreen from, LevelDefinition chosenLevel = null)
         {
             menu = from;
+            SetLevel(chosenLevel);
             gameObject.SetActive(true);
             if (canvas != null)
             {
@@ -682,7 +687,34 @@ namespace WarOfChampions.Game
 
         // ---------- Kampf ----------
 
-        /// <summary>Feste Gegner-Aufstellung für den Prototyp: vorne 12 Schwertkämpfer, dahinter 6 Bogenschützen.</summary>
+        /// <summary>CP-14: Gegner-Armee aus einem Level (Spieldaten). Kampfwerte und Bilder je Trupp einmal berechnen.</summary>
+        private void SetLevel(LevelDefinition chosen)
+        {
+            level = chosen;
+            levelProfiles.Clear();
+            levelSprites.Clear();
+            if (level == null) return;
+            foreach (var s in level.Squads)
+            {
+                levelProfiles.Add(s == null ? null : ArmyText.Profile(s.variant, s.rarity, s.items));
+                levelSprites.Add(s == null || s.variant == null ? null : UnitSpriteComposer.Compose(s.variant.FieldSprite, s.items));
+            }
+        }
+
+        /// <summary>Gegner: das gewählte Level, sonst die feste Prototyp-Aufstellung (12 Schwertkämpfer, 6 Bogenschützen).</summary>
+        private List<(CellCoord cell, CombatProfile profile, Sprite sprite)> EnemyUnits()
+        {
+            var result = new List<(CellCoord, CombatProfile, Sprite)>();
+            if (level != null)
+            {
+                foreach (var (cell, squad) in level.Placements(formation.Layout))
+                    if (levelProfiles[squad] != null) result.Add((cell, levelProfiles[squad], levelSprites[squad]));
+                return result;
+            }
+            foreach (var (cell, type) in EnemyArmy()) result.Add((cell, enemyProfiles[type], enemySprites[type]));
+            return result;
+        }
+
         private List<(CellCoord cell, int type)> EnemyArmy()
         {
             var list = new List<(CellCoord, int)>();
@@ -715,12 +747,12 @@ namespace WarOfChampions.Game
                 });
             }
             var enemyId = 100000;
-            foreach (var (cell, type) in EnemyArmy())
+            foreach (var (cell, profile, sprite) in EnemyUnits())
             {
                 units.Add(new BattleScreen.Unit
                 {
-                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, enemyProfiles[type]),
-                    Sprite = enemySprites[type],
+                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profile),
+                    Sprite = sprite,
                 });
             }
 
@@ -792,7 +824,8 @@ namespace WarOfChampions.Game
             nextText.text = paged && page < PageCount - 1 ? ">" : "";
 
             var l = formation.Leadership;
-            statusText.text = $"Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
+            var levelLabel = level != null ? $"{level.DisplayName} ({level.UnitCount} Gegner)    " : "";
+            statusText.text = $"{levelLabel}Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
 
             if (session != null)

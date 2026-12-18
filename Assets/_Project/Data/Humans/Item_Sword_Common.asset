@@ -16,13 +16,14 @@ MonoBehaviour:
   displayName: Schwert
   slot: 0
   rarity: 0
-  description: 
+  description: Ausgewogen. Passt zu einem Schild.
   bonusAttributes:
     strength: 2
     intelligence: 0
     resilience: 0
     dexterity: 0
   resistances: []
+  extraMoveTicks: 0
   fieldLayer: {fileID: 21300000, guid: 215a4e659d9c40f44988aebd727ee98b, type: 3}
   weapon:
     attackKind: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
     baseDamage: 6
     damageElement: 0
     twoHanded: 0
+    attackTicks: 10
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

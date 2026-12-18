@@ -34,7 +34,7 @@ namespace WarOfChampions.Game
         private static readonly EquipmentSlot[] ShownSlots = { EquipmentSlot.Weapon, EquipmentSlot.Shield, EquipmentSlot.Armor };
 
         private const int GroupsPerPage = 6;
-        private const int ItemsPerPage = 7;
+        private const int ItemsPerPage = 6;
 
         private Canvas canvas;
         private RectTransform content;
@@ -44,6 +44,7 @@ namespace WarOfChampions.Game
         private int selectedUnit;
         private int groupPage;
         private int itemPage;
+        private EquipmentSlot? filter; // CP-14: Inventar nach Platz filtern (null = alle)
         private int amount = 1; // CP-13: wie viele Figuren des Stapels auf einmal ausgerüstet werden
         private string feedback = "";
         private bool feedbackGood;
@@ -273,10 +274,10 @@ namespace WarOfChampions.Game
                 var item = unit.Loadout.Get(slot);
                 var text = item != null ? $"{ArmyText.SlotName(slot)}: {item.DisplayName}" : $"{ArmyText.SlotName(slot)}: leer";
                 var color = item != null ? ArmyText.RarityColor(item.Rarity) : Muted;
-                Button(text, 11, new Vector2(0, -26 - i * 28), new Vector2(180, 24), item != null ? Row : RowEmpty, color, () => UnequipSlot(slot));
+                Button(text, 11, new Vector2(0, -24 - i * 25), new Vector2(180, 22), item != null ? Row : RowEmpty, color, () => UnequipSlot(slot));
             }
 
-            Label(ArmyText.Stats(ProfileOf(unit)), 10, Color.white, new Vector2(0, -110), new Vector2(190, 30), TextAnchor.MiddleCenter);
+            Label(ArmyText.Stats(ProfileOf(unit)), 9, Color.white, new Vector2(0, -103), new Vector2(190, 30), TextAnchor.MiddleCenter);
 
             // Gilt für: diese Figur / alle gleichen Figuren.
             // CP-13: Anzahl wählen: 1, − / +, Alle. Gilt für die gewählte Figur und die nächsten im Stapel.
@@ -294,7 +295,14 @@ namespace WarOfChampions.Game
             Box(content, new Vector2(210, -10), new Vector2(200, 300), Panel);
             Label($"Inventar ({army.Inventory.Total} frei)", 12, Muted, new Vector2(210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
 
-            var items = army.Inventory.Items;
+            // CP-14: Reiter „Alle / Waffe / Schild / Rüstung“, damit die längere Liste übersichtlich bleibt.
+            Tab("Alle", null, new Vector2(138, 108), 40);
+            for (var t = 0; t < ShownSlots.Length; t++)
+                Tab(ArmyText.SlotName(ShownSlots[t]), ShownSlots[t], new Vector2(186 + t * 46, 108), 44);
+
+            var items = new List<ItemDefinition>();
+            foreach (var it in army.Inventory.Items)
+                if (filter == null || it.Slot == filter.Value) items.Add(it);
             var pages = Mathf.Max(1, (items.Count + ItemsPerPage - 1) / ItemsPerPage);
             itemPage = Mathf.Clamp(itemPage, 0, pages - 1);
             for (var i = 0; i < ItemsPerPage; i++)
@@ -305,15 +313,21 @@ namespace WarOfChampions.Game
                 var count = army.Inventory.Count(item);
                 var check = unit != null ? army.CheckEquip(unit.Id, item).Result : EquipResult.UnknownUnit;
                 var color = count == 0 ? RowEmpty : check == EquipResult.Ok ? RowOk : check == EquipResult.AlreadyEquipped || unit == null ? Row : RowBlocked;
-                var y = 104 - i * 33;
+                var y = 80 - i * 33;
                 Button("", 10, new Vector2(210, y), new Vector2(190, 30), color, Color.white, () => EquipItem(item));
                 Label(item.DisplayName, 11, count == 0 ? Muted : ArmyText.RarityColor(item.Rarity), new Vector2(122, y + 6), new Vector2(120, 16), TextAnchor.MiddleLeft, x0: true);
-                Label($"{ArmyText.SlotName(item.Slot)} · {RarityUtil.GermanName(item.Rarity)}", 9, Muted, new Vector2(122, y - 7), new Vector2(130, 14), TextAnchor.MiddleLeft, x0: true);
+                Label(ArmyText.ItemFacts(item), 8, Muted, new Vector2(122, y - 7), new Vector2(150, 14), TextAnchor.MiddleLeft, x0: true);
                 Label($"×{count}", 13, count == 0 ? Muted : Gold, new Vector2(282, y), new Vector2(40, 20), TextAnchor.MiddleRight);
             }
-            if (items.Count == 0) Label("Leer.", 11, Muted, new Vector2(210, 60), new Vector2(190, 20), TextAnchor.MiddleCenter);
+            if (items.Count == 0) Label("Leer.", 11, Muted, new Vector2(210, 40), new Vector2(190, 20), TextAnchor.MiddleCenter);
             if (pages > 1) Pager(new Vector2(210, -140), itemPage, pages, d => itemPage += d);
             Label("Grün = passt · Rot = geht nicht", 9, Muted, new Vector2(210, -158), new Vector2(190, 14), TextAnchor.MiddleCenter);
+        }
+
+        private void Tab(string text, EquipmentSlot? slot, Vector2 position, float width)
+        {
+            var active = filter == slot;
+            Button(text, 9, position, new Vector2(width, 18), active ? RowSelected : Row, active ? Gold : Color.white, () => { filter = slot; itemPage = 0; });
         }
 
         private void Pager(Vector2 center, int page, int pages, Action<int> step)

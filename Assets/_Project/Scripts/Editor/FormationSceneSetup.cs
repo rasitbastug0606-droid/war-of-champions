@@ -66,6 +66,8 @@ namespace WarOfChampions.EditorTools
             // CP-12: Katalog aller Spieldaten, damit der Spielstand IDs wieder Assets zuordnen kann.
             FillCatalog<UnitVariantDefinition>(sso.FindProperty("variants"));
             FillCatalog<ItemDefinition>(sso.FindProperty("items"));
+            // CP-14: Level in Datei-Reihenfolge (Level_01, Level_02 …).
+            FillCatalog<LevelDefinition>(sso.FindProperty("levels"));
             sso.ApplyModifiedPropertiesWithoutUndo();
             so.FindProperty("session").objectReferenceValue = session;
 
@@ -90,6 +92,7 @@ namespace WarOfChampions.EditorTools
             mso.FindProperty("worldCamera").objectReferenceValue = cam;
             mso.FindProperty("formationScreen").objectReferenceValue = screen;
             mso.FindProperty("armyScreen").objectReferenceValue = armyScreen;
+            mso.FindProperty("session").objectReferenceValue = session;
             mso.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
