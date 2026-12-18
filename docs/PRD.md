@@ -218,7 +218,7 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weiter als Kurzbogen, Speer reicht weiter als Schwert). Claude entwickelt eigene, schlüssige Konzepte und spricht größere Ideen vorher kurz mit Rasit ab.
 
-**CP-13: Bedienung verbessern** 💡
+**CP-13: Bedienung verbessern** ✅ 18.12.2026 (PR 18)
 - Knopf „Alle entfernen“ (Truppen zurück auf die Bank) sitzt nicht mehr über dem Pfeil, sauber platziert.
 - Neuer Knopf **„Menü“ oben links** in Aufstellung und Kampf: Kampf abbrechen, zurück ins Menü.
 - Ausrüsten übersichtlicher: oben wählt man **wie viele** Figuren des Stapels man ausrüstet (1, 5, 10 oder alle, mit + / −), dann einen Gegenstand antippen. Anzeige „Gilt für 5 von 12“.
