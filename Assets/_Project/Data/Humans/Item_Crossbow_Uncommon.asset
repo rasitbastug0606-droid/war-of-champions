@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Armbrust
   slot: 0
   rarity: 1
+  category: 7
   description: Sehr harter Schuss, aber langes Nachladen. Gut gegen gepanzerte Gegner.
   bonusAttributes:
     strength: 0
@@ -27,8 +28,8 @@ MonoBehaviour:
   fieldLayer: {fileID: 21300000, guid: 86473c38fdcef80428a5b1ee74642e10, type: 3}
   weapon:
     attackKind: 1
-    range: 6
-    baseDamage: 13
+    range: 7
+    baseDamage: 14
     damageElement: 0
     twoHanded: 1
     attackTicks: 25

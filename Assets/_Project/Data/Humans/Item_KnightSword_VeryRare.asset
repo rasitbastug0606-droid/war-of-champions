@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Ritterschwert
   slot: 0
   rarity: 3
+  category: 2
   description: Fein geschmiedet. Starker Schaden, dazu etwas Schutz.
   bonusAttributes:
     strength: 6

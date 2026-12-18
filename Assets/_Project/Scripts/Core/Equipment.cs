@@ -110,3 +110,26 @@ namespace WarOfChampions.Core
         }
     }
 }
+
+namespace WarOfChampions.Core
+{
+    /// <summary>
+    /// CP-15: Art eines Gegenstands, z. B. zum Sortieren im Inventar („Waffentyp“). Neue Arten hinten anhängen.
+    /// </summary>
+    public enum ItemCategory
+    {
+        Other = 0,
+        Dagger = 1,      // Dolch
+        Sword = 2,       // Schwert
+        Axe = 3,         // Axt
+        Mace = 4,        // Streitkolben, Hammer
+        Polearm = 5,     // Speer, Hellebarde
+        Bow = 6,         // Bogen
+        Crossbow = 7,    // Armbrust
+        Thrown = 8,      // Wurfwaffe, Schleuder
+        Shield = 9,
+        LightArmor = 10,
+        MediumArmor = 11,
+        HeavyArmor = 12,
+    }
+}

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Holzschild
   slot: 1
   rarity: 0
+  category: 9
   description: "Leicht. H\xE4lt etwas Schaden ab."
   bonusAttributes:
     strength: 0

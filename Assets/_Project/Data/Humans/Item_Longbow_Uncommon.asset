@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Langbogen
   slot: 0
   rarity: 1
+  category: 6
   description: "Gr\xF6\xDFte Reichweite der einfachen B\xF6gen, braucht aber l\xE4nger pro Schuss."
   bonusAttributes:
     strength: 0

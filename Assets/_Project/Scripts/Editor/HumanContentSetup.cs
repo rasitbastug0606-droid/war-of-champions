@@ -65,6 +65,7 @@ namespace WarOfChampions.EditorTools
             public string Path, Id, Name, Description, Layer;
             public EquipmentSlot Slot;
             public Rarity Rarity;
+            public ItemCategory Category;
             public Attributes Bonus;
             public WeaponStats Weapon = new WeaponStats { range = 1 };
             public int ExtraMoveTicks;
@@ -74,8 +75,8 @@ namespace WarOfChampions.EditorTools
         private static WeaponStats Melee(int damage, int ticks, int reach = 1, bool twoHanded = false) =>
             new WeaponStats { attackKind = AttackKind.Melee, range = reach, baseDamage = damage, attackTicks = ticks, twoHanded = twoHanded, damageElement = Element.Physical };
 
-        private static WeaponStats Ranged(int range, int damage, int ticks) =>
-            new WeaponStats { attackKind = AttackKind.Ranged, range = range, baseDamage = damage, attackTicks = ticks, twoHanded = true, damageElement = Element.Physical };
+        private static WeaponStats Ranged(int range, int damage, int ticks, bool twoHanded = true) =>
+            new WeaponStats { attackKind = AttackKind.Ranged, range = range, baseDamage = damage, attackTicks = ticks, twoHanded = twoHanded, damageElement = Element.Physical };
 
         /// <summary>
         /// Alle Gegenstände der Menschen. Gedanke dahinter (Platzhalter-Zahlen, Balancing in Phase 7):
@@ -86,77 +87,77 @@ namespace WarOfChampions.EditorTools
         private static List<ItemSpec> Items() => new List<ItemSpec>
         {
             // ---- Waffen ----
-            new ItemSpec { Path = DaggerPath, Id = "dagger_common", Name = "Dolch", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = DaggerPath, Id = "dagger_common", Category = ItemCategory.Dagger, Name = "Dolch", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Schnell, aber schwach. Gegen schwere Rüstung kaum wirksam.",
                 Bonus = new Attributes(0, 0, 0, 3), Weapon = Melee(3, 6), Layer = "Layer_Dagger", Draw = DrawDagger },
-            new ItemSpec { Path = SwordPath, Id = "sword_common", Name = "Schwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = SwordPath, Id = "sword_common", Category = ItemCategory.Sword, Name = "Schwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Ausgewogen. Passt zu einem Schild.",
                 Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(6, 10), Layer = "Layer_Sword", Draw = DrawSword },
-            new ItemSpec { Path = HandAxePath, Id = "hand_axe_common", Name = "Handaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = HandAxePath, Id = "hand_axe_common", Category = ItemCategory.Axe, Name = "Handaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Langsamer als ein Schwert, aber härtere Treffer. Gut gegen Rüstung.",
                 Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(9, 13), Layer = "Layer_HandAxe", Draw = DrawHandAxe },
-            new ItemSpec { Path = SpearPath, Id = "spear_common", Name = "Speer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = SpearPath, Id = "spear_common", Category = ItemCategory.Polearm, Name = "Speer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Reicht 2 Felder: kämpft aus der zweiten Reihe hinter einem Schwertkämpfer mit. Einhändig, Schild möglich.",
                 Bonus = new Attributes(1, 0, 0, 0), Weapon = Melee(5, 11, reach: 2), Layer = "Layer_Spear", Draw = DrawSpear },
-            new ItemSpec { Path = BowPath, Id = "bow_common", Name = "Kurzbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = BowPath, Id = "bow_common", Category = ItemCategory.Bow, Name = "Kurzbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Schießt schneller als ein Langbogen, aber nicht so weit.",
                 Bonus = new Attributes(0, 0, 0, 2), Weapon = Ranged(6, 5, 13), Layer = "Layer_Bow", Draw = DrawBow },
-            new ItemSpec { Path = LongswordPath, Id = "longsword_uncommon", Name = "Langschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+            new ItemSpec { Path = LongswordPath, Id = "longsword_uncommon", Category = ItemCategory.Sword, Name = "Langschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
                 Description = "Mehr Schaden als das Schwert, gleich schnell.",
                 Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(8, 10), Layer = "Layer_Longsword", Draw = DrawLongsword },
-            new ItemSpec { Path = LongbowPath, Id = "longbow_uncommon", Name = "Langbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+            new ItemSpec { Path = LongbowPath, Id = "longbow_uncommon", Category = ItemCategory.Bow, Name = "Langbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
                 Description = "Größte Reichweite der einfachen Bögen, braucht aber länger pro Schuss.",
                 Bonus = new Attributes(0, 0, 0, 4), Weapon = Ranged(8, 6, 17), Layer = "Layer_Longbow", Draw = DrawLongbow },
-            new ItemSpec { Path = CrossbowPath, Id = "crossbow_uncommon", Name = "Armbrust", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+            new ItemSpec { Path = CrossbowPath, Id = "crossbow_uncommon", Category = ItemCategory.Crossbow, Name = "Armbrust", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
                 Description = "Sehr harter Schuss, aber langes Nachladen. Gut gegen gepanzerte Gegner.",
-                Bonus = new Attributes(0, 0, 0, 1), Weapon = Ranged(6, 13, 25), Layer = "Layer_Crossbow", Draw = DrawCrossbow },
-            new ItemSpec { Path = HalberdPath, Id = "halberd_rare", Name = "Hellebarde", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+                Bonus = new Attributes(0, 0, 0, 1), Weapon = Ranged(7, 14, 25), Layer = "Layer_Crossbow", Draw = DrawCrossbow },
+            new ItemSpec { Path = HalberdPath, Id = "halberd_rare", Category = ItemCategory.Polearm, Name = "Hellebarde", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
                 Description = "Stangenwaffe mit Axtklinge: reicht 2 Felder, trifft hart. Braucht beide Hände.",
                 Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(11, 14, reach: 2, twoHanded: true), Layer = "Layer_Halberd", Draw = DrawHalberd },
-            new ItemSpec { Path = GreatAxePath, Id = "great_axe_rare", Name = "Streitaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+            new ItemSpec { Path = GreatAxePath, Id = "great_axe_rare", Category = ItemCategory.Axe, Name = "Streitaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
                 Description = "Riesige zweihändige Axt. Langsam, aber jeder Treffer sitzt.",
-                Bonus = new Attributes(5, 0, 0, 0), Weapon = Melee(16, 16, twoHanded: true), Layer = "Layer_GreatAxe", Draw = DrawGreatAxe },
-            new ItemSpec { Path = CompositeBowPath, Id = "composite_bow_rare", Name = "Kompositbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+                Bonus = new Attributes(5, 0, 0, 0), Weapon = Melee(18, 16, twoHanded: true), Layer = "Layer_GreatAxe", Draw = DrawGreatAxe },
+            new ItemSpec { Path = CompositeBowPath, Id = "composite_bow_rare", Category = ItemCategory.Bow, Name = "Kompositbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
                 Description = "Aus Horn und Holz: kurz wie ein Kurzbogen, fast so weit wie ein Langbogen.",
                 Bonus = new Attributes(0, 0, 0, 5), Weapon = Ranged(7, 7, 13), Layer = "Layer_CompositeBow", Draw = DrawCompositeBow },
-            new ItemSpec { Path = KnightSwordPath, Id = "knight_sword_very_rare", Name = "Ritterschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.VeryRare,
+            new ItemSpec { Path = KnightSwordPath, Id = "knight_sword_very_rare", Category = ItemCategory.Sword, Name = "Ritterschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.VeryRare,
                 Description = "Fein geschmiedet. Starker Schaden, dazu etwas Schutz.",
                 Bonus = new Attributes(6, 0, 2, 0), Weapon = Melee(10, 10), Layer = "Layer_KnightSword", Draw = DrawKnightSword },
-            new ItemSpec { Path = RoyalBladePath, Id = "royal_blade_epic", Name = "Königsklinge", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Epic,
+            new ItemSpec { Path = RoyalBladePath, Id = "royal_blade_epic", Category = ItemCategory.Sword, Name = "Königsklinge", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Epic,
                 Description = "Die Klinge der Königsgarde. Schnell und stark.",
                 Bonus = new Attributes(8, 0, 2, 0), Weapon = Melee(13, 9), Layer = "Layer_RoyalBlade", Draw = DrawRoyalBlade },
-            new ItemSpec { Path = StormBowPath, Id = "storm_bow_legendary", Name = "Sturmbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Legendary,
+            new ItemSpec { Path = StormBowPath, Id = "storm_bow_legendary", Category = ItemCategory.Bow, Name = "Sturmbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Legendary,
                 Description = "Legendärer Bogen mit der größten Reichweite.",
                 Bonus = new Attributes(0, 0, 0, 10), Weapon = Ranged(9, 10, 14), Layer = "Layer_StormBow", Draw = DrawStormBow },
-            new ItemSpec { Path = HeroSpearPath, Id = "hero_spear_mythic", Name = "Heldenspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Mythic,
+            new ItemSpec { Path = HeroSpearPath, Id = "hero_spear_mythic", Category = ItemCategory.Polearm, Name = "Heldenspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Mythic,
                 Description = "Mythischer Speer: reicht 2 Felder, einhändig, mit Schild nutzbar.",
                 Bonus = new Attributes(10, 0, 5, 0), Weapon = Melee(14, 10, reach: 2), Layer = "Layer_HeroSpear", Draw = DrawHeroSpear },
 
             // ---- Schilde ----
-            new ItemSpec { Path = ShieldPath, Id = "shield_common", Name = "Holzschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Common,
+            new ItemSpec { Path = ShieldPath, Id = "shield_common", Category = ItemCategory.Shield, Name = "Holzschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Common,
                 Description = "Leicht. Hält etwas Schaden ab.",
                 Bonus = new Attributes(0, 0, 4, 0), Layer = "Layer_Shield", Draw = DrawShield },
-            new ItemSpec { Path = IronShieldPath, Id = "iron_shield_uncommon", Name = "Eisenschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Uncommon,
+            new ItemSpec { Path = IronShieldPath, Id = "iron_shield_uncommon", Category = ItemCategory.Shield, Name = "Eisenschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Uncommon,
                 Description = "Mehr Schutz als Holz, noch nicht hinderlich.",
                 Bonus = new Attributes(0, 0, 7, 0), Layer = "Layer_IronShield", Draw = DrawIronShield },
-            new ItemSpec { Path = TowerShieldPath, Id = "tower_shield_rare", Name = "Turmschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Rare,
+            new ItemSpec { Path = TowerShieldPath, Id = "tower_shield_rare", Category = ItemCategory.Shield, Name = "Turmschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Rare,
                 Description = "Mannshoch: sehr viel Schutz, aber schwer und langsam.",
                 Bonus = new Attributes(0, 0, 12, 0), ExtraMoveTicks = 2, Layer = "Layer_TowerShield", Draw = DrawTowerShield },
 
             // ---- Rüstungen: leicht, mittel, schwer ----
-            new ItemSpec { Path = LeatherArmorPath, Id = "leather_armor_common", Name = "Lederrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.Common,
+            new ItemSpec { Path = LeatherArmorPath, Id = "leather_armor_common", Category = ItemCategory.LightArmor, Name = "Lederrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.Common,
                 Description = "Leicht: etwas Schutz, kein Tempoverlust.",
                 Bonus = new Attributes(0, 0, 3, 0), Layer = "Layer_LeatherArmor", Draw = DrawLeatherArmor },
-            new ItemSpec { Path = ChainmailPath, Id = "chainmail_uncommon", Name = "Kettenhemd", Slot = EquipmentSlot.Armor, Rarity = Rarity.Uncommon,
+            new ItemSpec { Path = ChainmailPath, Id = "chainmail_uncommon", Category = ItemCategory.MediumArmor, Name = "Kettenhemd", Slot = EquipmentSlot.Armor, Rarity = Rarity.Uncommon,
                 Description = "Mittel: guter Schutz, etwas langsamer.",
                 Bonus = new Attributes(0, 0, 6, 0), ExtraMoveTicks = 1, Layer = "Layer_Chainmail", Draw = DrawChainmail },
-            new ItemSpec { Path = ScaleArmorPath, Id = "scale_armor_rare", Name = "Schuppenpanzer", Slot = EquipmentSlot.Armor, Rarity = Rarity.Rare,
+            new ItemSpec { Path = ScaleArmorPath, Id = "scale_armor_rare", Category = ItemCategory.MediumArmor, Name = "Schuppenpanzer", Slot = EquipmentSlot.Armor, Rarity = Rarity.Rare,
                 Description = "Mittel: mehr Schutz als das Kettenhemd, gleich schwer.",
                 Bonus = new Attributes(0, 0, 9, 0), ExtraMoveTicks = 1, Layer = "Layer_ScaleArmor", Draw = DrawScaleArmor },
-            new ItemSpec { Path = PlateArmorPath, Id = "plate_armor_very_rare", Name = "Plattenrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.VeryRare,
+            new ItemSpec { Path = PlateArmorPath, Id = "plate_armor_very_rare", Category = ItemCategory.HeavyArmor, Name = "Plattenrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.VeryRare,
                 Description = "Schwer: sehr viel Schutz, aber deutlich langsamer.",
                 Bonus = new Attributes(0, 0, 13, 0), ExtraMoveTicks = 3, Layer = "Layer_PlateArmor", Draw = DrawPlateArmor },
-            new ItemSpec { Path = PaladinArmorPath, Id = "paladin_armor_epic", Name = "Paladin-Harnisch", Slot = EquipmentSlot.Armor, Rarity = Rarity.Epic,
+            new ItemSpec { Path = PaladinArmorPath, Id = "paladin_armor_epic", Category = ItemCategory.HeavyArmor, Name = "Paladin-Harnisch", Slot = EquipmentSlot.Armor, Rarity = Rarity.Epic,
                 Description = "Meisterarbeit: schützt mehr als Platte und ist leichter.",
                 Bonus = new Attributes(3, 0, 15, 0), ExtraMoveTicks = 2, Layer = "Layer_PaladinArmor", Draw = DrawPaladinArmor },
         };
@@ -236,7 +237,7 @@ namespace WarOfChampions.EditorTools
             });
 
             var body = DrawField();
-            foreach (var spec in Items())
+            foreach (var spec in System.Linq.Enumerable.Concat(Items(), MoreItems()))
             {
                 var layer = CreateLayer($"{LayerFolder}/{spec.Layer}.png", spec.Draw(), body);
                 SyncItem(spec, layer);
@@ -245,6 +246,8 @@ namespace WarOfChampions.EditorTools
 
             CreateStartingArmy(variant);
             CreateLevels(variant);
+            CreateRaces();
+            CreateMoreLevels();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
@@ -374,6 +377,7 @@ namespace WarOfChampions.EditorTools
                 so.FindProperty("description").stringValue = spec.Description ?? "";
                 so.FindProperty("slot").enumValueIndex = (int)spec.Slot;
                 so.FindProperty("rarity").enumValueIndex = (int)spec.Rarity;
+                so.FindProperty("category").enumValueIndex = (int)spec.Category;
                 so.FindProperty("extraMoveTicks").intValue = spec.ExtraMoveTicks;
                 SetAttributes(so.FindProperty("bonusAttributes"), spec.Bonus);
                 if (layer != null) so.FindProperty("fieldLayer").objectReferenceValue = layer;

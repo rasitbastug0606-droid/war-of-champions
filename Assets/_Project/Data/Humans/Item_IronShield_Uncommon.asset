@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Eisenschild
   slot: 1
   rarity: 1
+  category: 9
   description: Mehr Schutz als Holz, noch nicht hinderlich.
   bonusAttributes:
     strength: 0

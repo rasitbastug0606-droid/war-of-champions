@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "F\xFChrung"
   costByRarity: 01000000010000000200000002000000030000000400000005000000i
   surchargeBySize: 00000000010000000200000002000000i
-  startLimit: 20
+  startLimit: 30
   limitPerLevel: 2
   maxLimit: 60
   maxMythic: 1

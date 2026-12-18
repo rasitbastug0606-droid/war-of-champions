@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Kompositbogen
   slot: 0
   rarity: 2
+  category: 6
   description: 'Aus Horn und Holz: kurz wie ein Kurzbogen, fast so weit wie ein Langbogen.'
   bonusAttributes:
     strength: 0

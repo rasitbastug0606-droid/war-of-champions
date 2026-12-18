@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Paladin-Harnisch
   slot: 2
   rarity: 4
+  category: 12
   description: "Meisterarbeit: sch\xFCtzt mehr als Platte und ist leichter."
   bonusAttributes:
     strength: 3

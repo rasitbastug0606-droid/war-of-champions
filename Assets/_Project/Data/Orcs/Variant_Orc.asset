@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 663470a597a0b9445b28530b3d588cf1, type: 3}
+  m_Name: Variant_Orc
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.UnitVariantDefinition
+  id: orc
+  displayName: Ork
+  race: {fileID: 11400000, guid: 8a8399ac9704a154db33b1c0ca39f048, type: 2}
+  description: "Gro\xDF und stark. Gibt es erst ab Ungew\xF6hnlich."
+  baseRarity: 1
+  portrait: {fileID: 0}
+  fieldSprite: {fileID: 21300000, guid: c216a02e90a54834a9986f9c0f36b6f3, type: 3}
+  overrideFootprint: 0
+  footprint:
+    width: 1
+    depth: 1
+  extraLeadershipCost: 0
+  tiers:
+  - rarity: 1
+    bonusAttributes:
+      strength: 7
+      intelligence: 2
+      resilience: 6
+      dexterity: 2
+    elements: 
+    resistances: []
+  - rarity: 2
+    bonusAttributes:
+      strength: 9
+      intelligence: 4
+      resilience: 8
+      dexterity: 4
+    elements: 
+    resistances: []
+  - rarity: 3
+    bonusAttributes:
+      strength: 12
+      intelligence: 7
+      resilience: 11
+      dexterity: 7
+    elements: 
+    resistances: []
+  - rarity: 4
+    bonusAttributes:
+      strength: 15
+      intelligence: 10
+      resilience: 14
+      dexterity: 10
+    elements: 
+    resistances: []
+  - rarity: 5
+    bonusAttributes:
+      strength: 19
+      intelligence: 14
+      resilience: 18
+      dexterity: 14
+    elements: 
+    resistances: []
+  - rarity: 6
+    bonusAttributes:
+      strength: 24
+      intelligence: 19
+      resilience: 23
+      dexterity: 19
+    elements: 
+    resistances: []

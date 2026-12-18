@@ -45,6 +45,8 @@ namespace WarOfChampions.Game
         private int groupPage;
         private int itemPage;
         private EquipmentSlot? filter; // CP-14: Inventar nach Platz filtern (null = alle)
+        private ItemSortMode sortMode = ItemSortMode.Rarity; // CP-15
+        private RaceDefinition raceFilter;                  // CP-15: nur Figuren dieser Rasse (null = alle)
         private int amount = 1; // CP-13: wie viele Figuren des Stapels auf einmal ausgerüstet werden
         private string feedback = "";
         private bool feedbackGood;
@@ -215,8 +217,15 @@ namespace WarOfChampions.Game
 
             Label("Armee", 20, Gold, new Vector2(-305, 160), new Vector2(140, 30), TextAnchor.MiddleLeft, x0: true);
             Button("Zurück", 14, new Vector2(265, 160), new Vector2(90, 28), Row, Gold, Close);
+            // CP-15: Sandbox: alles wieder auf 30 auffüllen (nur zum Testen).
+            if (session != null && session.SandboxEnabled)
+                Button($"Auffüllen ({session.SandboxTarget})", 11, new Vector2(170, 160), new Vector2(84, 28), Row, Gold, () =>
+                {
+                    var (u, i) = session.FillSandbox();
+                    Say(u + i == 0 ? "Schon alles voll." : $"Sandbox: {u} Figuren und {i} Gegenstände dazu.", true);
+                });
             if (!string.IsNullOrEmpty(feedback))
-                Label(feedback, 11, feedbackGood ? Good : Bad, new Vector2(0, 160), new Vector2(330, 30), TextAnchor.MiddleCenter, wrap: true);
+                Label(feedback, 11, feedbackGood ? Good : Bad, new Vector2(-10, 160), new Vector2(250, 30), TextAnchor.MiddleCenter, wrap: true);
 
             var groups = army.Groups();
             var unit = army.Find(selectedUnit);
@@ -230,6 +239,12 @@ namespace WarOfChampions.Game
         {
             Box(content, new Vector2(-210, -10), new Vector2(200, 300), Panel);
             Label("Deine Figuren", 12, Muted, new Vector2(-210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
+            // CP-15: Rasse wählen (antippen = nächste Rasse) und Stapel ordnen: Rasse, dann höchste Seltenheit zuerst.
+            var races = RacesOf(groups);
+            if (raceFilter != null && !races.Contains(raceFilter)) raceFilter = null;
+            Button($"Rasse: {(raceFilter != null ? raceFilter.DisplayName : "Alle")}", 9, new Vector2(-160, 128), new Vector2(92, 18), raceFilter != null ? RowSelected : Row, Gold,
+                () => { raceFilter = NextRace(races, raceFilter); groupPage = 0; });
+            groups = SortGroups(groups, races, raceFilter);
 
             var pages = Mathf.Max(1, (groups.Count + GroupsPerPage - 1) / GroupsPerPage);
             groupPage = Mathf.Clamp(groupPage, 0, pages - 1);
@@ -293,7 +308,10 @@ namespace WarOfChampions.Game
         private void DrawInventory(Army<UnitVariantDefinition, ItemDefinition> army, ArmyUnit<UnitVariantDefinition, ItemDefinition> unit)
         {
             Box(content, new Vector2(210, -10), new Vector2(200, 300), Panel);
-            Label($"Inventar ({army.Inventory.Total} frei)", 12, Muted, new Vector2(210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
+            Label($"Inventar · {army.Inventory.Total}", 11, Muted, new Vector2(210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
+            // CP-15: Sortieren (antippen = nächste Art): Seltenheit, Waffentyp, Schaden, Stärke, Tempo.
+            Button($"Sortiert: {ItemSorting.Name(sortMode)}", 9, new Vector2(262, 128), new Vector2(92, 18), Row, Gold,
+                () => { sortMode = ItemSorting.Next(sortMode); itemPage = 0; });
 
             // CP-14: Reiter „Alle / Waffe / Schild / Rüstung“, damit die längere Liste übersichtlich bleibt.
             Tab("Alle", null, new Vector2(138, 108), 40);
@@ -303,6 +321,7 @@ namespace WarOfChampions.Game
             var items = new List<ItemDefinition>();
             foreach (var it in army.Inventory.Items)
                 if (filter == null || it.Slot == filter.Value) items.Add(it);
+            ItemSorting.Sort(items, sortMode);
             var pages = Mathf.Max(1, (items.Count + ItemsPerPage - 1) / ItemsPerPage);
             itemPage = Mathf.Clamp(itemPage, 0, pages - 1);
             for (var i = 0; i < ItemsPerPage; i++)
@@ -316,12 +335,52 @@ namespace WarOfChampions.Game
                 var y = 80 - i * 33;
                 Button("", 10, new Vector2(210, y), new Vector2(190, 30), color, Color.white, () => EquipItem(item));
                 Label(item.DisplayName, 11, count == 0 ? Muted : ArmyText.RarityColor(item.Rarity), new Vector2(122, y + 6), new Vector2(120, 16), TextAnchor.MiddleLeft, x0: true);
-                Label(ArmyText.ItemFacts(item), 8, Muted, new Vector2(122, y - 7), new Vector2(150, 14), TextAnchor.MiddleLeft, x0: true);
+                var facts = Label(ArmyText.ItemFacts(item), 8, Muted, new Vector2(122, y - 7), new Vector2(138, 12), TextAnchor.MiddleLeft, wrap: true, x0: true);
+                facts.resizeTextForBestFit = true; // lange Zeilen werden kleiner statt über die Anzahl zu laufen
+                facts.resizeTextMinSize = 5;
+                facts.resizeTextMaxSize = 8;
                 Label($"×{count}", 13, count == 0 ? Muted : Gold, new Vector2(282, y), new Vector2(40, 20), TextAnchor.MiddleRight);
             }
             if (items.Count == 0) Label("Leer.", 11, Muted, new Vector2(210, 40), new Vector2(190, 20), TextAnchor.MiddleCenter);
             if (pages > 1) Pager(new Vector2(210, -140), itemPage, pages, d => itemPage += d);
             Label("Grün = passt · Rot = geht nicht", 9, Muted, new Vector2(210, -158), new Vector2(190, 14), TextAnchor.MiddleCenter);
+        }
+
+        private static List<RaceDefinition> RacesOf(List<UnitGroup<UnitVariantDefinition, ItemDefinition>> groups)
+        {
+            var races = new List<RaceDefinition>();
+            foreach (var g in groups)
+                if (g.Variant != null && g.Variant.Race != null && !races.Contains(g.Variant.Race)) races.Add(g.Variant.Race);
+            return races;
+        }
+
+        private static RaceDefinition NextRace(List<RaceDefinition> races, RaceDefinition current)
+        {
+            if (races.Count == 0) return null;
+            var i = current == null ? -1 : races.IndexOf(current);
+            return i + 1 >= races.Count ? null : races[i + 1];
+        }
+
+        /// <summary>Nur die gewählte Rasse; Reihenfolge: Rasse wie sie zuerst vorkommt, dann höchste Seltenheit, dann Stapelgröße.</summary>
+        public static List<UnitGroup<UnitVariantDefinition, ItemDefinition>> SortGroups(List<UnitGroup<UnitVariantDefinition, ItemDefinition>> groups,
+            List<RaceDefinition> races, RaceDefinition only)
+        {
+            var list = new List<UnitGroup<UnitVariantDefinition, ItemDefinition>>();
+            foreach (var g in groups)
+                if (only == null || (g.Variant != null && g.Variant.Race == only)) list.Add(g);
+            int RaceIndex(UnitGroup<UnitVariantDefinition, ItemDefinition> g) => g.Variant == null ? int.MaxValue : races.IndexOf(g.Variant.Race);
+            var order = new Dictionary<UnitGroup<UnitVariantDefinition, ItemDefinition>, int>();
+            for (var i = 0; i < list.Count; i++) order[list[i]] = i;
+            list.Sort((a, b) =>
+            {
+                var c = RaceIndex(a).CompareTo(RaceIndex(b));
+                if (c != 0) return c;
+                c = string.CompareOrdinal(a.Variant?.Id, b.Variant?.Id);
+                if (c != 0) return c;
+                c = b.Rarity.CompareTo(a.Rarity);
+                return c != 0 ? c : order[a].CompareTo(order[b]);
+            });
+            return list;
         }
 
         private void Tab(string text, EquipmentSlot? slot, Vector2 position, float width)

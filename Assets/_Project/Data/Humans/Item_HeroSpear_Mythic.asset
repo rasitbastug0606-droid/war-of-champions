@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Heldenspeer
   slot: 0
   rarity: 6
+  category: 5
   description: "Mythischer Speer: reicht 2 Felder, einh\xE4ndig, mit Schild nutzbar."
   bonusAttributes:
     strength: 10

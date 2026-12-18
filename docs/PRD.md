@@ -224,7 +224,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - Ausrüsten übersichtlicher: oben wählt man **wie viele** Figuren des Stapels man ausrüstet (1, 5, 10 oder alle, mit + / −), dann einen Gegenstand antippen. Anzeige „Gilt für 5 von 12“.
 - **Fertig, wenn:** Rasit auf dem Handy eine bestimmte Anzahl Figuren auf einmal ausrüsten und einen Kampf abbrechen kann.
 
-**CP-14: Mehr Inhalt** 🔨 gebaut 18.12.2026, wartet auf Rasits Handy-Test (Branch `cp-14-mehr-inhalt`)
+**CP-14: Mehr Inhalt** ✅ 18.12.2026 (PR 19)
 - Menschen in **allen 7 Seltenheiten** (Gewöhnlich bis Mythisch), Werte steigen fair.
 - Mehr Ausrüstung in mehreren Seltenheiten: Schwerter, Äxte, **Speere** (reichen 2 Felder weit: ein Speerkämpfer hinter einem Schwertkämpfer kämpft mit), Bögen (Langbogen weiter als Kurzbogen), Armbrust, Schilde, Rüstungen (leicht/mittel/schwer).
 - **Zweites Level** mit anderer Gegner-Armee, Level-Auswahl im Menü.
@@ -239,24 +239,38 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   - **Gewicht** (`extraMoveTicks`): Kettenhemd/Schuppenpanzer +1, Paladin-Harnisch und Turmschild +2, Plattenrüstung +3 Ticks pro Feld. Mehr Schutz = langsamer.
 - **Bögen logisch:** Kurzbogen Reichweite 6 (schneller), Kompositbogen 7, Langbogen 8 (langsamer), Sturmbogen 9.
 - **23 Gegenstände** (vorher 7), jede Seltenheit kommt vor: Dolch, Schwert, Handaxt, Speer, Kurzbogen, Holzschild, Lederrüstung (Gewöhnlich) · Langschwert, Langbogen, Armbrust, Eisenschild, Kettenhemd (Ungewöhnlich) · Hellebarde, Streitaxt, Kompositbogen, Turmschild, Schuppenpanzer (Selten) · Ritterschwert, Plattenrüstung (Sehr selten) · Königsklinge, Paladin-Harnisch (Episch) · Sturmbogen (Legendär) · Heldenspeer (Mythisch).
-- **Level als Spieldaten** (`LevelDefinition`, `Data/Levels/`): Trupps pro Block, Figuren stehen vorne zuerst, in der Reihe von der Mitte nach außen. Gegner halten sich an das Start-Führungs-Limit (20). Menü: Level mit ‹ › wählen.
+- **Level als Spieldaten** (`LevelDefinition`, `Data/Levels/`): Trupps pro Block, Figuren stehen vorne zuerst, in der Reihe von der Mitte nach außen. Gegner halten sich an das Start-Führungs-Limit (damals 20, ab CP-15 30). Menü: Level mit ‹ › wählen.
   - Level 1 „Grenzposten“: 12 Schwertkämpfer mit Schild, 6 Bogenschützen.
   - Level 2 „Speerwall“: 6 Schildwachen (Ungewöhnlich, Kettenhemd), direkt dahinter 6 Speerträger, ein Hauptmann mit Hellebarde, 4 Armbrüste, 2 Langbögen.
 - **Inhalts-Pakete** für bestehende Spielstände: Die Startarmee hat eine Liste „Pakete“ mit Nummer. Jeder Spielstand bekommt jedes Paket genau einmal (Feld `content` im Spielstand). Paket 1 (CP-14): 6 gewöhnliche, 2 seltene, je 1 sehr seltener, epischer, legendärer und mythischer Mensch + alle neuen Gegenstände zum Testen.
 - Armee-Bildschirm: Inventar mit Reitern **Alle / Waffe / Schild / Rüstung**, jede Zeile zeigt Reichweite, Schaden, Tempo und Boni. Werte der Figur zeigen „Schlag alle x s“ und „Schwer“.
 - Tests: 146 EditMode grün (u. a. Speer aus Reihe 2, Schwert nicht, Dolch öfter als Streitaxt, Platte langsamer, beide Level enden, Paket nur einmal).
 
-**CP-15: Kampfwerte** 💡
+**CP-15: Sandbox, Sortierung, neue Rassen** 🔨 gebaut 18.12.2026, wartet auf Rasits Handy-Test (Branch `cp-15-sandbox-rassen`)
+*Rasits Wünsche (18.12.2026):* „von allem 30“ zum Testen, Führung 20 → 30, neue Rassen (Elfen, Goblins, Engel, Dämonen …) mit anderen Werten, mehr und ausgewogenere Gegenstände, Inventar sortieren nach Seltenheit, Waffentyp, Schaden, Stärke, Tempo.
+- **Führung:** Start-Limit 30 (statt 20), +2 je Spieler-Level bleibt.
+- **Sandbox** (`GameSession.sandbox`, an für die Testphase): Beim Laden wird die Armee aufgefüllt, bis von **jeder Einheit (Rasse + Seltenheit) und jedem Gegenstand 30** da sind. Nimmt nie etwas weg, ausgerüstete Figuren bleiben. Knopf „Auffüllen (30)“ im Armee-Bildschirm. Höchstens 2000 Figuren (Spielstand-Limit). Vor dem Verkauf abschalten.
+- **Sortierung im Inventar:** Knopf „Sortiert: …“ wechselt Seltenheit → Waffentyp → Schaden → Stärke → Tempo. Stärke = Schaden pro 10 s (Waffen) bzw. RES × 10 (Schild/Rüstung). Gleichstand: höhere Seltenheit, dann Name. Jeder Gegenstand hat dafür eine **Kategorie** (Dolch, Schwert, Axt, Keule, Stangenwaffe, Bogen, Armbrust, Wurfwaffe, Schild, leichte/mittlere/schwere Rüstung).
+- **Rassen-Filter:** Armee-Bildschirm „Rasse: …“, Aufstellung Knopf unten links springt zur nächsten Rasse auf der Bank. Figuren sind nach Rasse, dann Seltenheit (höchste zuerst) sortiert.
+- **Neue Rassen** (💡 Werte STR/INT/RES/DEX, Platzhalter-Bilder, Seltenheits-Bonus wie Menschen):
+  - Elf 8/13/7/14: **Waldelf** (ab Gewöhnlich). Flink, gute Schützen, zerbrechlich.
+  - Ork 9/6/8/11: **Goblin** (ab Gewöhnlich, flink und schwach) und **Ork** (ab Ungewöhnlich, +5 STR +4 RES). Goblin ist eine Variante der Ork-Rasse, damit es bei den 8 Rassen aus dem GDD bleibt (⚠️ Rasit fragen).
+  - Untoter 11/8/9/7: **Skelettkrieger** (ab Gewöhnlich). Stark, ungeschickt.
+  - Engel 12/14/12/12: **Himmelswächter**, Dämon 15/11/10/10: **Höllenkrieger**. Beide erst ab Ungewöhnlich und **+1 Führung**, weil sie stärker sind (⚠️ Rasit fragen).
+  - Zwerge und Monster kommen später.
+- **14 neue Gegenstände** (jetzt 37): Schleuder, Wurfspeer, Faustschild (Gewöhnlich) · Gambeson, Streitkolben (Ungewöhnlich) · Säbel (Selten) · Elfenbogen, Kriegshammer (Sehr selten) · Repetierarmbrust (Episch) · Runenaxt, Sonnenschild, Drachenschuppen (Legendär) · Sternenpanzer, Phönixbogen (Mythisch).
+- **Ausgewogener:** Streitaxt 16 → 18 Schaden (lohnt sich gegen das langsame Tempo), Armbrust 7 Felder, 14 Schaden, alle 2,5 s.
+- **Level 3–5:** „Elfenhain“ (wenige Elfen vorne, viele Bogenschützen mit großer Reichweite), „Totenacker“ (eine Masse aus Skeletten), „Höllentor“ (Goblins mit Speer und Schleuder, dahinter Orks und Dämonen). Gegner halten sich an 30 Führung.
+- Tests: 160 EditMode grün (u. a. Sandbox füllt auf und nimmt nichts weg, alle Sortierungen, Rassen haben eigene Stärken, Engel/Dämon teurer, alle 5 Level enden).
+- **Fertig, wenn:** Rasit auf dem Handy von allem 30 hat, sortieren kann und mit den neuen Rassen kämpft.
+
+**CP-16: Kampfwerte** 💡
 - Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf, Treffer und **kritische Treffer je Waffe** (z. B. Dolch/Bogen höher), RES und Rüstung senken Schaden. Zahlen in den Spieldaten.
 - Werte-Anzeige im Ausrüsten-Bildschirm (Schaden, Leben, Krit, Reichweite). Rasit gibt danach seine Meinung.
 - **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
 
-**CP-16: Weitere Rassen** 💡
-- Elfen, Untote, Kobolde (danach die übrigen), jede in 7 Seltenheiten mit eigenen Stärken/Schwächen.
-- **Fertig, wenn:** jede Rasse im Armee-Bildschirm und im Kampf erscheint und die Tests grün sind.
-
-**CP-17: Elemente und Resistenzen** 💡
-- Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT).
+**CP-17: Elemente, Resistenzen, Zauberstab** 💡
+- Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT). Weitere Rassen (Zwerge, Kobolde …) mit eigenen Elementen.
 
 **Teil C: Grafik und Gefühl (ganz am Ende, Rasit 18.12.2026)**
 
@@ -269,7 +283,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 | Phase | Inhalt |
 |---|---|
 | 2 | Siehe oben: CP-10 bis CP-21 |
-| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-16 |
+| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-17 |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
 | 6 | Inventar, Packs/Truhen, Converter |

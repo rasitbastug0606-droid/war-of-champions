@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f506afdcd37fd684dbee054756aa65e2, type: 3}
+  m_Name: Race_Angel
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.RaceDefinition
+  id: angel
+  displayName: Engel
+  description: "Stark in allem, aber selten und teuer in der F\xFChrung."
+  baseAttributes:
+    strength: 12
+    intelligence: 14
+    resilience: 12
+    dexterity: 12
+  footprint:
+    width: 1
+    depth: 1

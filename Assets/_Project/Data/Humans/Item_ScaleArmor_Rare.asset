@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Schuppenpanzer
   slot: 2
   rarity: 2
+  category: 11
   description: 'Mittel: mehr Schutz als das Kettenhemd, gleich schwer.'
   bonusAttributes:
     strength: 0

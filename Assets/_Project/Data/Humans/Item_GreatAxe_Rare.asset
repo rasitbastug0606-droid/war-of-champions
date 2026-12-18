@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Streitaxt
   slot: 0
   rarity: 2
+  category: 3
   description: "Riesige zweih\xE4ndige Axt. Langsam, aber jeder Treffer sitzt."
   bonusAttributes:
     strength: 5
@@ -28,7 +29,7 @@ MonoBehaviour:
   weapon:
     attackKind: 0
     range: 1
-    baseDamage: 16
+    baseDamage: 18
     damageElement: 0
     twoHanded: 1
     attackTicks: 16
