@@ -24,20 +24,32 @@ namespace WarOfChampions.Core
     [System.Serializable]
     public struct WeaponStats
     {
+        /// <summary>
+        /// CP-14: Größte Reichweite einer Nahkampfwaffe. 2 = Stangenwaffe (Speer, Hellebarde):
+        /// trifft auch aus der zweiten Reihe, z. B. hinter einem eigenen Schwertkämpfer.
+        /// </summary>
+        public const int MaxMeleeReach = 2;
+
         public AttackKind attackKind;
-        /// <summary>Reichweite in Feldern (Nahkampf typischerweise 1).</summary>
+        /// <summary>Reichweite in Feldern (Nahkampf 1, Stangenwaffen 2).</summary>
         public int range;
         public int baseDamage;
         public Element damageElement;
         /// <summary>Zweihändig: dann ist kein Schild möglich (z. B. Bogen).</summary>
         public bool twoHanded;
+        /// <summary>
+        /// CP-14: Ticks zwischen zwei Angriffen (10 Ticks = 1 Sekunde). 0 = Standard aus den Kampfregeln.
+        /// Leichte Waffen (Dolch) schlagen schneller, schwere (Streitaxt, Armbrust) langsamer.
+        /// </summary>
+        public int attackTicks;
 
         public void Validate(string context, List<string> errors)
         {
             if (range < 1) errors.Add($"{context}: Reichweite muss mindestens 1 sein ({range}).");
             if (baseDamage < 0) errors.Add($"{context}: Grundschaden darf nicht negativ sein ({baseDamage}).");
-            if (attackKind == AttackKind.Melee && range > 1)
-                errors.Add($"{context}: Nahkampfwaffe mit Reichweite {range}, erwartet 1.");
+            if (attackKind == AttackKind.Melee && range > MaxMeleeReach)
+                errors.Add($"{context}: Nahkampfwaffe mit Reichweite {range}, höchstens {MaxMeleeReach} erlaubt.");
+            if (attackTicks < 0) errors.Add($"{context}: Angriffstempo darf nicht negativ sein ({attackTicks}).");
         }
     }
 

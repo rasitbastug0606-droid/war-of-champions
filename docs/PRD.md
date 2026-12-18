@@ -224,12 +224,27 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - Ausrüsten übersichtlicher: oben wählt man **wie viele** Figuren des Stapels man ausrüstet (1, 5, 10 oder alle, mit + / −), dann einen Gegenstand antippen. Anzeige „Gilt für 5 von 12“.
 - **Fertig, wenn:** Rasit auf dem Handy eine bestimmte Anzahl Figuren auf einmal ausrüsten und einen Kampf abbrechen kann.
 
-**CP-14: Mehr Inhalt** 💡
+**CP-14: Mehr Inhalt** 🔨 gebaut 18.12.2026, wartet auf Rasits Handy-Test (Branch `cp-14-mehr-inhalt`)
 - Menschen in **allen 7 Seltenheiten** (Gewöhnlich bis Mythisch), Werte steigen fair.
 - Mehr Ausrüstung in mehreren Seltenheiten: Schwerter, Äxte, **Speere** (reichen 2 Felder weit: ein Speerkämpfer hinter einem Schwertkämpfer kämpft mit), Bögen (Langbogen weiter als Kurzbogen), Armbrust, Schilde, Rüstungen (leicht/mittel/schwer).
 - **Zweites Level** mit anderer Gegner-Armee, Level-Auswahl im Menü.
 - Nordmensch/Wüstenmensch erst später (Rasit 18.12.2026).
 - **Fertig, wenn:** Tests zeigen: höhere Seltenheit = stärker, Speer trifft aus der 2. Reihe, beide Level spielbar.
+
+*Umgesetzt (💡 Claudes Konzepte, Zahlen sind Platzhalter, Balancing Phase 7):*
+- **Menschen:** Bonus auf alle 4 Attribute je Seltenheit 0 / 2 / 4 / 7 / 10 / 14 / 19 (Gewöhnlich bis Mythisch). Steigt immer schneller, höher ist immer stärker.
+- **Drei neue Waffen-Eigenschaften:**
+  - **Reichweite 2 für Stangenwaffen** (Speer, Hellebarde, Heldenspeer): trifft aus der 2. Reihe über eine eigene Figur hinweg.
+  - **Angriffstempo je Waffe** (`attackTicks`, 10 Ticks = 1 s): Dolch 0,6 s, Schwert 1,0 s, Handaxt 1,3 s, Streitaxt 1,6 s, Kurzbogen 1,3 s, Langbogen 1,7 s, Armbrust 2,5 s. Leichte Waffen schlagen oft und schwach (Rüstung bremst sie stark), schwere selten und hart.
+  - **Gewicht** (`extraMoveTicks`): Kettenhemd/Schuppenpanzer +1, Paladin-Harnisch und Turmschild +2, Plattenrüstung +3 Ticks pro Feld. Mehr Schutz = langsamer.
+- **Bögen logisch:** Kurzbogen Reichweite 6 (schneller), Kompositbogen 7, Langbogen 8 (langsamer), Sturmbogen 9.
+- **23 Gegenstände** (vorher 7), jede Seltenheit kommt vor: Dolch, Schwert, Handaxt, Speer, Kurzbogen, Holzschild, Lederrüstung (Gewöhnlich) · Langschwert, Langbogen, Armbrust, Eisenschild, Kettenhemd (Ungewöhnlich) · Hellebarde, Streitaxt, Kompositbogen, Turmschild, Schuppenpanzer (Selten) · Ritterschwert, Plattenrüstung (Sehr selten) · Königsklinge, Paladin-Harnisch (Episch) · Sturmbogen (Legendär) · Heldenspeer (Mythisch).
+- **Level als Spieldaten** (`LevelDefinition`, `Data/Levels/`): Trupps pro Block, Figuren stehen vorne zuerst, in der Reihe von der Mitte nach außen. Gegner halten sich an das Start-Führungs-Limit (20). Menü: Level mit ‹ › wählen.
+  - Level 1 „Grenzposten“: 12 Schwertkämpfer mit Schild, 6 Bogenschützen.
+  - Level 2 „Speerwall“: 6 Schildwachen (Ungewöhnlich, Kettenhemd), direkt dahinter 6 Speerträger, ein Hauptmann mit Hellebarde, 4 Armbrüste, 2 Langbögen.
+- **Inhalts-Pakete** für bestehende Spielstände: Die Startarmee hat eine Liste „Pakete“ mit Nummer. Jeder Spielstand bekommt jedes Paket genau einmal (Feld `content` im Spielstand). Paket 1 (CP-14): 6 gewöhnliche, 2 seltene, je 1 sehr seltener, epischer, legendärer und mythischer Mensch + alle neuen Gegenstände zum Testen.
+- Armee-Bildschirm: Inventar mit Reitern **Alle / Waffe / Schild / Rüstung**, jede Zeile zeigt Reichweite, Schaden, Tempo und Boni. Werte der Figur zeigen „Schlag alle x s“ und „Schwer“.
+- Tests: 146 EditMode grün (u. a. Speer aus Reihe 2, Schwert nicht, Dolch öfter als Streitaxt, Platte langsamer, beide Level enden, Paket nur einmal).
 
 **CP-15: Kampfwerte** 💡
 - Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf, Treffer und **kritische Treffer je Waffe** (z. B. Dolch/Bogen höher), RES und Rüstung senken Schaden. Zahlen in den Spieldaten.

@@ -22,6 +22,7 @@ namespace WarOfChampions.Tests
             public Attributes BonusAttributes { get; set; }
             public WeaponStats Weapon { get; set; }
             public IReadOnlyList<ElementResistance> Resistances { get; set; } = new ElementResistance[0];
+            public int ExtraMoveTicks { get; set; }
         }
 
         private static readonly Attributes Human = new Attributes(10, 10, 10, 10);

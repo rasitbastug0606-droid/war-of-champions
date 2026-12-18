@@ -18,6 +18,8 @@ namespace WarOfChampions.Data
         [Tooltip("Wird auf die Attribute der Einheit aufgeschlagen.")]
         [SerializeField] private Attributes bonusAttributes;
         [SerializeField] private List<ElementResistance> resistances = new List<ElementResistance>();
+        [Tooltip("Gewicht: so viele Ticks braucht die Figur zusätzlich pro Feld (10 Ticks = 1 Sekunde). Schwere Rüstung und große Schilde machen langsamer. 0 = leicht.")]
+        [SerializeField, Min(0)] private int extraMoveTicks;
 
         [Header("Grafik")]
         [Tooltip("Schicht, die über das Feld-Sprite der Figur gelegt wird (sichtbarer Wechsel). Gleiche Bildgröße und Fußlinie wie das Feld-Sprite der Variante. Bild muss „Read/Write“ erlauben.")]
@@ -37,6 +39,7 @@ namespace WarOfChampions.Data
         public Sprite FieldLayer => fieldLayer;
         public Attributes BonusAttributes => bonusAttributes;
         public IReadOnlyList<ElementResistance> Resistances => resistances;
+        public int ExtraMoveTicks => extraMoveTicks;
         public bool IsWeapon => slot == EquipmentSlot.Weapon;
         public WeaponStats Weapon => weapon;
         public bool IsTwoHandedWeapon => IsWeapon && weapon.twoHanded;
@@ -48,6 +51,7 @@ namespace WarOfChampions.Data
             bonusAttributes.Validate(name, errors);
             DataValidation.ValidateResistances(resistances, name, errors);
             if (IsWeapon) weapon.Validate(name, errors);
+            if (extraMoveTicks < 0) errors.Add($"{name}: Gewicht darf nicht negativ sein ({extraMoveTicks}).");
             if (isSiegeWeapon)
             {
                 if (!IsWeapon) errors.Add($"{name}: Eine Belagerungswaffe muss im Platz „Waffe“ liegen.");
@@ -55,8 +59,9 @@ namespace WarOfChampions.Data
             }
         }
 
-        internal void SetValues(EquipmentSlot newSlot, Rarity newRarity, Attributes bonus, WeaponStats weaponStats)
+        internal void SetValues(EquipmentSlot newSlot, Rarity newRarity, Attributes bonus, WeaponStats weaponStats, int newExtraMoveTicks = 0)
         {
+            extraMoveTicks = newExtraMoveTicks;
             slot = newSlot;
             rarity = newRarity;
             bonusAttributes = bonus;

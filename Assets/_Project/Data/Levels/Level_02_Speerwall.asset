@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
+  m_Name: Level_02_Speerwall
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
+  id: level_02_spear_wall
+  displayName: Speerwall
+  description: "Schilde vorne, Speere direkt dahinter, Armbr\xFCste und Langb\xF6gen hinten. Schwerer!"
+  squads:
+  - label: Schildwache
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: abc7590161414ba48ac2b114a44ba3b7, type: 2}
+    - {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
+    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+    block: 0
+    count: 6
+  - label: "Speertr\xE4ger"
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 0
+    items:
+    - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
+    - {fileID: 11400000, guid: 3007887467745ad479449160f54b6b41, type: 2}
+    - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
+    block: 0
+    count: 6
+  - label: Hauptmann
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 2
+    items:
+    - {fileID: 11400000, guid: 5a476b4612f618749903706341ca1d10, type: 2}
+    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+    block: 0
+    count: 1
+  - label: "Armbrustsch\xFCtze"
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: a613c37ca805b004ea64a4e6111451c6, type: 2}
+    - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
+    block: 1
+    count: 4
+  - label: "Langbogensch\xFCtze"
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: 0b08cc60b3d0c5449b762e5a82c753ce, type: 2}
+    block: 2
+    count: 2

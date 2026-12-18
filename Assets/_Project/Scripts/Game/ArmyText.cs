@@ -52,8 +52,39 @@ namespace WarOfChampions.Game
         public static string Role(CombatProfile profile) =>
             profile == null ? "" : profile.IsRanged ? "Fernkampf" : "Nahkampf";
 
+        /// <summary>CP-14: Sekunden mit einer Nachkommastelle, z. B. „1,2 s“ (10 Ticks = 1 Sekunde).</summary>
+        public static string Seconds(int ticks) => $"{ticks / 10},{ticks % 10} s";
+
+        private static readonly Core.Combat.BattleRules Rules = Core.Combat.BattleRules.Default;
+
         public static string Stats(CombatProfile p) =>
-            p == null ? "" : $"{Role(p)} · Reichweite {p.Range}\nSTR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}";
+            p == null ? "" :
+            $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
+            $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
+            (p.ExtraMoveTicks > 0 ? $"\nSchwer: +{Seconds(p.ExtraMoveTicks)} pro Feld" : "");
+
+        /// <summary>CP-14: Kurzbeschreibung eines Gegenstands fürs Inventar, z. B. „Reichweite 2 · 1,1 s · einhändig“.</summary>
+        public static string ItemFacts(ItemDefinition item)
+        {
+            if (item == null) return "";
+            var parts = new List<string>();
+            if (item.IsWeapon)
+            {
+                var w = item.Weapon;
+                parts.Add(w.attackKind == AttackKind.Ranged ? $"Fern {w.range}" : w.range > 1 ? $"Reichweite {w.range}" : "Nah");
+                parts.Add($"Schaden {w.baseDamage}");
+                var ticks = w.attackTicks > 0 ? w.attackTicks : w.attackKind == AttackKind.Ranged ? Rules.RangedAttackTicks : Rules.MeleeAttackTicks;
+                parts.Add(Seconds(ticks));
+                if (w.twoHanded) parts.Add("2 Hände");
+            }
+            var b = item.BonusAttributes;
+            if (b.strength > 0) parts.Add($"STR +{b.strength}");
+            if (b.resilience > 0) parts.Add($"RES +{b.resilience}");
+            if (b.dexterity > 0) parts.Add($"DEX +{b.dexterity}");
+            if (b.intelligence > 0) parts.Add($"INT +{b.intelligence}");
+            if (item.ExtraMoveTicks > 0) parts.Add("schwer");
+            return string.Join(" · ", parts);
+        }
 
         /// <summary>Warum es nicht geht, in einem kurzen Satz.</summary>
         public static string Reason(EquipResult result, ItemDefinition item)
@@ -63,7 +94,7 @@ namespace WarOfChampions.Game
                 case EquipResult.Ok: return "";
                 case EquipResult.NotInInventory: return $"Kein freies Exemplar von {item?.DisplayName} mehr.";
                 case EquipResult.AlreadyEquipped: return "Trägt die Figur schon.";
-                case EquipResult.BlockedByTwoHandedWeapon: return "Geht nicht: Der Bogen braucht beide Hände.";
+                case EquipResult.BlockedByTwoHandedWeapon: return "Geht nicht: Die Waffe braucht beide Hände.";
                 case EquipResult.BlocksShield: return "Geht nicht: Erst den Schild ablegen.";
                 case EquipResult.UnknownUnit: return "Wähle zuerst eine Figur.";
                 default: return "Passt hier nicht.";
@@ -81,6 +112,10 @@ namespace WarOfChampions.Game
             }
             if (before.IsRanged != after.IsRanged) parts.Add($"{Role(before)} → {Role(after)}");
             Add("Reichweite", before.Range, after.Range);
+            var ta = before.AttackTicks(Rules);
+            var tb = after.AttackTicks(Rules);
+            if (ta != tb) parts.Add($"Schlag alle {Seconds(ta)} → {Seconds(tb)}");
+            if (before.ExtraMoveTicks != after.ExtraMoveTicks) parts.Add(after.ExtraMoveTicks > before.ExtraMoveTicks ? "langsamer" : "schneller");
             Add("STR", before.Attributes.strength, after.Attributes.strength);
             Add("INT", before.Attributes.intelligence, after.Attributes.intelligence);
             Add("RES", before.Attributes.resilience, after.Attributes.resilience);

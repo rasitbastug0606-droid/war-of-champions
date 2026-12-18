@@ -184,3 +184,15 @@ No code, Unity project, art or other files exist yet.
 - Rasits Leitlinie: Waffen müssen logisch sein (Langbogen > Kurzbogen Reichweite, Speer schlägt aus Reihe 2 hinter einem Schwertkämpfer). Neue Konzepte (Items, Werte) erst mit Rasit abklären, mit Vorschlag.
 - **Technischer Hinweis für CP-14:** `WeaponStats.Validate` lehnt Nahkampf-Reichweite > 1 ab, und die Nahkampf-Logik in der Simulation muss Reichweite 2 durch eine eigene Einheit hindurch erlauben.
 - Tests: 127 EditMode grün. Vorschau: `-wocArmy`, `-wocMenu`, `-wocBattleTicks N`, `-wocStress`.
+
+## Stand 18.12.2026 (CP-14 gebaut) – hier weitermachen
+
+- **CP-14** gebaut auf Branch `cp-14-mehr-inhalt`, wartet auf Rasits Handy-Test. Details und Zahlen: `docs/PRD.md` unter CP-14.
+- **Neue Logik (Core):** `WeaponStats.attackTicks` (Tempo je Waffe, 0 = Standard), `WeaponStats.MaxMeleeReach = 2` (Stangenwaffen), `IItemStats.ExtraMoveTicks` / `CombatProfile.MoveTicks(rules)` (Gewicht), `CombatProfile.AttackTicks(rules)`. `Battle` nutzt beides. Reichweite gilt über eigene Figuren hinweg (es gab nie eine Sichtlinien-Prüfung).
+- **Level:** `Core/Battlefield/LevelPlan` (reines C#, verteilt Trupps: vorne zuerst, Mitte zuerst), `Data/LevelDefinition` (Assets in `Data/Levels/`, Reihenfolge nach Dateiname). `GameSession.Levels` + `SelectedLevel`, Menü wählt mit ‹ ›, `FormationScreen.Show(menu, level)`. Ohne Level nimmt die Aufstellung die alte feste Gegner-Armee (`enemyTypes`, auch für den Testkampf 72 gegen 72).
+- **Inhalts-Pakete:** `StartingArmyDefinition.Updates` (Nummer, Einheiten, Gegenstände) + `SaveData.content`. `GameSession` gibt beim Laden jedes neuere Paket einmal; neue Spieler bekommen alle. **Neue Test-Inhalte für Rasit immer als neues Paket mit höherer Nummer anhängen**, sonst sieht er sie mit seinem Spielstand nicht.
+- **Content-Skript:** `Editor/HumanContentSetup.cs` ist jetzt die Quelle der Werte. Jeder Lauf setzt Variante (7 Stufen), alle Gegenstände (`Items()`-Tabelle), Pakete und Level auf die Werte im Skript. Bilder werden nur gezeichnet, wenn sie fehlen (`HumanContentSetup.Layers.cs`). Die Startarmee-Grundausstattung wird nur beim ersten Anlegen gesetzt.
+- Vorschau: neu `-wocLevel N` (z. B. `-wocLevel 2 -wocBattleTicks 60`).
+- Tests: 146 EditMode grün (`Tests/EditMode/ContentCp14Tests.cs`).
+- **Nächste Schritte:** Rasit testet CP-14 → bei „passt“ PR mergen. Dann CP-15 Kampfwerte (Krit je Waffe, Formeln aus GDD, Werte-Anzeige) mit Rasits Meinung, danach CP-16 Elfen/Untote/Kobolde.
+- Offen/Ideen: Level 2 ist mit der Grundarmee schwer (gewollt „schwerer“), Balancing später. Seltenheit ist an der Figur selbst noch nicht sichtbar (nur Farbe im Text), kommt mit echten Sprites (CP-18).

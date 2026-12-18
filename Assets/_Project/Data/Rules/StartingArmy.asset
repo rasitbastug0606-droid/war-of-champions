@@ -45,3 +45,64 @@ MonoBehaviour:
     count: 2
   - item: {fileID: 11400000, guid: 3007887467745ad479449160f54b6b41, type: 2}
     count: 4
+  updates:
+  - version: 1
+    note: "CP-14: Menschen in allen Seltenheiten und neue Ausr\xFCstung zum Testen."
+    units:
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 0
+      count: 6
+      items: []
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 2
+      count: 2
+      items: []
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 3
+      count: 1
+      items: []
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 4
+      count: 1
+      items: []
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 5
+      count: 1
+      items: []
+    - variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+      rarity: 6
+      count: 1
+      items: []
+    inventory:
+    - item: {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: 1b4a1ed381510e14fa36ba5b6207a93a, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: ffc73ca74c7cbf845b189c0c4f034f42, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: a613c37ca805b004ea64a4e6111451c6, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 5a476b4612f618749903706341ca1d10, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: e181586e765c63648bcf342deb21ec39, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 66ee446d62fb309428e2a94f3ab0b313, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: ca591b6bb4257934f9326a88384c5d47, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 22822fcc24723c540876ace0abd7df67, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 1053c185b5da0f64fbad2e3edd84abb2, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
+      count: 1

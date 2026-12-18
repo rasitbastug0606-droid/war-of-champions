@@ -16,6 +16,8 @@ namespace WarOfChampions.Core.Army
         public List<SavedUnit> units = new List<SavedUnit>();
         public List<SavedItem> inventory = new List<SavedItem>();
         public List<SavedPlacement> formation = new List<SavedPlacement>();
+        /// <summary>CP-14: Höchste erhaltene Inhalts-Lieferung (siehe StartingArmyDefinition.Updates). Fehlt in alten Spielständen = 0.</summary>
+        public int content;
     }
 
     [Serializable]

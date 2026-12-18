@@ -58,6 +58,9 @@ namespace WarOfChampions.Core.Combat
     /// ohne Zufall und ohne Gleitkomma. Jede Einheit sucht das nächste feindliche Ziel,
     /// läuft hin, bis es in Reichweite ist, und greift an. Tote Einheiten verschwinden sofort.
     /// Über das Ödland darf im Kampf gelaufen und geschossen werden.
+    /// CP-14: Reichweite gilt auch über eigene Einheiten hinweg. Ein Speer (Reichweite 2) trifft daher
+    /// aus der zweiten Reihe, ein Langbogen schießt weiter als ein Kurzbogen. Angriffs- und Lauftempo
+    /// kommen aus der Waffe und dem Gewicht der Ausrüstung.
     /// </summary>
     public sealed class Battle
     {
@@ -208,7 +211,7 @@ namespace WarOfChampions.Core.Combat
         private void Attack(BattleUnit u, BattleUnit target)
         {
             var damage = DamageOf(u.Profile, target.Profile);
-            u.AttackCooldown = u.Profile.IsRanged ? Rules.RangedAttackTicks : Rules.MeleeAttackTicks;
+            u.AttackCooldown = u.Profile.AttackTicks(Rules);
             hits.Add((u, target, damage));
             events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, damage));
         }
@@ -250,7 +253,7 @@ namespace WarOfChampions.Core.Combat
                 occupied.Remove(from);
                 u.Cell = next;
                 occupied[next] = u;
-                u.MoveCooldown = Rules.TicksPerCell;
+                u.MoveCooldown = u.Profile.MoveTicks(Rules);
                 events.Add(new BattleEvent(Tick, BattleEventType.Move, u.Id, 0, from, next, 0));
                 return;
             }

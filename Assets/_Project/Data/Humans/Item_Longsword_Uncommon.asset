@@ -16,13 +16,14 @@ MonoBehaviour:
   displayName: Langschwert
   slot: 0
   rarity: 1
-  description: 
+  description: Mehr Schaden als das Schwert, gleich schnell.
   bonusAttributes:
     strength: 4
     intelligence: 0
     resilience: 0
     dexterity: 0
   resistances: []
+  extraMoveTicks: 0
   fieldLayer: {fileID: 21300000, guid: a8a65bb98def2574881e423dad547b3f, type: 3}
   weapon:
     attackKind: 0
@@ -30,6 +31,7 @@ MonoBehaviour:
     baseDamage: 8
     damageElement: 0
     twoHanded: 0
+    attackTicks: 10
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

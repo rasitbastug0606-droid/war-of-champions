@@ -8,6 +8,8 @@ namespace WarOfChampions.Core
         Attributes BonusAttributes { get; }
         WeaponStats Weapon { get; }
         IReadOnlyList<ElementResistance> Resistances { get; }
+        /// <summary>CP-14: Gewicht. So viele Ticks braucht die Einheit zusätzlich pro Feld (schwere Rüstung = langsamer).</summary>
+        int ExtraMoveTicks { get; }
     }
 
     /// <summary>
@@ -28,6 +30,8 @@ namespace WarOfChampions.Core
         public Attributes Attributes { get; }
         public WeaponStats Weapon { get; }
         public bool HasShield { get; }
+        /// <summary>CP-14: Summe des Gewichts der Ausrüstung (zusätzliche Ticks pro Feld).</summary>
+        public int ExtraMoveTicks { get; }
         public IReadOnlyDictionary<Element, int> Resistances { get; }
 
         public AttackKind AttackKind => Weapon.attackKind;
@@ -35,11 +39,19 @@ namespace WarOfChampions.Core
         public bool IsRanged => Weapon.attackKind == AttackKind.Ranged;
         public int Range => Weapon.range;
 
-        private CombatProfile(Attributes attributes, WeaponStats weapon, bool hasShield, Dictionary<Element, int> resistances)
+        /// <summary>CP-14: Ticks zwischen zwei Angriffen. Die Waffe bestimmt es, sonst die Kampfregeln.</summary>
+        public int AttackTicks(Combat.BattleRules rules) =>
+            Weapon.attackTicks > 0 ? Weapon.attackTicks : IsRanged ? rules.RangedAttackTicks : rules.MeleeAttackTicks;
+
+        /// <summary>CP-14: Ticks pro Feld beim Laufen (Grundtempo + Gewicht der Ausrüstung).</summary>
+        public int MoveTicks(Combat.BattleRules rules) => rules.TicksPerCell + ExtraMoveTicks;
+
+        private CombatProfile(Attributes attributes, WeaponStats weapon, bool hasShield, int extraMoveTicks, Dictionary<Element, int> resistances)
         {
             Attributes = attributes;
             Weapon = weapon;
             HasShield = hasShield;
+            ExtraMoveTicks = extraMoveTicks;
             Resistances = resistances;
         }
 
@@ -56,6 +68,7 @@ namespace WarOfChampions.Core
 
             var weapon = Unarmed;
             var hasShield = false;
+            var extraMove = 0;
             if (loadout != null)
             {
                 foreach (var item in loadout.All)
@@ -64,10 +77,11 @@ namespace WarOfChampions.Core
                     AddResistances(resistances, item.Resistances);
                     if (item.Slot == EquipmentSlot.Weapon) weapon = item.Weapon;
                     if (item.Slot == EquipmentSlot.Shield) hasShield = true;
+                    if (item.ExtraMoveTicks > 0) extraMove += item.ExtraMoveTicks;
                 }
             }
 
-            return new CombatProfile(attributes, weapon, hasShield, resistances);
+            return new CombatProfile(attributes, weapon, hasShield, extraMove, resistances);
         }
 
         private static void AddResistances(Dictionary<Element, int> target, IReadOnlyList<ElementResistance> source)

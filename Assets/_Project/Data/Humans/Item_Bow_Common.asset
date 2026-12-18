@@ -16,13 +16,14 @@ MonoBehaviour:
   displayName: Kurzbogen
   slot: 0
   rarity: 0
-  description: 
+  description: "Schie\xDFt schneller als ein Langbogen, aber nicht so weit."
   bonusAttributes:
     strength: 0
     intelligence: 0
     resilience: 0
     dexterity: 2
   resistances: []
+  extraMoveTicks: 0
   fieldLayer: {fileID: 21300000, guid: f2bd8d5eebb96ab4892c5c460a851042, type: 3}
   weapon:
     attackKind: 1
@@ -30,6 +31,7 @@ MonoBehaviour:
     baseDamage: 5
     damageElement: 0
     twoHanded: 1
+    attackTicks: 13
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

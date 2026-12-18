@@ -20,10 +20,16 @@ namespace WarOfChampions.Game
         [SerializeField] private List<UnitVariantDefinition> variants = new List<UnitVariantDefinition>();
         [SerializeField] private List<ItemDefinition> items = new List<ItemDefinition>();
 
+        [Header("Level (CP-14)")]
+        [Tooltip("Spielbare Level in der Reihenfolge des Menüs.")]
+        [SerializeField] private List<LevelDefinition> levels = new List<LevelDefinition>();
+
         private Army<UnitVariantDefinition, ItemDefinition> army;
         private List<SavedPlacement> formation = new List<SavedPlacement>();
         private SaveStore store;
         private bool savingDisabled;
+        private int contentVersion;
+        private int selectedLevel;
 
         public Army<UnitVariantDefinition, ItemDefinition> Army
         {
@@ -36,6 +42,17 @@ namespace WarOfChampions.Game
 
         public LeadershipRulesDefinition LeadershipRules => leadershipRules;
         public int PlayerLevel => playerLevel;
+
+        public IReadOnlyList<LevelDefinition> Levels => levels;
+
+        /// <summary>Im Menü gewähltes Level (Nummer in Levels).</summary>
+        public int SelectedLevelIndex
+        {
+            get => levels.Count == 0 ? 0 : Mathf.Clamp(selectedLevel, 0, levels.Count - 1);
+            set => selectedLevel = levels.Count == 0 ? 0 : (value % levels.Count + levels.Count) % levels.Count;
+        }
+
+        public LevelDefinition SelectedLevel => levels.Count == 0 ? null : levels[SelectedLevelIndex];
 
         /// <summary>Letzte gespeicherte Aufstellung (Einheit + Feld).</summary>
         public IReadOnlyList<SavedPlacement> SavedFormation
@@ -64,6 +81,7 @@ namespace WarOfChampions.Game
         {
             if (savingDisabled || army == null) return false;
             var data = ArmySave.Write(army, v => v.Id, i => i.Id, formation);
+            data.content = contentVersion;
             return Store.Save(data);
         }
 
@@ -83,6 +101,9 @@ namespace WarOfChampions.Game
                 if (army != null && army.Units.Count > 0)
                 {
                     formation = ArmySave.CleanFormation(data, army);
+                    // CP-14: Neue Inhalte, die dieser Spielstand noch nicht bekommen hat, einmalig nachliefern.
+                    contentVersion = Mathf.Max(0, data.content);
+                    if (startingArmy != null) contentVersion = startingArmy.ApplyUpdates(army, contentVersion);
                     return;
                 }
             }
@@ -90,8 +111,14 @@ namespace WarOfChampions.Game
             formation = new List<SavedPlacement>();
         }
 
-        private Army<UnitVariantDefinition, ItemDefinition> BuildStart() =>
-            startingArmy != null ? startingArmy.Build() : new Army<UnitVariantDefinition, ItemDefinition>();
+        /// <summary>Frische Startarmee inklusive aller Inhalts-Lieferungen.</summary>
+        private Army<UnitVariantDefinition, ItemDefinition> BuildStart()
+        {
+            if (startingArmy == null) return new Army<UnitVariantDefinition, ItemDefinition>();
+            var fresh = startingArmy.Build();
+            contentVersion = startingArmy.ApplyUpdates(fresh, 0);
+            return fresh;
+        }
 
         private static Dictionary<string, T> Index<T>(List<T> list) where T : GameDefinition
         {

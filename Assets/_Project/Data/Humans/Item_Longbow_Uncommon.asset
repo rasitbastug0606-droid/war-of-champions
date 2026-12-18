@@ -16,20 +16,22 @@ MonoBehaviour:
   displayName: Langbogen
   slot: 0
   rarity: 1
-  description: 
+  description: "Gr\xF6\xDFte Reichweite der einfachen B\xF6gen, braucht aber l\xE4nger pro Schuss."
   bonusAttributes:
     strength: 0
     intelligence: 0
     resilience: 0
     dexterity: 4
   resistances: []
+  extraMoveTicks: 0
   fieldLayer: {fileID: 21300000, guid: 303531fe488aa234e80e0197a5ef0a71, type: 3}
   weapon:
     attackKind: 1
-    range: 7
+    range: 8
     baseDamage: 6
     damageElement: 0
     twoHanded: 1
+    attackTicks: 17
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

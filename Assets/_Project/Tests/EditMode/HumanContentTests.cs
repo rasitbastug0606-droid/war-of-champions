@@ -42,11 +42,12 @@ namespace WarOfChampions.Tests
         }
 
         [Test]
-        public void StandardHuman_HasThreeRaritiesFromCommon()
+        public void StandardHuman_HasAllSevenRaritiesFromCommon()
         {
             Assert.AreSame(Race, Standard.Race);
             Assert.AreEqual(Rarity.Common, Standard.BaseRarity);
-            Assert.AreEqual(3, Standard.Tiers.Count);
+            Assert.AreEqual(7, Standard.Tiers.Count);
+            foreach (var r in RarityUtil.All) Assert.IsTrue(Standard.HasRarity(r), r.ToString());
             Assert.IsTrue(Standard.HasRarity(Rarity.Common));
             Assert.IsTrue(Standard.HasRarity(Rarity.Uncommon));
             Assert.IsTrue(Standard.HasRarity(Rarity.Rare));

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8afd4379ff98e408680f0e92593392, type: 3}
+  m_Name: Item_StormBow_Legendary
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
+  id: storm_bow_legendary
+  displayName: Sturmbogen
+  slot: 0
+  rarity: 5
+  description: "Legend\xE4rer Bogen mit der gr\xF6\xDFten Reichweite."
+  bonusAttributes:
+    strength: 0
+    intelligence: 0
+    resilience: 0
+    dexterity: 10
+  resistances: []
+  extraMoveTicks: 0
+  fieldLayer: {fileID: 21300000, guid: fb75e0f829253f7418e1cb8a908fac92, type: 3}
+  weapon:
+    attackKind: 1
+    range: 9
+    baseDamage: 10
+    damageElement: 0
+    twoHanded: 1
+    attackTicks: 14
+  isSiegeWeapon: 0
+  siegeFootprint:
+    width: 2
+    depth: 2

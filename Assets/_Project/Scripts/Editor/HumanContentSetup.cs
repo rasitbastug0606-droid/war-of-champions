@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -7,11 +8,13 @@ using WarOfChampions.Data;
 namespace WarOfChampions.EditorTools
 {
     /// <summary>
-    /// CP-04: legt die Menschen-Inhalte an (Rasse, Standardmensch, Schwert, Schild, Bogen)
-    /// und zeichnet einfache Platzhalter-Sprites. Vorhandene Assets werden nicht überschrieben.
+    /// CP-04/CP-10/CP-14: legt die Menschen-Inhalte an und hält sie aktuell: Rasse, Standardmensch in allen
+    /// 7 Seltenheiten, alle Gegenstände, Startarmee mit Inhalts-Paketen, Level. Zeichnet einfache Platzhalter-Sprites.
+    /// Die Werte in diesem Skript sind die Quelle: bei jedem Lauf werden Varianten, Gegenstände, Pakete und Level
+    /// auf diese Werte gesetzt (Bilder werden nur neu gezeichnet, wenn sie fehlen).
     /// Menü: War of Champions > Menschen-Inhalte anlegen.
     /// </summary>
-    public static class HumanContentSetup
+    public static partial class HumanContentSetup
     {
         public const string DataFolder = "Assets/_Project/Data/Humans";
         public const string ArtFolder = "Assets/_Project/Art/Placeholder";
@@ -24,6 +27,9 @@ namespace WarOfChampions.EditorTools
         public const string RulesFolder = "Assets/_Project/Data/Rules";
         public const string LeadershipRulesPath = RulesFolder + "/Rules_Leadership.asset";
         public const string StartingArmyPath = RulesFolder + "/StartingArmy.asset";
+        public const string LevelFolder = "Assets/_Project/Data/Levels";
+        public const string Level1Path = LevelFolder + "/Level_01_Grenzposten.asset";
+        public const string Level2Path = LevelFolder + "/Level_02_Speerwall.asset";
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
@@ -32,15 +38,134 @@ namespace WarOfChampions.EditorTools
         public const string LeatherArmorPath = DataFolder + "/Item_LeatherArmor_Common.asset";
         public const string ChainmailPath = DataFolder + "/Item_Chainmail_Uncommon.asset";
 
+        // CP-14: neue Gegenstände.
+        public const string DaggerPath = DataFolder + "/Item_Dagger_Common.asset";
+        public const string HandAxePath = DataFolder + "/Item_HandAxe_Common.asset";
+        public const string SpearPath = DataFolder + "/Item_Spear_Common.asset";
+        public const string CrossbowPath = DataFolder + "/Item_Crossbow_Uncommon.asset";
+        public const string IronShieldPath = DataFolder + "/Item_IronShield_Uncommon.asset";
+        public const string HalberdPath = DataFolder + "/Item_Halberd_Rare.asset";
+        public const string GreatAxePath = DataFolder + "/Item_GreatAxe_Rare.asset";
+        public const string CompositeBowPath = DataFolder + "/Item_CompositeBow_Rare.asset";
+        public const string TowerShieldPath = DataFolder + "/Item_TowerShield_Rare.asset";
+        public const string ScaleArmorPath = DataFolder + "/Item_ScaleArmor_Rare.asset";
+        public const string KnightSwordPath = DataFolder + "/Item_KnightSword_VeryRare.asset";
+        public const string PlateArmorPath = DataFolder + "/Item_PlateArmor_VeryRare.asset";
+        public const string RoyalBladePath = DataFolder + "/Item_RoyalBlade_Epic.asset";
+        public const string PaladinArmorPath = DataFolder + "/Item_PaladinArmor_Epic.asset";
+        public const string StormBowPath = DataFolder + "/Item_StormBow_Legendary.asset";
+        public const string HeroSpearPath = DataFolder + "/Item_HeroSpear_Mythic.asset";
+
         // Schichten für den sichtbaren Wechsel (CP-10): gleiche Größe und Fußlinie wie das Feld-Sprite.
         public const string LayerFolder = ArtFolder + "/Layers";
-        private const string SwordLayerPath = LayerFolder + "/Layer_Sword.png";
-        private const string LongswordLayerPath = LayerFolder + "/Layer_Longsword.png";
-        private const string ShieldLayerPath = LayerFolder + "/Layer_Shield.png";
-        private const string BowLayerPath = LayerFolder + "/Layer_Bow.png";
-        private const string LongbowLayerPath = LayerFolder + "/Layer_Longbow.png";
-        private const string LeatherLayerPath = LayerFolder + "/Layer_LeatherArmor.png";
-        private const string ChainmailLayerPath = LayerFolder + "/Layer_Chainmail.png";
+
+        /// <summary>Ein Gegenstand, wie er in den Spieldaten stehen soll.</summary>
+        private sealed class ItemSpec
+        {
+            public string Path, Id, Name, Description, Layer;
+            public EquipmentSlot Slot;
+            public Rarity Rarity;
+            public Attributes Bonus;
+            public WeaponStats Weapon = new WeaponStats { range = 1 };
+            public int ExtraMoveTicks;
+            public System.Func<Texture2D> Draw;
+        }
+
+        private static WeaponStats Melee(int damage, int ticks, int reach = 1, bool twoHanded = false) =>
+            new WeaponStats { attackKind = AttackKind.Melee, range = reach, baseDamage = damage, attackTicks = ticks, twoHanded = twoHanded, damageElement = Element.Physical };
+
+        private static WeaponStats Ranged(int range, int damage, int ticks) =>
+            new WeaponStats { attackKind = AttackKind.Ranged, range = range, baseDamage = damage, attackTicks = ticks, twoHanded = true, damageElement = Element.Physical };
+
+        /// <summary>
+        /// Alle Gegenstände der Menschen. Gedanke dahinter (Platzhalter-Zahlen, Balancing in Phase 7):
+        /// leichte Waffen schlagen oft, aber schwach (Rüstung bremst sie stark), schwere Waffen selten, aber hart.
+        /// Stangenwaffen reichen 2 Felder. Bögen: kurz = schneller, lang = weiter. Armbrust = langsam, sehr hart.
+        /// Schwere Rüstung und große Schilde schützen viel, machen aber langsamer.
+        /// </summary>
+        private static List<ItemSpec> Items() => new List<ItemSpec>
+        {
+            // ---- Waffen ----
+            new ItemSpec { Path = DaggerPath, Id = "dagger_common", Name = "Dolch", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Schnell, aber schwach. Gegen schwere Rüstung kaum wirksam.",
+                Bonus = new Attributes(0, 0, 0, 3), Weapon = Melee(3, 6), Layer = "Layer_Dagger", Draw = DrawDagger },
+            new ItemSpec { Path = SwordPath, Id = "sword_common", Name = "Schwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Ausgewogen. Passt zu einem Schild.",
+                Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(6, 10), Layer = "Layer_Sword", Draw = DrawSword },
+            new ItemSpec { Path = HandAxePath, Id = "hand_axe_common", Name = "Handaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Langsamer als ein Schwert, aber härtere Treffer. Gut gegen Rüstung.",
+                Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(9, 13), Layer = "Layer_HandAxe", Draw = DrawHandAxe },
+            new ItemSpec { Path = SpearPath, Id = "spear_common", Name = "Speer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Reicht 2 Felder: kämpft aus der zweiten Reihe hinter einem Schwertkämpfer mit. Einhändig, Schild möglich.",
+                Bonus = new Attributes(1, 0, 0, 0), Weapon = Melee(5, 11, reach: 2), Layer = "Layer_Spear", Draw = DrawSpear },
+            new ItemSpec { Path = BowPath, Id = "bow_common", Name = "Kurzbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Schießt schneller als ein Langbogen, aber nicht so weit.",
+                Bonus = new Attributes(0, 0, 0, 2), Weapon = Ranged(6, 5, 13), Layer = "Layer_Bow", Draw = DrawBow },
+            new ItemSpec { Path = LongswordPath, Id = "longsword_uncommon", Name = "Langschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+                Description = "Mehr Schaden als das Schwert, gleich schnell.",
+                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(8, 10), Layer = "Layer_Longsword", Draw = DrawLongsword },
+            new ItemSpec { Path = LongbowPath, Id = "longbow_uncommon", Name = "Langbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+                Description = "Größte Reichweite der einfachen Bögen, braucht aber länger pro Schuss.",
+                Bonus = new Attributes(0, 0, 0, 4), Weapon = Ranged(8, 6, 17), Layer = "Layer_Longbow", Draw = DrawLongbow },
+            new ItemSpec { Path = CrossbowPath, Id = "crossbow_uncommon", Name = "Armbrust", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
+                Description = "Sehr harter Schuss, aber langes Nachladen. Gut gegen gepanzerte Gegner.",
+                Bonus = new Attributes(0, 0, 0, 1), Weapon = Ranged(6, 13, 25), Layer = "Layer_Crossbow", Draw = DrawCrossbow },
+            new ItemSpec { Path = HalberdPath, Id = "halberd_rare", Name = "Hellebarde", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+                Description = "Stangenwaffe mit Axtklinge: reicht 2 Felder, trifft hart. Braucht beide Hände.",
+                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(11, 14, reach: 2, twoHanded: true), Layer = "Layer_Halberd", Draw = DrawHalberd },
+            new ItemSpec { Path = GreatAxePath, Id = "great_axe_rare", Name = "Streitaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+                Description = "Riesige zweihändige Axt. Langsam, aber jeder Treffer sitzt.",
+                Bonus = new Attributes(5, 0, 0, 0), Weapon = Melee(16, 16, twoHanded: true), Layer = "Layer_GreatAxe", Draw = DrawGreatAxe },
+            new ItemSpec { Path = CompositeBowPath, Id = "composite_bow_rare", Name = "Kompositbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
+                Description = "Aus Horn und Holz: kurz wie ein Kurzbogen, fast so weit wie ein Langbogen.",
+                Bonus = new Attributes(0, 0, 0, 5), Weapon = Ranged(7, 7, 13), Layer = "Layer_CompositeBow", Draw = DrawCompositeBow },
+            new ItemSpec { Path = KnightSwordPath, Id = "knight_sword_very_rare", Name = "Ritterschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.VeryRare,
+                Description = "Fein geschmiedet. Starker Schaden, dazu etwas Schutz.",
+                Bonus = new Attributes(6, 0, 2, 0), Weapon = Melee(10, 10), Layer = "Layer_KnightSword", Draw = DrawKnightSword },
+            new ItemSpec { Path = RoyalBladePath, Id = "royal_blade_epic", Name = "Königsklinge", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Epic,
+                Description = "Die Klinge der Königsgarde. Schnell und stark.",
+                Bonus = new Attributes(8, 0, 2, 0), Weapon = Melee(13, 9), Layer = "Layer_RoyalBlade", Draw = DrawRoyalBlade },
+            new ItemSpec { Path = StormBowPath, Id = "storm_bow_legendary", Name = "Sturmbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Legendary,
+                Description = "Legendärer Bogen mit der größten Reichweite.",
+                Bonus = new Attributes(0, 0, 0, 10), Weapon = Ranged(9, 10, 14), Layer = "Layer_StormBow", Draw = DrawStormBow },
+            new ItemSpec { Path = HeroSpearPath, Id = "hero_spear_mythic", Name = "Heldenspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Mythic,
+                Description = "Mythischer Speer: reicht 2 Felder, einhändig, mit Schild nutzbar.",
+                Bonus = new Attributes(10, 0, 5, 0), Weapon = Melee(14, 10, reach: 2), Layer = "Layer_HeroSpear", Draw = DrawHeroSpear },
+
+            // ---- Schilde ----
+            new ItemSpec { Path = ShieldPath, Id = "shield_common", Name = "Holzschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Common,
+                Description = "Leicht. Hält etwas Schaden ab.",
+                Bonus = new Attributes(0, 0, 4, 0), Layer = "Layer_Shield", Draw = DrawShield },
+            new ItemSpec { Path = IronShieldPath, Id = "iron_shield_uncommon", Name = "Eisenschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Uncommon,
+                Description = "Mehr Schutz als Holz, noch nicht hinderlich.",
+                Bonus = new Attributes(0, 0, 7, 0), Layer = "Layer_IronShield", Draw = DrawIronShield },
+            new ItemSpec { Path = TowerShieldPath, Id = "tower_shield_rare", Name = "Turmschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Rare,
+                Description = "Mannshoch: sehr viel Schutz, aber schwer und langsam.",
+                Bonus = new Attributes(0, 0, 12, 0), ExtraMoveTicks = 2, Layer = "Layer_TowerShield", Draw = DrawTowerShield },
+
+            // ---- Rüstungen: leicht, mittel, schwer ----
+            new ItemSpec { Path = LeatherArmorPath, Id = "leather_armor_common", Name = "Lederrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.Common,
+                Description = "Leicht: etwas Schutz, kein Tempoverlust.",
+                Bonus = new Attributes(0, 0, 3, 0), Layer = "Layer_LeatherArmor", Draw = DrawLeatherArmor },
+            new ItemSpec { Path = ChainmailPath, Id = "chainmail_uncommon", Name = "Kettenhemd", Slot = EquipmentSlot.Armor, Rarity = Rarity.Uncommon,
+                Description = "Mittel: guter Schutz, etwas langsamer.",
+                Bonus = new Attributes(0, 0, 6, 0), ExtraMoveTicks = 1, Layer = "Layer_Chainmail", Draw = DrawChainmail },
+            new ItemSpec { Path = ScaleArmorPath, Id = "scale_armor_rare", Name = "Schuppenpanzer", Slot = EquipmentSlot.Armor, Rarity = Rarity.Rare,
+                Description = "Mittel: mehr Schutz als das Kettenhemd, gleich schwer.",
+                Bonus = new Attributes(0, 0, 9, 0), ExtraMoveTicks = 1, Layer = "Layer_ScaleArmor", Draw = DrawScaleArmor },
+            new ItemSpec { Path = PlateArmorPath, Id = "plate_armor_very_rare", Name = "Plattenrüstung", Slot = EquipmentSlot.Armor, Rarity = Rarity.VeryRare,
+                Description = "Schwer: sehr viel Schutz, aber deutlich langsamer.",
+                Bonus = new Attributes(0, 0, 13, 0), ExtraMoveTicks = 3, Layer = "Layer_PlateArmor", Draw = DrawPlateArmor },
+            new ItemSpec { Path = PaladinArmorPath, Id = "paladin_armor_epic", Name = "Paladin-Harnisch", Slot = EquipmentSlot.Armor, Rarity = Rarity.Epic,
+                Description = "Meisterarbeit: schützt mehr als Platte und ist leichter.",
+                Bonus = new Attributes(3, 0, 15, 0), ExtraMoveTicks = 2, Layer = "Layer_PaladinArmor", Draw = DrawPaladinArmor },
+        };
+
+        /// <summary>
+        /// Bonus der Menschen je Seltenheit auf alle vier Attribute. Steigt fair und immer schneller,
+        /// eine höhere Seltenheit ist immer stärker. Platzhalter, Balancing in Phase 7.
+        /// </summary>
+        public static readonly int[] HumanTierBonus = { 0, 2, 4, 7, 10, 14, 19 };
 
         private static readonly Color32 Leather = new Color32(0x8A, 0x55, 0x30, 0xFF);
         private static readonly Color32 LeatherDark = new Color32(0x5E, 0x38, 0x22, 0xFF);
@@ -70,6 +195,7 @@ namespace WarOfChampions.EditorTools
             Directory.CreateDirectory(DataFolder);
             Directory.CreateDirectory(ArtFolder);
             Directory.CreateDirectory(RulesFolder);
+            Directory.CreateDirectory(LevelFolder);
 
             var rules = LoadOrCreate<LeadershipRulesDefinition>(LeadershipRulesPath, out var rulesIsNew);
             if (rulesIsNew) Set(rules, so => SetIdentity(so, "leadership", "Führung"));
@@ -77,15 +203,6 @@ namespace WarOfChampions.EditorTools
             Directory.CreateDirectory(LayerFolder);
             var field = CreateSprite(FieldSpritePath, DrawField(), new Vector2(0.5f, 0f), readable: true);
             var portrait = CreateSprite(PortraitPath, DrawPortrait(), new Vector2(0.5f, 0.5f));
-            var body = DrawField();
-            var swordLayer = CreateLayer(SwordLayerPath, DrawSword(), body);
-            var longswordLayer = CreateLayer(LongswordLayerPath, DrawLongsword(), body);
-            var shieldLayer = CreateLayer(ShieldLayerPath, DrawShield(), body);
-            var bowLayer = CreateLayer(BowLayerPath, DrawBow(), body);
-            var longbowLayer = CreateLayer(LongbowLayerPath, DrawLongbow(), body);
-            var leatherLayer = CreateLayer(LeatherLayerPath, DrawLeatherArmor(), body);
-            var chainLayer = CreateLayer(ChainmailLayerPath, DrawChainmail(), body);
-            Object.DestroyImmediate(body);
 
             var race = LoadOrCreate<RaceDefinition>(RacePath, out var raceIsNew);
             if (raceIsNew)
@@ -99,74 +216,142 @@ namespace WarOfChampions.EditorTools
                 });
             }
 
-            var variant = LoadOrCreate<UnitVariantDefinition>(VariantPath, out var variantIsNew);
-            if (variantIsNew)
+            var variant = LoadOrCreate<UnitVariantDefinition>(VariantPath, out _);
+            Set(variant, so =>
             {
-                Set(variant, so =>
+                SetIdentity(so, "standard_human", "Standardmensch");
+                so.FindProperty("description").stringValue = "Der gewöhnliche Mensch aus dem Kernland.";
+                so.FindProperty("race").objectReferenceValue = race;
+                so.FindProperty("baseRarity").enumValueIndex = (int)Rarity.Common;
+                so.FindProperty("portrait").objectReferenceValue = portrait;
+                so.FindProperty("fieldSprite").objectReferenceValue = field;
+                // CP-14: alle 7 Seltenheiten.
+                var tiers = so.FindProperty("tiers");
+                tiers.arraySize = RarityUtil.Count;
+                for (var i = 0; i < RarityUtil.Count; i++)
                 {
-                    SetIdentity(so, "standard_human", "Standardmensch");
-                    so.FindProperty("description").stringValue = "Der gewöhnliche Mensch aus dem Kernland.";
-                    so.FindProperty("race").objectReferenceValue = race;
-                    so.FindProperty("baseRarity").enumValueIndex = (int)Rarity.Common;
-                    so.FindProperty("portrait").objectReferenceValue = portrait;
-                    so.FindProperty("fieldSprite").objectReferenceValue = field;
-                    var tiers = so.FindProperty("tiers");
-                    tiers.arraySize = 3;
-                    SetTier(tiers.GetArrayElementAtIndex(0), Rarity.Common, new Attributes(0, 0, 0, 0));
-                    SetTier(tiers.GetArrayElementAtIndex(1), Rarity.Uncommon, new Attributes(2, 2, 2, 2));
-                    SetTier(tiers.GetArrayElementAtIndex(2), Rarity.Rare, new Attributes(4, 4, 4, 4));
-                });
-            }
+                    var b = HumanTierBonus[i];
+                    SetTier(tiers.GetArrayElementAtIndex(i), (Rarity)i, new Attributes(b, b, b, b));
+                }
+            });
 
-            CreateItem(SwordPath, "sword_common", "Schwert", EquipmentSlot.Weapon, Rarity.Common, swordLayer, new Attributes(2, 0, 0, 0),
-                new WeaponStats { attackKind = AttackKind.Melee, range = 1, baseDamage = 6, damageElement = Element.Physical });
-            CreateItem(ShieldPath, "shield_common", "Holzschild", EquipmentSlot.Shield, Rarity.Common, shieldLayer, new Attributes(0, 0, 4, 0),
-                new WeaponStats { range = 1 });
-            CreateItem(BowPath, "bow_common", "Kurzbogen", EquipmentSlot.Weapon, Rarity.Common, bowLayer, new Attributes(0, 0, 0, 2),
-                new WeaponStats { attackKind = AttackKind.Ranged, range = 6, baseDamage = 5, damageElement = Element.Physical, twoHanded = true });
-            CreateItem(LongswordPath, "longsword_uncommon", "Langschwert", EquipmentSlot.Weapon, Rarity.Uncommon, longswordLayer, new Attributes(4, 0, 0, 0),
-                new WeaponStats { attackKind = AttackKind.Melee, range = 1, baseDamage = 8, damageElement = Element.Physical });
-            CreateItem(LongbowPath, "longbow_uncommon", "Langbogen", EquipmentSlot.Weapon, Rarity.Uncommon, longbowLayer, new Attributes(0, 0, 0, 4),
-                new WeaponStats { attackKind = AttackKind.Ranged, range = 7, baseDamage = 6, damageElement = Element.Physical, twoHanded = true });
-            CreateItem(LeatherArmorPath, "leather_armor_common", "Lederrüstung", EquipmentSlot.Armor, Rarity.Common, leatherLayer, new Attributes(0, 0, 3, 0),
-                new WeaponStats { range = 1 });
-            CreateItem(ChainmailPath, "chainmail_uncommon", "Kettenhemd", EquipmentSlot.Armor, Rarity.Uncommon, chainLayer, new Attributes(0, 0, 6, 0),
-                new WeaponStats { range = 1 });
+            var body = DrawField();
+            foreach (var spec in Items())
+            {
+                var layer = CreateLayer($"{LayerFolder}/{spec.Layer}.png", spec.Draw(), body);
+                SyncItem(spec, layer);
+            }
+            Object.DestroyImmediate(body);
 
             CreateStartingArmy(variant);
+            CreateLevels(variant);
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
         }
 
-        /// <summary>CP-11: Startarmee. Bewusst ohne Rüstung, damit man das Ausrüsten gleich ausprobieren kann.</summary>
+        private static ItemDefinition Item(string path) => AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+
+        /// <summary>
+        /// CP-11: Startarmee (nur beim ersten Anlegen, bewusst ohne Rüstung).
+        /// CP-14: Inhalts-Pakete werden immer aktualisiert; bestehende Spielstände bekommen jedes Paket einmal.
+        /// </summary>
         private static void CreateStartingArmy(UnitVariantDefinition variant)
         {
             var army = LoadOrCreate<StartingArmyDefinition>(StartingArmyPath, out var isNew);
-            if (!isNew) return;
-            ItemDefinition Item(string path) => AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
             Set(army, so =>
             {
-                SetIdentity(so, "starting_army", "Startarmee");
-                var units = so.FindProperty("units");
-                units.arraySize = 3;
-                SetUnits(units.GetArrayElementAtIndex(0), variant, Rarity.Common, 12, Item(SwordPath), Item(ShieldPath));
-                SetUnits(units.GetArrayElementAtIndex(1), variant, Rarity.Common, 12, Item(BowPath));
-                SetUnits(units.GetArrayElementAtIndex(2), variant, Rarity.Uncommon, 2);
-                var inv = so.FindProperty("inventory");
-                var stock = new (string path, int count)[]
+                if (isNew)
                 {
-                    (LeatherArmorPath, 8), (ChainmailPath, 3), (LongswordPath, 2), (LongbowPath, 2),
-                    (SwordPath, 2), (BowPath, 2), (ShieldPath, 4),
-                };
-                inv.arraySize = stock.Length;
-                for (var i = 0; i < stock.Length; i++)
-                {
-                    var e = inv.GetArrayElementAtIndex(i);
-                    e.FindPropertyRelative("item").objectReferenceValue = Item(stock[i].path);
-                    e.FindPropertyRelative("count").intValue = stock[i].count;
+                    SetIdentity(so, "starting_army", "Startarmee");
+                    var units = so.FindProperty("units");
+                    units.arraySize = 3;
+                    SetUnits(units.GetArrayElementAtIndex(0), variant, Rarity.Common, 12, Item(SwordPath), Item(ShieldPath));
+                    SetUnits(units.GetArrayElementAtIndex(1), variant, Rarity.Common, 12, Item(BowPath));
+                    SetUnits(units.GetArrayElementAtIndex(2), variant, Rarity.Uncommon, 2);
+                    SetStock(so.FindProperty("inventory"), new (string, int)[]
+                    {
+                        (LeatherArmorPath, 8), (ChainmailPath, 3), (LongswordPath, 2), (LongbowPath, 2),
+                        (SwordPath, 2), (BowPath, 2), (ShieldPath, 4),
+                    });
                 }
+
+                var updates = so.FindProperty("updates");
+                updates.arraySize = 1;
+                var u = updates.GetArrayElementAtIndex(0);
+                u.FindPropertyRelative("version").intValue = 1;
+                u.FindPropertyRelative("note").stringValue = "CP-14: Menschen in allen Seltenheiten und neue Ausrüstung zum Testen.";
+                var gift = u.FindPropertyRelative("units");
+                var giftUnits = new (Rarity rarity, int count)[]
+                {
+                    (Rarity.Common, 6), (Rarity.Rare, 2), (Rarity.VeryRare, 1), (Rarity.Epic, 1), (Rarity.Legendary, 1), (Rarity.Mythic, 1),
+                };
+                gift.arraySize = giftUnits.Length;
+                for (var i = 0; i < giftUnits.Length; i++)
+                    SetUnits(gift.GetArrayElementAtIndex(i), variant, giftUnits[i].rarity, giftUnits[i].count);
+                SetStock(u.FindPropertyRelative("inventory"), new (string, int)[]
+                {
+                    (SpearPath, 6), (DaggerPath, 3), (HandAxePath, 3), (CrossbowPath, 3), (IronShieldPath, 4),
+                    (HalberdPath, 2), (GreatAxePath, 1), (CompositeBowPath, 2), (TowerShieldPath, 2), (ScaleArmorPath, 3),
+                    (KnightSwordPath, 1), (PlateArmorPath, 2), (RoyalBladePath, 1), (PaladinArmorPath, 1),
+                    (StormBowPath, 1), (HeroSpearPath, 1),
+                });
             });
+        }
+
+        /// <summary>
+        /// CP-14: Zwei Level. Gegner halten sich an dasselbe Führungs-Limit wie der Spieler am Start (20).
+        /// Level 1 = bisheriger Prototyp-Gegner. Level 2 = Speerwall: Speere kämpfen hinter den Schwertern mit.
+        /// </summary>
+        private static void CreateLevels(UnitVariantDefinition human)
+        {
+            var level1 = LoadOrCreate<LevelDefinition>(Level1Path, out _);
+            Set(level1, so =>
+            {
+                SetIdentity(so, "level_01_border_post", "Grenzposten");
+                so.FindProperty("description").stringValue = "12 Schwertkämpfer mit Schild, dahinter 6 Bogenschützen. Zum Aufwärmen.";
+                var squads = so.FindProperty("squads");
+                squads.arraySize = 2;
+                SetSquad(squads.GetArrayElementAtIndex(0), "Schwertkämpfer", human, Rarity.Common, 0, 12, SwordPath, ShieldPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(1), "Bogenschütze", human, Rarity.Common, 1, 6, BowPath);
+            });
+
+            var level2 = LoadOrCreate<LevelDefinition>(Level2Path, out _);
+            Set(level2, so =>
+            {
+                SetIdentity(so, "level_02_spear_wall", "Speerwall");
+                so.FindProperty("description").stringValue = "Schilde vorne, Speere direkt dahinter, Armbrüste und Langbögen hinten. Schwerer!";
+                var squads = so.FindProperty("squads");
+                squads.arraySize = 5;
+                SetSquad(squads.GetArrayElementAtIndex(0), "Schildwache", human, Rarity.Uncommon, 0, 6, SwordPath, IronShieldPath, ChainmailPath);
+                SetSquad(squads.GetArrayElementAtIndex(1), "Speerträger", human, Rarity.Common, 0, 6, SpearPath, ShieldPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(2), "Hauptmann", human, Rarity.Rare, 0, 1, HalberdPath, ChainmailPath);
+                SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 4, CrossbowPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(4), "Langbogenschütze", human, Rarity.Uncommon, 2, 2, LongbowPath);
+            });
+        }
+
+        private static void SetSquad(SerializedProperty e, string label, UnitVariantDefinition variant, Rarity rarity, int block, int count, params string[] itemPaths)
+        {
+            e.FindPropertyRelative("label").stringValue = label;
+            e.FindPropertyRelative("variant").objectReferenceValue = variant;
+            e.FindPropertyRelative("rarity").enumValueIndex = (int)rarity;
+            e.FindPropertyRelative("block").intValue = block;
+            e.FindPropertyRelative("count").intValue = count;
+            var list = e.FindPropertyRelative("items");
+            list.arraySize = itemPaths.Length;
+            for (var i = 0; i < itemPaths.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = Item(itemPaths[i]);
+        }
+
+        private static void SetStock(SerializedProperty inv, (string path, int count)[] stock)
+        {
+            inv.arraySize = stock.Length;
+            for (var i = 0; i < stock.Length; i++)
+            {
+                var e = inv.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("item").objectReferenceValue = Item(stock[i].path);
+                e.FindPropertyRelative("count").intValue = stock[i].count;
+            }
         }
 
         private static void SetUnits(SerializedProperty e, UnitVariantDefinition variant, Rarity rarity, int count, params ItemDefinition[] items)
@@ -179,26 +364,27 @@ namespace WarOfChampions.EditorTools
             for (var i = 0; i < items.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
         }
 
-        private static void CreateItem(string path, string id, string displayName, EquipmentSlot slot, Rarity rarity,
-            Sprite layer, Attributes bonus, WeaponStats weapon)
+        /// <summary>Gegenstand anlegen oder auf die Werte aus Items() setzen. Die ID bleibt immer gleich (Spielstände).</summary>
+        private static void SyncItem(ItemSpec spec, Sprite layer)
         {
-            var item = LoadOrCreate<ItemDefinition>(path, out var isNew);
-            // Bestehende Gegenstände behalten ihre Werte, bekommen aber ihre Bild-Schicht, falls sie fehlt.
-            if (item.FieldLayer == null && layer != null)
-                Set(item, so => so.FindProperty("fieldLayer").objectReferenceValue = layer);
-            if (!isNew) return;
+            var item = LoadOrCreate<ItemDefinition>(spec.Path, out _);
             Set(item, so =>
             {
-                SetIdentity(so, id, displayName);
-                so.FindProperty("slot").enumValueIndex = (int)slot;
-                so.FindProperty("rarity").enumValueIndex = (int)rarity;
-                SetAttributes(so.FindProperty("bonusAttributes"), bonus);
+                SetIdentity(so, spec.Id, spec.Name);
+                so.FindProperty("description").stringValue = spec.Description ?? "";
+                so.FindProperty("slot").enumValueIndex = (int)spec.Slot;
+                so.FindProperty("rarity").enumValueIndex = (int)spec.Rarity;
+                so.FindProperty("extraMoveTicks").intValue = spec.ExtraMoveTicks;
+                SetAttributes(so.FindProperty("bonusAttributes"), spec.Bonus);
+                if (layer != null) so.FindProperty("fieldLayer").objectReferenceValue = layer;
                 var w = so.FindProperty("weapon");
+                var weapon = spec.Weapon;
                 w.FindPropertyRelative("attackKind").enumValueIndex = (int)weapon.attackKind;
                 w.FindPropertyRelative("range").intValue = weapon.range;
                 w.FindPropertyRelative("baseDamage").intValue = weapon.baseDamage;
                 w.FindPropertyRelative("damageElement").enumValueIndex = (int)weapon.damageElement;
                 w.FindPropertyRelative("twoHanded").boolValue = weapon.twoHanded;
+                w.FindPropertyRelative("attackTicks").intValue = weapon.attackTicks;
             });
         }
 

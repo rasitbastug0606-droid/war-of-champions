@@ -13,6 +13,8 @@ namespace WarOfChampions.Game
         [SerializeField] private Camera worldCamera;
         [SerializeField] private FormationScreen formationScreen;
         [SerializeField] private ArmyScreen armyScreen;
+        [Tooltip("Hält Armee und Level-Liste (CP-14).")]
+        [SerializeField] private GameSession session;
 
         private static readonly Color Background = new Color32(0x1B, 0x16, 0x2A, 0xFF);
         private static readonly Color Gold = new Color32(0xF2, 0xC9, 0x4C, 0xFF);
@@ -22,10 +24,15 @@ namespace WarOfChampions.Game
         private RectTransform playButton;
         private RectTransform armyButton;
         private RectTransform testButton;
+        private RectTransform prevLevelButton;
+        private RectTransform nextLevelButton;
+        private Text levelName;
+        private Text levelInfo;
 
         private void Awake()
         {
             if (worldCamera == null) worldCamera = Camera.main;
+            if (session == null) session = FindAnyObjectByType<GameSession>();
             worldCamera.backgroundColor = Background;
             BuildUi();
         }
@@ -54,12 +61,20 @@ namespace WarOfChampions.Game
             bg.rectTransform.anchorMax = Vector2.one;
             bg.rectTransform.offsetMin = bg.rectTransform.offsetMax = Vector2.zero;
 
-            Label("War of Champions", 40, Gold, new Vector2(0, 95));
-            Label("Menschen-Prototyp", 16, new Color(1f, 1f, 1f, 0.7f), new Vector2(0, 58));
-            playButton = Button("Spielen", 22, new Vector2(0, 5), new Vector2(200, 46));
-            armyButton = Button("Armee ausrüsten", 16, new Vector2(0, -50), new Vector2(200, 38));
-            testButton = Button("Großer Testkampf (72 gegen 72)", 13, new Vector2(0, -98), new Vector2(260, 30));
-            Label("Rüste deine Figuren aus, stell sie auf, dann drück „Kampf!“.", 12, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -145));
+            Label("War of Champions", 40, Gold, new Vector2(0, 118));
+            Label("Menschen-Prototyp", 16, new Color(1f, 1f, 1f, 0.7f), new Vector2(0, 86));
+
+            // CP-14: Level-Auswahl mit Pfeilen. Name und ein kurzer Satz zum Gegner.
+            prevLevelButton = Button("<", 22, new Vector2(-225, 44), new Vector2(40, 40));
+            nextLevelButton = Button(">", 22, new Vector2(225, 44), new Vector2(40, 40));
+            levelName = Label("", 18, Color.white, new Vector2(0, 53));
+            levelInfo = Label("", 11, new Color(1f, 1f, 1f, 0.65f), new Vector2(0, 33));
+
+            playButton = Button("Spielen", 22, new Vector2(0, -8), new Vector2(200, 44));
+            armyButton = Button("Armee ausrüsten", 16, new Vector2(0, -60), new Vector2(200, 38));
+            testButton = Button("Großer Testkampf (72 gegen 72)", 13, new Vector2(0, -104), new Vector2(260, 30));
+            Label("Wähle ein Level, rüste deine Figuren aus, stell sie auf, dann drück „Kampf!“.", 12, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -145));
+            RefreshLevel();
         }
 
         private Text Label(string content, int size, Color color, Vector2 position)
@@ -96,16 +111,33 @@ namespace WarOfChampions.Game
             var pointer = Pointer.current;
             if (pointer == null || !pointer.press.wasPressedThisFrame) return;
             var p = pointer.position.ReadValue();
-            if (RectTransformUtility.RectangleContainsScreenPoint(playButton, p)) Open(stress: false);
+            if (RectTransformUtility.RectangleContainsScreenPoint(prevLevelButton, p)) StepLevel(-1);
+            else if (RectTransformUtility.RectangleContainsScreenPoint(nextLevelButton, p)) StepLevel(1);
+            else if (RectTransformUtility.RectangleContainsScreenPoint(playButton, p)) Open(stress: false);
             else if (RectTransformUtility.RectangleContainsScreenPoint(testButton, p)) Open(stress: true);
             else if (armyScreen != null && RectTransformUtility.RectangleContainsScreenPoint(armyButton, p)) OpenArmy();
+        }
+
+        private void StepLevel(int delta)
+        {
+            if (session == null || session.Levels.Count == 0) return;
+            session.SelectedLevelIndex += delta;
+            RefreshLevel();
+        }
+
+        private void RefreshLevel()
+        {
+            if (levelName == null) return;
+            var level = session != null ? session.SelectedLevel : null;
+            levelName.text = level != null ? $"Level {session.SelectedLevelIndex + 1}: {level.DisplayName}" : "Freies Spiel";
+            levelInfo.text = level != null ? level.Description : "";
         }
 
         private void Open(bool stress)
         {
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
-            formationScreen.Show(this);
+            formationScreen.Show(this, session != null ? session.SelectedLevel : null);
             if (stress) formationScreen.StartStressBattle();
         }
 

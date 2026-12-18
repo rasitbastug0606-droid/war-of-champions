@@ -120,6 +120,7 @@ namespace WarOfChampions.Tests
             public Attributes BonusAttributes { get; set; }
             public WeaponStats Weapon { get; set; }
             public IReadOnlyList<ElementResistance> Resistances { get; set; } = new ElementResistance[0];
+            public int ExtraMoveTicks { get; set; }
         }
 
         [Test]

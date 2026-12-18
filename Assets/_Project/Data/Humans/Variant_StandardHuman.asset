@@ -23,6 +23,7 @@ MonoBehaviour:
   footprint:
     width: 1
     depth: 1
+  extraLeadershipCost: 0
   tiers:
   - rarity: 0
     bonusAttributes:
@@ -46,5 +47,37 @@ MonoBehaviour:
       intelligence: 4
       resilience: 4
       dexterity: 4
+    elements: 
+    resistances: []
+  - rarity: 3
+    bonusAttributes:
+      strength: 7
+      intelligence: 7
+      resilience: 7
+      dexterity: 7
+    elements: 
+    resistances: []
+  - rarity: 4
+    bonusAttributes:
+      strength: 10
+      intelligence: 10
+      resilience: 10
+      dexterity: 10
+    elements: 
+    resistances: []
+  - rarity: 5
+    bonusAttributes:
+      strength: 14
+      intelligence: 14
+      resilience: 14
+      dexterity: 14
+    elements: 
+    resistances: []
+  - rarity: 6
+    bonusAttributes:
+      strength: 19
+      intelligence: 19
+      resilience: 19
+      dexterity: 19
     elements: 
     resistances: []
