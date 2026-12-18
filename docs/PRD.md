@@ -254,9 +254,9 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - **Rassen-Filter:** Armee-Bildschirm „Rasse: …“, Aufstellung Knopf unten links springt zur nächsten Rasse auf der Bank. Figuren sind nach Rasse, dann Seltenheit (höchste zuerst) sortiert.
 - **Neue Rassen** (💡 Werte STR/INT/RES/DEX, Platzhalter-Bilder, Seltenheits-Bonus wie Menschen):
   - Elf 8/13/7/14: **Waldelf** (ab Gewöhnlich). Flink, gute Schützen, zerbrechlich.
-  - Ork 9/6/8/11: **Goblin** (ab Gewöhnlich, flink und schwach) und **Ork** (ab Ungewöhnlich, +5 STR +4 RES). Goblin ist eine Variante der Ork-Rasse, damit es bei den 8 Rassen aus dem GDD bleibt (⚠️ Rasit fragen).
+  - Ork 9/6/8/11: **Goblin** (ab Gewöhnlich, flink und schwach) und **Ork** (ab Ungewöhnlich, +5 STR +4 RES). ✅ Goblin bleibt eine Variante (Art) der Ork-Rasse, wie Bauer oder Kommandant bei Menschen. Erstmal bleibt es bei 8 Rassen, später dürfen es mehr werden (Rasit 18.12.2026).
   - Untoter 11/8/9/7: **Skelettkrieger** (ab Gewöhnlich). Stark, ungeschickt.
-  - Engel 12/14/12/12: **Himmelswächter**, Dämon 15/11/10/10: **Höllenkrieger**. Beide erst ab Ungewöhnlich und **+1 Führung**, weil sie stärker sind (⚠️ Rasit fragen).
+  - Engel 12/14/12/12: **Himmelswächter**, Dämon 15/11/10/10: **Höllenkrieger**. Beide erst ab Ungewöhnlich und **+1 Führung**. ✅ Rasit 18.12.2026: Starke Arten dürfen erst ab höheren Seltenheiten beginnen, auch höher als Ungewöhnlich. Manche Arten sollen später sehr schwer zu bekommen sein.
   - Zwerge und Monster kommen später.
 - **14 neue Gegenstände** (jetzt 37): Schleuder, Wurfspeer, Faustschild (Gewöhnlich) · Gambeson, Streitkolben (Ungewöhnlich) · Säbel (Selten) · Elfenbogen, Kriegshammer (Sehr selten) · Repetierarmbrust (Episch) · Runenaxt, Sonnenschild, Drachenschuppen (Legendär) · Sternenpanzer, Phönixbogen (Mythisch).
 - **Ausgewogener:** Streitaxt 16 → 18 Schaden (lohnt sich gegen das langsame Tempo), Armbrust 7 Felder, 14 Schaden, alle 2,5 s.

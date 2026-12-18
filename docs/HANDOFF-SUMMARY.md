@@ -205,5 +205,5 @@ No code, Unity project, art or other files exist yet.
 - **Neue Rassen und Gegenstände:** `Editor/HumanContentSetup.Cp15.cs` (partial) enthält `MoreItems()` (14 Stück), `CreateRaces()` (Elf, Ork mit Goblin und Ork, Untoter, Engel, Dämon, Ordner `Data/<Rasse>/`) und `CreateMoreLevels()` (Level 3 bis 5). Die Bilder der Rassen zeichnet `DrawRaceField(Look)`. Porträts gibt es noch keine.
 - Führung startet bei 30 (`Rules_Leadership.asset`).
 - Tests: 160 EditMode grün, neu ist `Tests/EditMode/ContentCp15Tests.cs`.
-- **Offene Fragen an Rasit:** Soll Goblin eine Variante der Ork-Rasse bleiben (dann bleibt es bei den 8 Rassen)? Sollen Engel und Dämon erst ab Ungewöhnlich kommen und 1 Führung mehr kosten?
+- **Rasit hat entschieden (18.12.2026):** Goblin bleibt eine Variante der Orks, und vorerst bleibt es bei 8 Rassen. Starke Arten dürfen erst ab höheren Seltenheiten beginnen, auch über Ungewöhnlich hinaus, damit sie schwer zu bekommen sind.
 - **Nächste Schritte:** Rasit testet → bei „passt“ PR mergen. Danach CP-16 Kampfwerte (Krit je Waffe), dann CP-17 Elemente, Zauberstab und weitere Rassen (Zwerge, Kobolde).
