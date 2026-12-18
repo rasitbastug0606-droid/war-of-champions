@@ -196,3 +196,14 @@ No code, Unity project, art or other files exist yet.
 - Tests: 146 EditMode grün (`Tests/EditMode/ContentCp14Tests.cs`).
 - **Nächste Schritte:** Rasit testet CP-14 → bei „passt“ PR mergen. Dann CP-15 Kampfwerte (Krit je Waffe, Formeln aus GDD, Werte-Anzeige) mit Rasits Meinung, danach CP-16 Elfen/Untote/Kobolde.
 - Offen/Ideen: Level 2 ist mit der Grundarmee schwer (gewollt „schwerer“), Balancing später. Seltenheit ist an der Figur selbst noch nicht sichtbar (nur Farbe im Text), kommt mit echten Sprites (CP-18).
+
+## Stand 18.12.2026 (CP-15 gebaut) – hier weitermachen
+
+- CP-14 ist gemergt (PR 19). **CP-15** ist auf Branch `cp-15-sandbox-rassen` gebaut und wartet auf Rasits Handy-Test. Details und Zahlen stehen in `docs/PRD.md` unter CP-15.
+- **Sandbox:** `Core/Army/Sandbox.cs` (reines C#, füllt auf, nimmt nie etwas weg). `GameSession.sandbox` (Inspector, Standard an) und `sandboxTarget` (30). `FillSandbox()` läuft nach jedem Laden und in der Vorschau. Vor einem Release `sandbox` ausschalten. Mit allen Varianten sind das etwa 1380 Figuren, die Grenze im Spielstand liegt bei 2000.
+- **Sortierung:** `Game/ItemSorting.cs` (Modi, Stärke-Formel), `ItemCategory` in `Core/Equipment.cs`, Feld `category` an `ItemDefinition`. `ArmyScreen.SortGroups` sortiert Figuren nach Rasse, Variante und Seltenheit. Die Aufstellung nutzt dieselbe Sortierung und hat den Knopf „Rasse nächste >“.
+- **Neue Rassen und Gegenstände:** `Editor/HumanContentSetup.Cp15.cs` (partial) enthält `MoreItems()` (14 Stück), `CreateRaces()` (Elf, Ork mit Goblin und Ork, Untoter, Engel, Dämon, Ordner `Data/<Rasse>/`) und `CreateMoreLevels()` (Level 3 bis 5). Die Bilder der Rassen zeichnet `DrawRaceField(Look)`. Porträts gibt es noch keine.
+- Führung startet bei 30 (`Rules_Leadership.asset`).
+- Tests: 160 EditMode grün, neu ist `Tests/EditMode/ContentCp15Tests.cs`.
+- **Rasit hat entschieden (18.12.2026):** Goblin bleibt eine Variante der Orks, und vorerst bleibt es bei 8 Rassen. Starke Arten dürfen erst ab höheren Seltenheiten beginnen, auch über Ungewöhnlich hinaus, damit sie schwer zu bekommen sind.
+- **Nächste Schritte:** Rasit testet → bei „passt“ PR mergen. Danach CP-16 Kampfwerte (Krit je Waffe), dann CP-17 Elemente, Zauberstab und weitere Rassen (Zwerge, Kobolde).

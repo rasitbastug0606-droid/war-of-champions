@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Kurzbogen
   slot: 0
   rarity: 0
+  category: 6
   description: "Schie\xDFt schneller als ein Langbogen, aber nicht so weit."
   bonusAttributes:
     strength: 0

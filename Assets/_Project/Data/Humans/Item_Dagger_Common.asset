@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Dolch
   slot: 0
   rarity: 0
+  category: 1
   description: "Schnell, aber schwach. Gegen schwere R\xFCstung kaum wirksam."
   bonusAttributes:
     strength: 0

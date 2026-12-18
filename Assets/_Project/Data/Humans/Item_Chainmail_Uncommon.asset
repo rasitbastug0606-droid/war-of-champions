@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Kettenhemd
   slot: 2
   rarity: 1
+  category: 11
   description: 'Mittel: guter Schutz, etwas langsamer.'
   bonusAttributes:
     strength: 0

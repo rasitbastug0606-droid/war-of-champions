@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Handaxt
   slot: 0
   rarity: 0
+  category: 3
   description: "Langsamer als ein Schwert, aber h\xE4rtere Treffer. Gut gegen R\xFCstung."
   bonusAttributes:
     strength: 2

@@ -13,6 +13,8 @@ namespace WarOfChampions.Data
     {
         [SerializeField] private EquipmentSlot slot;
         [SerializeField] private Rarity rarity;
+        [Tooltip("Art des Gegenstands (Waffentyp), z. B. zum Sortieren im Inventar.")]
+        [SerializeField] private ItemCategory category;
         [TextArea(2, 5)]
         [SerializeField] private string description;
         [Tooltip("Wird auf die Attribute der Einheit aufgeschlagen.")]
@@ -35,6 +37,7 @@ namespace WarOfChampions.Data
 
         public EquipmentSlot Slot => slot;
         public Rarity Rarity => rarity;
+        public ItemCategory Category => category;
         public string Description => description;
         public Sprite FieldLayer => fieldLayer;
         public Attributes BonusAttributes => bonusAttributes;

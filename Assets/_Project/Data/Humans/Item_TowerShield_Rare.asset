@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Turmschild
   slot: 1
   rarity: 2
+  category: 9
   description: 'Mannshoch: sehr viel Schutz, aber schwer und langsam.'
   bonusAttributes:
     strength: 0

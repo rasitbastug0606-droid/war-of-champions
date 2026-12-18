@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "K\xF6nigsklinge"
   slot: 0
   rarity: 4
+  category: 2
   description: "Die Klinge der K\xF6nigsgarde. Schnell und stark."
   bonusAttributes:
     strength: 8

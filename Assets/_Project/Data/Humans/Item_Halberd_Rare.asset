@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Hellebarde
   slot: 0
   rarity: 2
+  category: 5
   description: "Stangenwaffe mit Axtklinge: reicht 2 Felder, trifft hart. Braucht beide H\xE4nde."
   bonusAttributes:
     strength: 4

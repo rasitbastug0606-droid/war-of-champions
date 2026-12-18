@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "Lederr\xFCstung"
   slot: 2
   rarity: 0
+  category: 10
   description: 'Leicht: etwas Schutz, kein Tempoverlust.'
   bonusAttributes:
     strength: 0

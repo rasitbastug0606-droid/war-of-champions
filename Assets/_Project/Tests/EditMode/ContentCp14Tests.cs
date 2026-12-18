@@ -154,7 +154,7 @@ namespace WarOfChampions.Tests
         public void AllItems_AreValid_AndIdsUnique()
         {
             var items = All<ItemDefinition>("Assets/_Project/Data");
-            Assert.GreaterOrEqual(items.Count, 23);
+            Assert.GreaterOrEqual(items.Count, 37);
             foreach (var item in items) CollectionAssert.IsEmpty(item.Validate(), item.name);
             Assert.AreEqual(items.Count, items.Select(i => i.Id).Distinct().Count(), "Jede ID nur einmal");
         }
@@ -277,7 +277,7 @@ namespace WarOfChampions.Tests
             foreach (var level in levels)
             {
                 CollectionAssert.IsEmpty(level.Validate(), level.name);
-                var cost = level.Squads.Sum(s => s.count * rules.CostOf(s.rarity));
+                var cost = level.Squads.Sum(s => s.count * s.variant.LeadershipCost(rules, s.rarity));
                 Assert.LessOrEqual(cost, rules.LimitForLevel(1), $"{level.name}: Gegner halten sich an das Führungs-Limit.");
                 Assert.AreEqual(level.UnitCount, level.Placements(L).Count, $"{level.name}: alle Figuren haben ein Feld");
             }

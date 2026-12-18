@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "Plattenr\xFCstung"
   slot: 2
   rarity: 3
+  category: 12
   description: 'Schwer: sehr viel Schutz, aber deutlich langsamer.'
   bonusAttributes:
     strength: 0

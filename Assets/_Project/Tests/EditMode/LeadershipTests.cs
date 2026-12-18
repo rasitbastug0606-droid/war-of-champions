@@ -130,9 +130,9 @@ namespace WarOfChampions.Tests
             CollectionAssert.IsEmpty(asset.Validate());
             var rules = asset.ToRules();
             for (var i = 0; i < RarityUtil.Count; i++) Assert.AreEqual(R.CostOf((Rarity)i), rules.CostOf((Rarity)i));
-            Assert.AreEqual(20, rules.StartLimit);
+            Assert.AreEqual(30, rules.StartLimit, "Rasit 18.12.2026: Start-Führung 30");
             Assert.AreEqual(60, rules.MaxLimit);
-            Assert.AreEqual(38, rules.LimitForLevel(10));
+            Assert.AreEqual(48, rules.LimitForLevel(10));
             Assert.AreEqual(1, rules.MaxMythic);
             Assert.AreEqual(3, rules.MaxLegendary);
         }

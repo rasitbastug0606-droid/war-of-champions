@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Schwert
   slot: 0
   rarity: 0
+  category: 2
   description: Ausgewogen. Passt zu einem Schild.
   bonusAttributes:
     strength: 2

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Langschwert
   slot: 0
   rarity: 1
+  category: 2
   description: Mehr Schaden als das Schwert, gleich schnell.
   bonusAttributes:
     strength: 4

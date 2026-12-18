@@ -24,6 +24,11 @@ namespace WarOfChampions.Game
         [Tooltip("Spielbare Level in der Reihenfolge des Menüs.")]
         [SerializeField] private List<LevelDefinition> levels = new List<LevelDefinition>();
 
+        [Header("Sandbox (CP-15, zum Testen)")]
+        [Tooltip("An: Beim Start bekommt die Armee von jedem Gegenstand und jeder Einheit (Variante + Seltenheit) mindestens so viele. Für die Veröffentlichung ausschalten.")]
+        [SerializeField] private bool sandbox = true;
+        [SerializeField, Min(0)] private int sandboxTarget = Sandbox.DefaultTarget;
+
         private Army<UnitVariantDefinition, ItemDefinition> army;
         private List<SavedPlacement> formation = new List<SavedPlacement>();
         private SaveStore store;
@@ -54,6 +59,23 @@ namespace WarOfChampions.Game
 
         public LevelDefinition SelectedLevel => levels.Count == 0 ? null : levels[SelectedLevelIndex];
 
+        public bool SandboxEnabled => sandbox;
+        public int SandboxTarget => sandboxTarget;
+
+        /// <summary>CP-15: Sandbox auffüllen (alle Gegenstände und Einheiten bis SandboxTarget). Liefert, wie viel dazukam.</summary>
+        public (int units, int items) FillSandbox()
+        {
+            var a = Army;
+            var kinds = new List<(UnitVariantDefinition, Core.Rarity)>();
+            foreach (var v in variants)
+                if (v != null)
+                    foreach (var r in Core.RarityUtil.All)
+                        if (v.HasRarity(r)) kinds.Add((v, r));
+            var u = Sandbox.TopUpUnits(a, kinds, sandboxTarget);
+            var i = Sandbox.TopUpItems(a, items, sandboxTarget);
+            return (u, i);
+        }
+
         /// <summary>Letzte gespeicherte Aufstellung (Einheit + Feld).</summary>
         public IReadOnlyList<SavedPlacement> SavedFormation
         {
@@ -75,6 +97,7 @@ namespace WarOfChampions.Game
             savingDisabled = true;
             army = BuildStart();
             formation = new List<SavedPlacement>();
+            if (sandbox) FillSandbox(); // Vorschau zeigt, was der Spieler mit Sandbox sieht
         }
 
         public bool Save()
@@ -104,11 +127,18 @@ namespace WarOfChampions.Game
                     // CP-14: Neue Inhalte, die dieser Spielstand noch nicht bekommen hat, einmalig nachliefern.
                     contentVersion = Mathf.Max(0, data.content);
                     if (startingArmy != null) contentVersion = startingArmy.ApplyUpdates(army, contentVersion);
+                    AfterLoad();
                     return;
                 }
             }
             army = BuildStart();
             formation = new List<SavedPlacement>();
+            AfterLoad();
+        }
+
+        private void AfterLoad()
+        {
+            if (sandbox) FillSandbox();
         }
 
         /// <summary>Frische Startarmee inklusive aller Inhalts-Lieferungen.</summary>

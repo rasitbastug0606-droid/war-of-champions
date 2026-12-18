@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Speer
   slot: 0
   rarity: 0
+  category: 5
   description: "Reicht 2 Felder: k\xE4mpft aus der zweiten Reihe hinter einem Schwertk\xE4mpfer mit. Einh\xE4ndig, Schild m\xF6glich."
   bonusAttributes:
     strength: 1

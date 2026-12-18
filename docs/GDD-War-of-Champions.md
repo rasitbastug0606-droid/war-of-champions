@@ -103,7 +103,8 @@ Danach folgt ein **größeres** zentrales Ödland (Spieler- zu Gegnerzone), dess
 | Kanone/Katapult/Ballista | 6 Felder | 3 Richtung Gegner (ganze Blocktiefe) × 2 breit ✅ |
 | Große Monster | individuell | 2×2 bis 3×3 |
 
-✅ **Führung (17.12.2026):** Neben dem Platz kostet jede Einheit „Führung“. Kosten je Seltenheit 1/1/2/2/3/4/5 (Gewöhnlich bis Mythisch), Aufschlag Reiter +1, Belagerungswaffe +2, großes Monster +2, eigener Aufschlag je Variante möglich. Startlimit 20, +2 pro Spielerlevel, höchstens 60. Max. 1 mythische und 3 legendäre Einheiten pro Armee. Gegner nutzen dasselbe Budget, Story-Bosse dürfen mehr haben („Übermacht“, vorher sichtbar). Später: Helden/Kommandanten erhöhen die Führung. Alles Platzhalter, Balancing später.
+✅ **Führung (17.12.2026):** Neben dem Platz kostet jede Einheit „Führung“. Kosten je Seltenheit 1/1/2/2/3/4/5 (Gewöhnlich bis Mythisch), Aufschlag Reiter +1, Belagerungswaffe +2, großes Monster +2, eigener Aufschlag je Variante möglich. Startlimit 20 (ab 18.12.2026: 30, Rasit), +2 pro Spielerlevel, höchstens 60. Max. 1 mythische und 3 legendäre Einheiten pro Armee. Gegner nutzen dasselbe Budget, Story-Bosse dürfen mehr haben („Übermacht“, vorher sichtbar). Später: Helden/Kommandanten erhöhen die Führung. Alles Platzhalter, Balancing später.
+✅ **Rassen und Arten (18.12.2026, Rasit):** Innerhalb einer Rasse gibt es Arten (Varianten), z. B. Goblin und Ork bei den Orks, so wie Bauer oder Kommandant bei Menschen. Vorerst bleibt es bei 8 Rassen, später dürfen es mehr werden. Starke Arten (z. B. Engel, Dämonen) beginnen erst ab höheren Seltenheiten (Ungewöhnlich oder höher) und sollen später schwer zu bekommen sein.
 
 ---
 

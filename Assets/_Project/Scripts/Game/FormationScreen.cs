@@ -84,6 +84,8 @@ namespace WarOfChampions.Game
         private Text prevText;
         private Text nextText;
         private RectTransform menuButton;
+        private RectTransform raceButton; // CP-15: springt zur nächsten Rasse in der Leiste
+        private Text raceText;
         private Text statusText;
         private Text infoText;
         private Text feedbackText;
@@ -157,7 +159,8 @@ namespace WarOfChampions.Game
             groups.Clear();
             unitGroup.Clear();
             if (army != null)
-                foreach (var g in army.Groups())
+                // CP-15: Stapel nach Rasse, dann höchster Seltenheit ordnen (wie im Armee-Bildschirm).
+                foreach (var g in ArmyScreen.SortGroups(army.Groups(), RaceOrder(army), null))
                 {
                     var index = groups.Count;
                     groups.Add(new Group
@@ -199,6 +202,32 @@ namespace WarOfChampions.Game
             foreach (var item in items)
                 if (item.Slot == EquipmentSlot.Weapon) return item.DisplayName;
             return "Ohne Waffe";
+        }
+
+        private static List<RaceDefinition> RaceOrder(Army<UnitVariantDefinition, ItemDefinition> army)
+        {
+            var races = new List<RaceDefinition>();
+            foreach (var u in army.Units)
+                if (u.Variant != null && u.Variant.Race != null && !races.Contains(u.Variant.Race)) races.Add(u.Variant.Race);
+            return races;
+        }
+
+        private RaceDefinition RaceOfPage(int p)
+        {
+            var i = p * SlotsPerPage;
+            return i >= 0 && i < groups.Count ? groups[i].Data.Variant.Race : null;
+        }
+
+        /// <summary>Blättert zur ersten Seite der nächsten Rasse (nach der letzten wieder zur ersten).</summary>
+        private void JumpToNextRace()
+        {
+            if (groups.Count == 0) return;
+            var current = RaceOfPage(page);
+            for (var i = page * SlotsPerPage + 1; i < groups.Count; i++)
+                if (groups[i].Data.Variant.Race != current) { page = i / SlotsPerPage; Disarm(); RefreshAll(); return; }
+            page = 0;
+            Disarm();
+            RefreshAll();
         }
 
         private int PageCount => Mathf.Max(1, (groups.Count + SlotsPerPage - 1) / SlotsPerPage);
@@ -307,6 +336,21 @@ namespace WarOfChampions.Game
             mrt.anchoredPosition = new Vector2(8, -6);
             mrt.sizeDelta = new Vector2(64, 26);
 
+            // CP-15: Rasse-Knopf unten links: springt in der Leiste zur nächsten Rasse.
+            var raceBox = new GameObject("Rasse-Knopf").AddComponent<Image>();
+            raceBox.transform.SetParent(canvas.transform, false);
+            raceBox.color = SlotColor;
+            raceBox.raycastTarget = false;
+            raceButton = raceBox.rectTransform;
+            raceButton.anchorMin = raceButton.anchorMax = raceButton.pivot = new Vector2(0, 0);
+            raceButton.anchoredPosition = new Vector2(8, 26);
+            raceButton.sizeDelta = new Vector2(78, 40);
+            raceText = CreateText("Rasse-Text", 11, Gold, TextAnchor.MiddleCenter);
+            var rrt = raceText.rectTransform;
+            rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0, 0);
+            rrt.anchoredPosition = new Vector2(8, 26);
+            rrt.sizeDelta = new Vector2(78, 40);
+
             statusText = CreateText("Status", 13, Gold, TextAnchor.UpperLeft);
             var rt = statusText.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
@@ -376,6 +420,11 @@ namespace WarOfChampions.Game
             var lift = pointer is Touchscreen ? new Vector2(0, cellSize * 0.9f) : Vector2.zero;
             currentLift = lift;
 
+            if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(raceButton, screenPos))
+            {
+                JumpToNextRace();
+                return;
+            }
             if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(menuButton, screenPos))
             {
                 if (session != null) session.Save();
@@ -818,6 +867,11 @@ namespace WarOfChampions.Game
                 slotViews[i].color = g == armedGroup ? SlotArmed : g == selectedGroup ? SlotSelected : (left > 0 ? SlotColor : SlotEmpty);
             }
 
+            if (raceText != null)
+            {
+                var race = RaceOfPage(page);
+                raceText.text = race != null ? $"{race.DisplayName}\nnächste >" : "";
+            }
             var paged = PageCount > 1;
             prevButton.enabled = nextButton.enabled = paged;
             prevText.text = paged && page > 0 ? "<" : "";
