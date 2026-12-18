@@ -246,7 +246,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - Armee-Bildschirm: Inventar mit Reitern **Alle / Waffe / Schild / Rüstung**, jede Zeile zeigt Reichweite, Schaden, Tempo und Boni. Werte der Figur zeigen „Schlag alle x s“ und „Schwer“.
 - Tests: 146 EditMode grün (u. a. Speer aus Reihe 2, Schwert nicht, Dolch öfter als Streitaxt, Platte langsamer, beide Level enden, Paket nur einmal).
 
-**CP-15: Sandbox, Sortierung, neue Rassen** 🔨 gebaut 18.12.2026, wartet auf Rasits Handy-Test (Branch `cp-15-sandbox-rassen`)
+**CP-15: Sandbox, Sortierung, neue Rassen** ✅ 18.12.2026 (PR 20)
 *Rasits Wünsche (18.12.2026):* „von allem 30“ zum Testen, Führung 20 → 30, neue Rassen (Elfen, Goblins, Engel, Dämonen …) mit anderen Werten, mehr und ausgewogenere Gegenstände, Inventar sortieren nach Seltenheit, Waffentyp, Schaden, Stärke, Tempo.
 - **Führung:** Start-Limit 30 (statt 20), +2 je Spieler-Level bleibt.
 - **Sandbox** (`GameSession.sandbox`, an für die Testphase): Beim Laden wird die Armee aufgefüllt, bis von **jeder Einheit (Rasse + Seltenheit) und jedem Gegenstand 30** da sind. Nimmt nie etwas weg, ausgerüstete Figuren bleiben. Knopf „Auffüllen (30)“ im Armee-Bildschirm. Höchstens 2000 Figuren (Spielstand-Limit). Vor dem Verkauf abschalten.

@@ -199,7 +199,7 @@ No code, Unity project, art or other files exist yet.
 
 ## Stand 18.12.2026 (CP-15 gebaut) – hier weitermachen
 
-- CP-14 ist gemergt (PR 19). **CP-15** ist auf Branch `cp-15-sandbox-rassen` gebaut und wartet auf Rasits Handy-Test. Details und Zahlen stehen in `docs/PRD.md` unter CP-15.
+- CP-14 (PR 19) und **CP-15** (PR 20) sind gemergt. Details und Zahlen stehen in `docs/PRD.md` unter CP-15.
 - **Sandbox:** `Core/Army/Sandbox.cs` (reines C#, füllt auf, nimmt nie etwas weg). `GameSession.sandbox` (Inspector, Standard an) und `sandboxTarget` (30). `FillSandbox()` läuft nach jedem Laden und in der Vorschau. Vor einem Release `sandbox` ausschalten. Mit allen Varianten sind das etwa 1380 Figuren, die Grenze im Spielstand liegt bei 2000.
 - **Sortierung:** `Game/ItemSorting.cs` (Modi, Stärke-Formel), `ItemCategory` in `Core/Equipment.cs`, Feld `category` an `ItemDefinition`. `ArmyScreen.SortGroups` sortiert Figuren nach Rasse, Variante und Seltenheit. Die Aufstellung nutzt dieselbe Sortierung und hat den Knopf „Rasse nächste >“.
 - **Neue Rassen und Gegenstände:** `Editor/HumanContentSetup.Cp15.cs` (partial) enthält `MoreItems()` (14 Stück), `CreateRaces()` (Elf, Ork mit Goblin und Ork, Untoter, Engel, Dämon, Ordner `Data/<Rasse>/`) und `CreateMoreLevels()` (Level 3 bis 5). Die Bilder der Rassen zeichnet `DrawRaceField(Look)`. Porträts gibt es noch keine.
