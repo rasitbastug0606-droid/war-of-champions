@@ -44,7 +44,7 @@ namespace WarOfChampions.Game
         private int selectedUnit;
         private int groupPage;
         private int itemPage;
-        private bool forAll;
+        private int amount = 1; // CP-13: wie viele Figuren des Stapels auf einmal ausgerüstet werden
         private string feedback = "";
         private bool feedbackGood;
         private int shownFrame = -1;
@@ -107,13 +107,13 @@ namespace WarOfChampions.Game
             if (unit == null) { Say(ArmyText.Reason(EquipResult.UnknownUnit, item), false); return; }
             var before = ProfileOf(unit);
 
-            if (forAll)
+            var targets = Targets(unit.Id);
+            if (targets.Count > 1)
             {
-                var group = GroupOf(unit.Id);
                 var check = army.CheckEquip(unit.Id, item);
                 if (!check.Ok) { Say(ArmyText.Reason(check.Result, item), false); return; }
-                var changed = army.EquipMany(group.UnitIds, item);
-                var note = changed < group.Count ? $" (Inventar reicht nicht für alle {group.Count})" : "";
+                var changed = army.EquipMany(targets, item);
+                var note = changed < targets.Count ? $" (Inventar reicht nur für {changed} von {targets.Count})" : "";
                 Say($"{item.DisplayName} an {changed} Figuren angelegt{note}. {ArmyText.Change(before, ProfileOf(unit))}", true);
                 return;
             }
@@ -133,16 +133,28 @@ namespace WarOfChampions.Game
             var item = unit?.Loadout.Get(slot);
             if (item == null) { Say($"{ArmyText.SlotName(slot)} ist schon leer. Tippe rechts einen Gegenstand an.", false); return; }
             var before = ProfileOf(unit);
-            if (forAll)
+            var targets = Targets(unit.Id);
+            if (targets.Count > 1)
             {
                 var count = 0;
-                foreach (var id in GroupOf(unit.Id).UnitIds)
+                foreach (var id in targets)
                     if (army.Unequip(id, slot)) count++;
                 Say($"{item.DisplayName} bei {count} Figuren abgelegt. {ArmyText.Change(before, ProfileOf(unit))}", true);
                 return;
             }
             army.Unequip(unit.Id, slot);
             Say($"{item.DisplayName} abgelegt, liegt im Inventar. {ArmyText.Change(before, ProfileOf(unit))}", true);
+        }
+
+        /// <summary>Die gewählte Figur und so viele weitere aus ihrem Stapel, wie „Anzahl“ sagt.</summary>
+        private List<int> Targets(int unitId)
+        {
+            var ids = GroupOf(unitId).UnitIds;
+            var start = ids.IndexOf(unitId);
+            var n = Mathf.Clamp(amount, 1, ids.Count);
+            var result = new List<int>();
+            for (var i = 0; i < n; i++) result.Add(ids[(start + i) % ids.Count]);
+            return result;
         }
 
         private void StepUnit(int delta)
@@ -264,11 +276,17 @@ namespace WarOfChampions.Game
                 Button(text, 11, new Vector2(0, -26 - i * 28), new Vector2(180, 24), item != null ? Row : RowEmpty, color, () => UnequipSlot(slot));
             }
 
-            Label(ArmyText.Stats(ProfileOf(unit)), 10, Color.white, new Vector2(0, -122), new Vector2(190, 30), TextAnchor.MiddleCenter);
+            Label(ArmyText.Stats(ProfileOf(unit)), 10, Color.white, new Vector2(0, -110), new Vector2(190, 30), TextAnchor.MiddleCenter);
 
             // Gilt für: diese Figur / alle gleichen Figuren.
-            Button("Nur diese Figur", 10, new Vector2(-48, -146), new Vector2(92, 20), forAll ? Row : RowSelected, Color.white, () => forAll = false);
-            Button($"Alle {ids.Count} gleichen", 10, new Vector2(48, -146), new Vector2(92, 20), forAll ? RowSelected : Row, Color.white, () => forAll = true);
+            // CP-13: Anzahl wählen: 1, − / +, Alle. Gilt für die gewählte Figur und die nächsten im Stapel.
+            var n = Mathf.Clamp(amount, 1, ids.Count);
+            Label("Ausrüsten für:", 9, Muted, new Vector2(0, -131), new Vector2(190, 12), TextAnchor.MiddleCenter);
+            Button("1", 11, new Vector2(-80, -148), new Vector2(30, 22), n == 1 ? RowSelected : Row, Color.white, () => amount = 1);
+            Button("-", 16, new Vector2(-48, -148), new Vector2(30, 22), Row, Gold, () => amount = Mathf.Max(1, n - 1));
+            Label($"{n} von {ids.Count}", 11, n > 1 ? Good : Color.white, new Vector2(0, -148), new Vector2(60, 20), TextAnchor.MiddleCenter);
+            Button("+", 16, new Vector2(48, -148), new Vector2(30, 22), Row, Gold, () => amount = Mathf.Min(ids.Count, n + 1));
+            Button("Alle", 10, new Vector2(80, -148), new Vector2(30, 22), n == ids.Count && n > 1 ? RowSelected : Row, Color.white, () => amount = ids.Count);
         }
 
         private void DrawInventory(Army<UnitVariantDefinition, ItemDefinition> army, ArmyUnit<UnitVariantDefinition, ItemDefinition> unit)
@@ -367,6 +385,7 @@ namespace WarOfChampions.Game
             foreach (var item in army.Inventory.Items)
                 if (item.Slot == EquipmentSlot.Armor && army.Inventory.Count(item) > 0 && item.Rarity == Rarity.Uncommon)
                 {
+                    amount = 3;
                     EquipItem(item);
                     break;
                 }

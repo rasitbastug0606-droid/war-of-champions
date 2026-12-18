@@ -85,6 +85,8 @@ namespace WarOfChampions.Game
         private Action onAgain;
         private Action onMenu;
         private SpriteRenderer menuButton;
+        private SpriteRenderer abortButton;
+        private Text abortLabel;
         private Text menuLabel;
         private int speed = 1;
         private bool finished;
@@ -220,6 +222,9 @@ namespace WarOfChampions.Game
             menuLabel = AddWorldLabel("Menü", menuButton.transform.position, 18, Gold);
             menuButton.gameObject.SetActive(false);
             menuLabel.enabled = false;
+            // CP-13: Kampf jederzeit abbrechen, zurück ins Menü (oben links).
+            abortButton = CreateQuad("Abbrechen", new Vector2(origin.x + 2.5f, 9.4f), new Vector2(4.6f, 2.2f), ButtonColor, 40);
+            abortLabel = AddWorldLabel("Menü", abortButton.transform.position, 14, Gold);
             UpdateTopText();
         }
 
@@ -425,6 +430,8 @@ namespace WarOfChampions.Game
             resultText.supportRichText = true;
             againButton.gameObject.SetActive(true);
             againLabel.enabled = true;
+            abortButton.gameObject.SetActive(false);
+            abortLabel.enabled = false;
             if (onMenu != null)
             {
                 menuButton.gameObject.SetActive(true);
@@ -451,6 +458,14 @@ namespace WarOfChampions.Game
                 Clear();
                 gameObject.SetActive(false);
                 onMenu?.Invoke();
+                return;
+            }
+            if (!finished && Contains(abortButton, world))
+            {
+                var back = onMenu ?? onAgain;
+                Clear();
+                gameObject.SetActive(false);
+                back?.Invoke();
                 return;
             }
             if (!finished && Contains(speedButton, world))

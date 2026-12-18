@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -83,6 +83,7 @@ namespace WarOfChampions.Game
         private SpriteRenderer nextButton;
         private Text prevText;
         private Text nextText;
+        private RectTransform menuButton;
         private Text statusText;
         private Text infoText;
         private Text feedbackText;
@@ -262,10 +263,10 @@ namespace WarOfChampions.Game
             nextButton = CreateQuad("Leiste weiter", nextPos, arrowSize, SlotColor, 1);
             nextText = AddWorldText(">", nextPos, 16, Gold);
 
-            var clearSize = new Vector2(6f, 2.6f);
+            var clearSize = new Vector2(4.8f, 2.6f);
             var clearPos = new Vector2(mapping.Origin.x + mapping.Width - clearSize.x / 2f, SlotY);
             clearButton = CreateQuad("Alle entfernen", clearPos, clearSize, SlotColor, 1);
-            AddWorldText("Alle entfernen", clearPos, 14, Gold);
+            AddWorldText("Alle entfernen", clearPos, 13, Gold);
 
             var fightSize = new Vector2(4.6f, 2.6f);
             var fightPos = new Vector2(mapping.Origin.x + mapping.Width + 0.8f + fightSize.x / 2f, SlotY);
@@ -290,13 +291,29 @@ namespace WarOfChampions.Game
             scaler.referenceResolution = new Vector2(640, 360);
             scaler.matchWidthOrHeight = 1f;
 
-            statusText = CreateText("Status", 14, Gold, TextAnchor.UpperLeft);
+            // CP-13: Menü-Knopf oben links (Aufstellung verlassen).
+            var menuBox = new GameObject("Menü-Knopf").AddComponent<Image>();
+            menuBox.transform.SetParent(canvas.transform, false);
+            menuBox.color = SlotColor;
+            menuBox.raycastTarget = false;
+            menuButton = menuBox.rectTransform;
+            menuButton.anchorMin = menuButton.anchorMax = menuButton.pivot = new Vector2(0, 1);
+            menuButton.anchoredPosition = new Vector2(8, -6);
+            menuButton.sizeDelta = new Vector2(64, 26);
+            var menuText = CreateText("Menü-Text", 14, Gold, TextAnchor.MiddleCenter);
+            menuText.text = "Menü";
+            var mrt = menuText.rectTransform;
+            mrt.anchorMin = mrt.anchorMax = mrt.pivot = new Vector2(0, 1);
+            mrt.anchoredPosition = new Vector2(8, -6);
+            mrt.sizeDelta = new Vector2(64, 26);
+
+            statusText = CreateText("Status", 13, Gold, TextAnchor.UpperLeft);
             var rt = statusText.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
-            rt.anchoredPosition = new Vector2(12, -8);
+            rt.anchoredPosition = new Vector2(84, -8);
             rt.sizeDelta = new Vector2(400, 40);
 
-            infoText = CreateText("Info", 12, Color.white, TextAnchor.UpperRight);
+            infoText = CreateText("Info", 11, Color.white, TextAnchor.UpperRight);
             rt = infoText.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
             rt.anchoredPosition = new Vector2(-12, -8);
@@ -359,6 +376,12 @@ namespace WarOfChampions.Game
             var lift = pointer is Touchscreen ? new Vector2(0, cellSize * 0.9f) : Vector2.zero;
             currentLift = lift;
 
+            if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(menuButton, screenPos))
+            {
+                if (session != null) session.Save();
+                BackToMenu();
+                return;
+            }
             if (pointer.press.wasPressedThisFrame) BeginDrag(world);
             if (dragging) UpdateDrag(world + lift);
             if (dragging && pointer.press.wasReleasedThisFrame) EndDrag(world + lift);
@@ -769,7 +792,7 @@ namespace WarOfChampions.Game
             nextText.text = paged && page < PageCount - 1 ? ">" : "";
 
             var l = formation.Leadership;
-            statusText.text = $"Führung  {l.Spent} / {l.Limit}      Einheiten  {formation.Count} / {formation.Capacity}";
+            statusText.text = $"Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
 
             if (session != null)
@@ -786,9 +809,10 @@ namespace WarOfChampions.Game
             if (group < 0 || group >= groups.Count) return;
             selectedGroup = group;
             var g = groups[group];
-            var shield = g.Profile.HasShield ? " · mit Schild" : "";
-            infoText.text = $"{g.Data.Variant.DisplayName} ({RarityUtil.GermanName(g.Data.Rarity)}) ×{g.Data.Count} · {ArmyText.Gear(g.Data.Items)}\n" +
-                            $"{ArmyText.Role(g.Profile)} · Reichweite {g.Profile.Range}{shield} · Führung {EntryOf(group).Cost} · {g.Profile.Attributes}";
+            var shield = g.Profile.HasShield ? " · Schild" : "";
+            var a = g.Profile.Attributes;
+            infoText.text = $"{g.Data.Variant.DisplayName} · {RarityUtil.GermanName(g.Data.Rarity)} ×{g.Data.Count} · {ArmyText.Gear(g.Data.Items)}\n" +
+                            $"{ArmyText.Role(g.Profile)} · Reichweite {g.Profile.Range}{shield} · Führung {EntryOf(group).Cost} · STR {a.strength} RES {a.resilience} DEX {a.dexterity}";
             RefreshSlotColors();
         }
 

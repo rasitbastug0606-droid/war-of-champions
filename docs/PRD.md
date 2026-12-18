@@ -202,52 +202,59 @@ Ein Pixel-Art-Fantasy-Spiel für **Android (Google Play Store)**, später eventu
 
 - ✅ Rasit 17.12.2026: **Jede Figur wird einzeln ausgerüstet** (Waffe, Rüstung, Zauberstab, Bogen …). Zauberstab kommt als Waffe dazu (Magie über INT, Details mit CP-13/14).
 
-**CP-11: Ausrüsten-Bildschirm und Inventar-Liste** 💡
+**CP-11: Ausrüsten-Bildschirm und Inventar-Liste** ✅ 18.12.2026 (Rasit am Handy: „funktioniert alles“)
 - Neuer Menüpunkt „Armee“. Links die Einheiten (gleiche Einheiten gestapelt, z. B. „Standardmensch · Schwert + Schild ×12“), Mitte die große Figur mit ihren Plätzen, rechts das Inventar.
 - Gegenstand antippen = anlegen. Werte vorher → nachher sichtbar, grün/rot mit Grund („Bogen braucht beide Hände, Schild wird abgelegt“).
 - Die Aufstellung nutzt danach die ausgerüsteten Einheiten.
 - ✅ Rasit 17.12.2026: Aufstellen auch per **Antippen**: Truppe unten antippen, dann freie Felder antippen (eine Figur pro Tipp). Ziehen von der Leiste und Verschieben auf dem Feld bleiben zusätzlich.
 - **Fertig, wenn:** Rasit auf dem Handy umrüstet und den Wechsel an der Figur, in der Aufstellung und im Kampf sieht.
 
-**CP-12: Spielstand** 💡
+**CP-12: Spielstand** ✅ 18.12.2026 (Rasit: nach Neustart war alles noch da)
 - Armee, Inventar und letzte Aufstellung werden auf dem Handy gespeichert.
 - Robust: kaputte oder fremde Datei → Spiel startet trotzdem (Sicherungskopie, sonst Startarmee), nie Absturz.
 - **Fertig, wenn:** Tests mit kaputten Dateien grün, und nach App-Neustart ist alles noch da.
 
-**Teil B: Kampfwerte**
+**Teil B: Rasits Wünsche vom 18.12.2026** ✅ (Rasit hat CP-11/CP-12 am Handy getestet: „funktioniert alles“)
 
-**CP-13: Schadensformeln und Attribute** 💡
-- Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf und Krit, RES senkt Schaden, Rüstung zählt mit. Zahlen in den Spieldaten.
-- Werte-Anzeige im Ausrüsten-Bildschirm (Schaden, Leben, Reichweite).
+Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weiter als Kurzbogen, Speer reicht weiter als Schwert). Claude entwickelt eigene, schlüssige Konzepte und spricht größere Ideen vorher kurz mit Rasit ab.
+
+**CP-13: Bedienung verbessern** 💡
+- Knopf „Alle entfernen“ (Truppen zurück auf die Bank) sitzt nicht mehr über dem Pfeil, sauber platziert.
+- Neuer Knopf **„Menü“ oben links** in Aufstellung und Kampf: Kampf abbrechen, zurück ins Menü.
+- Ausrüsten übersichtlicher: oben wählt man **wie viele** Figuren des Stapels man ausrüstet (1, 5, 10 oder alle, mit + / −), dann einen Gegenstand antippen. Anzeige „Gilt für 5 von 12“.
+- **Fertig, wenn:** Rasit auf dem Handy eine bestimmte Anzahl Figuren auf einmal ausrüsten und einen Kampf abbrechen kann.
+
+**CP-14: Mehr Inhalt** 💡
+- Menschen in **allen 7 Seltenheiten** (Gewöhnlich bis Mythisch), Werte steigen fair.
+- Mehr Ausrüstung in mehreren Seltenheiten: Schwerter, Äxte, **Speere** (reichen 2 Felder weit: ein Speerkämpfer hinter einem Schwertkämpfer kämpft mit), Bögen (Langbogen weiter als Kurzbogen), Armbrust, Schilde, Rüstungen (leicht/mittel/schwer).
+- **Zweites Level** mit anderer Gegner-Armee, Level-Auswahl im Menü.
+- Nordmensch/Wüstenmensch erst später (Rasit 18.12.2026).
+- **Fertig, wenn:** Tests zeigen: höhere Seltenheit = stärker, Speer trifft aus der 2. Reihe, beide Level spielbar.
+
+**CP-15: Kampfwerte** 💡
+- Formeln aus dem GDD: STR für Nahkampf, DEX für Fernkampf, Treffer und **kritische Treffer je Waffe** (z. B. Dolch/Bogen höher), RES und Rüstung senken Schaden. Zahlen in den Spieldaten.
+- Werte-Anzeige im Ausrüsten-Bildschirm (Schaden, Leben, Krit, Reichweite). Rasit gibt danach seine Meinung.
 - **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
 
-**CP-14: Elemente und Resistenzen** 💡
-- Elementschaden (z. B. Feuer) und Resistenzen wirken im Kampf, erstes Element-Item zum Ausprobieren.
-- **Fertig, wenn:** Tests zeigen: Resistenz senkt passenden Schaden, sonst nichts.
+**CP-16: Weitere Rassen** 💡
+- Elfen, Untote, Kobolde (danach die übrigen), jede in 7 Seltenheiten mit eigenen Stärken/Schwächen.
+- **Fertig, wenn:** jede Rasse im Armee-Bildschirm und im Kampf erscheint und die Tests grün sind.
 
-**Teil C: Grafik und Gefühl**
+**CP-17: Elemente und Resistenzen** 💡
+- Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT).
 
-**CP-15: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
-- Mensch als Feld-Sprite und Portrait, Ausrüstung als eigene Schichten. Import mit dem offiziellen Unity-Aseprite-Importer.
-- **Fertig, wenn:** Rasit sagt: „So soll es aussehen.“
+**Teil C: Grafik und Gefühl (ganz am Ende, Rasit 18.12.2026)**
 
-**CP-16: Animationen** 💡
-- Laufen, Angriff je Waffe (Hieb, Schuss), Treffer, unblutiger Tod je Truppentyp.
-- **Fertig, wenn:** 72 gegen 72 läuft auf dem Handy weiterhin flüssig.
-
-**CP-17: Soundeffekte** 💡
-- Treffer, Schuss, Tod, Knöpfe, Sieg/Niederlage. Nur kommerziell nutzbare Sounds (z. B. CC0), Lautstärke einstellbar.
-- **Fertig, wenn:** Rasit hört alles auf dem Handy, Lizenzen stehen in der Tooling-Liste.
-
-**CP-18: Meilenstein v0.2** 💡
-- Review der ganzen Phase, Git-Tag `v0.2-ausruestung`.
-- **Fertig, wenn:** Rasit sagt „passt“.
+**CP-18: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
+**CP-19: Animationen** 💡
+**CP-20: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
+**CP-21: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
 
 ### Phase 3 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Siehe oben: CP-10 bis CP-18 (Ausrüstung, Kampfwerte, Grafik, Sound) |
-| 3 | Rassen 2 bis 8 mit kleiner erster Varianten-Auswahl |
+| 2 | Siehe oben: CP-10 bis CP-21 |
+| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-16 |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
 | 6 | Inventar, Packs/Truhen, Converter |
