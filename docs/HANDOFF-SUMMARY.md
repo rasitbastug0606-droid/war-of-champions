@@ -170,8 +170,17 @@ No code, Unity project, art or other files exist yet.
 ## Stand Phase 2 (17.12.2026, nach CP-12)
 
 - **CP-10** ✅ (PR 14, gemergt): `Core/Army` (Armee, Inventar, `Army.Equip/Unequip/EquipMany/Groups`), neue Items Langschwert, Langbogen, Lederrüstung, Kettenhemd. `Game/UnitSpriteComposer` setzt Feld-Sprite + `ItemDefinition.FieldLayer` zusammen (Schichten unter `Art/Placeholder/Layers`, müssen Read/Write haben).
-- **CP-11** (PR 15, wartet auf Rasits Handy-Test): `Game/ArmyScreen` (Menü „Armee ausrüsten“), `Game/GameSession` hält die Armee, `Data/Rules/StartingArmy.asset`. Aufstellung zeigt Stapel der echten Armee (3 pro Seite, Blättern), Antippen zum Platzieren (Rasits Wunsch) plus Ziehen.
-- **CP-12** (PR 16, baut auf 15 auf): `Core/Army/ArmySave` + `Game/SaveStore` (JSON, `.bak`-Sicherung, 1-MB-Limit). Gespeichert bei Änderungen, Kampfstart, App-Pause.
+- **CP-11** ✅ (PR 15, gemergt 18.12.): `Game/ArmyScreen` (Menü „Armee ausrüsten“), `Game/GameSession` hält die Armee, `Data/Rules/StartingArmy.asset`. Aufstellung zeigt Stapel der echten Armee (3 pro Seite, Blättern), Antippen zum Platzieren (Rasits Wunsch) plus Ziehen.
+- **CP-12** ✅ (PR 17, gemergt 18.12.; PR 16 wurde beim Mergen von 15 automatisch geschlossen): `Core/Army/ArmySave` + `Game/SaveStore` (JSON, `.bak`-Sicherung, 1-MB-Limit). Gespeichert bei Änderungen, Kampfstart, App-Pause.
 - Rasits Entscheidungen: jede Figur einzeln ausrüsten (Waffe, Rüstung, Zauberstab, Bogen …), „Alle N gleichen“ nur als Abkürzung. Antippen zum Platzieren.
-- Nächstes: CP-13 Schadensformeln (dabei Zauberstab einplanen), CP-14 Elemente, CP-15 echte Sprites (Rasit kauft Aseprite).
+- (veraltet, siehe unten) Alte Reihenfolge CP-13 Formeln / CP-14 Elemente wurde am 18.12. ersetzt.
 - Tests: 127 EditMode. Vorschaubild Armee: `WarOfChampions.exe -wocScreenshot <png> -wocArmy`.
+
+## Stand 18.12.2026 (CP-13 fertig gebaut) – hier weitermachen
+
+- Rasit hat CP-11/12 auf dem Handy getestet: „es funktioniert alles“, Speichern klappt. Danach neue Wünsche, eingetragen im PRD Teil B/C (Version 0.3).
+- **Neuer Plan:** CP-13 Bedienung → CP-14 Mehr Inhalt (Menschen in 7 Seltenheiten, Äxte, Speere mit Reichweite 2, Armbrust, leichte/mittlere/schwere Rüstung, zweites Level mit Auswahl) → CP-15 Kampfwerte (Formeln, Krit je Waffe, Wertanzeige) → CP-16 Elfen, Untote, Kobolde (je 7 Seltenheiten) → CP-17 Elemente/Zauberstab → am Ende CP-18 Sprites (Aseprite, Kauf nur mit Rasits OK), CP-19 Animation, CP-20 Sound, CP-21 Meilenstein v0.2. Nordmensch/Wüstenmensch zurückgestellt.
+- **CP-13** (Branch `cp-13-bedienung`, PR offen, wartet auf Rasits Handy-Test): „Alle entfernen“-Knopf nicht mehr über dem Pfeil; „Menü“-Knopf oben links in Aufstellung (speichert) und im Kampf (bricht ab); Ausrüsten mit Anzahl (1 / - / n von N / + / Alle, `ArmyScreen.Targets`); Info- und Statuszeile der Aufstellung kompakter.
+- Rasits Leitlinie: Waffen müssen logisch sein (Langbogen > Kurzbogen Reichweite, Speer schlägt aus Reihe 2 hinter einem Schwertkämpfer). Neue Konzepte (Items, Werte) erst mit Rasit abklären, mit Vorschlag.
+- **Technischer Hinweis für CP-14:** `WeaponStats.Validate` lehnt Nahkampf-Reichweite > 1 ab, und die Nahkampf-Logik in der Simulation muss Reichweite 2 durch eine eigene Einheit hindurch erlauben.
+- Tests: 127 EditMode grün. Vorschau: `-wocArmy`, `-wocMenu`, `-wocBattleTicks N`, `-wocStress`.
