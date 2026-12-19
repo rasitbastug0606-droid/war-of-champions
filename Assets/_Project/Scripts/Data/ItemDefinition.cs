@@ -42,6 +42,9 @@ namespace WarOfChampions.Data
         [Tooltip("Schicht, die über das Feld-Sprite der Figur gelegt wird (sichtbarer Wechsel). Gleiche Bildgröße und Fußlinie wie das Feld-Sprite der Variante. Bild muss „Read/Write“ erlauben.")]
         [SerializeField] private Sprite fieldLayer;
 
+        [Tooltip("CP-23: Ausrüstungs-Set (nur ab Legendär erlaubt).")]
+        [SerializeField] private ItemSetDefinition itemSet;
+
         [Header("Nur für Waffen")]
         [SerializeField] private WeaponStats weapon = new WeaponStats { range = 1 };
 
@@ -55,6 +58,8 @@ namespace WarOfChampions.Data
         public ItemCategory Category => category;
         public string Description => description;
         public Sprite FieldLayer => fieldLayer;
+        public ItemSetDefinition SetDefinition => itemSet;
+        public Core.Combat.ItemSet Set => itemSet != null ? itemSet.ToCore() : null;
         public Attributes BonusAttributes => bonusAttributes;
         public IReadOnlyList<ElementResistance> Resistances => resistances;
         public int ExtraMoveTicks => extraMoveTicks;
@@ -103,6 +108,7 @@ namespace WarOfChampions.Data
             if (mountSpeed > 0 && slot != EquipmentSlot.Mount) errors.Add($"{name}: Nur Reittiere haben ein Tempo.");
             foreach (var f in raceFits)
                 if (f == null || string.IsNullOrEmpty(f.raceId)) errors.Add($"{name}: Rassen-Passung ohne Rasse.");
+            if (itemSet != null && rarity < Core.Combat.ItemSet.MinRarity) errors.Add($"{name}: Sets gibt es erst ab Legendär.");
             if (isSiegeWeapon)
             {
                 if (!IsWeapon) errors.Add($"{name}: Eine Belagerungswaffe muss im Platz „Waffe“ liegen.");

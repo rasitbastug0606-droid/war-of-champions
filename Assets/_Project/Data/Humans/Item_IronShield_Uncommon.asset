@@ -28,6 +28,7 @@ MonoBehaviour:
   mountSpeed: 0
   raceFits: []
   fieldLayer: {fileID: 21300000, guid: 3c0500ab259772a4786868d1c082f1a6, type: 3}
+  itemSet: {fileID: 0}
   weapon:
     attackKind: 0
     range: 1

@@ -52,6 +52,7 @@ MonoBehaviour:
       resilience: -6
       dexterity: -11
   fieldLayer: {fileID: 21300000, guid: 4ba260201d254a041957cb9fd75ba4ef, type: 3}
+  itemSet: {fileID: 11400000, guid: 404cba71cbe89a746800c3945cc95dba, type: 2}
   weapon:
     attackKind: 0
     range: 1

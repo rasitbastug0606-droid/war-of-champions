@@ -12,6 +12,10 @@ namespace WarOfChampions.Core
         int ExtraMoveTicks { get; }
         /// <summary>CP-17: Reittier. So viele Ticks schneller pro Feld (Pferd 2 = statt 5 nur 3 Ticks).</summary>
         int MountSpeed => 0;
+        /// <summary>CP-23: Seltenheit (Sets wirken erst ab Legendär).</summary>
+        Rarity Rarity => Rarity.Common;
+        /// <summary>CP-23: Ausrüstungs-Set, zu dem der Gegenstand gehört (oder null).</summary>
+        Combat.ItemSet Set => null;
     }
 
     /// <summary>
@@ -78,12 +82,16 @@ namespace WarOfChampions.Core
         /// </summary>
         public Combat.BattleBonus Bonus { get; private set; }
 
+        /// <summary>CP-23: Getragene Sets (ihr Bonus steckt schon in Bonus).</summary>
+        public IReadOnlyList<Combat.WornSet> Sets { get; private set; } = System.Array.Empty<Combat.WornSet>();
+
         /// <summary>CP-19: Dieselbe Figur mit einem Synergie-Bonus (das Original bleibt unverändert).</summary>
         public CombatProfile WithBonus(Combat.BattleBonus bonus)
         {
             if (bonus.IsZero && Bonus.IsZero) return this;
             var copy = new CombatProfile(Attributes, Weapon, HasShield, ExtraMoveTicks, new Dictionary<Element, int>(Resistances), IsMounted, MountSpeed);
             copy.Bonus = bonus;
+            copy.Sets = Sets;
             return copy;
         }
 
@@ -139,7 +147,15 @@ namespace WarOfChampions.Core
                 }
             }
 
-            return new CombatProfile(attributes, weapon, hasShield, extraMove, resistances, mounted, mountSpeed);
+            var profile = new CombatProfile(attributes, weapon, hasShield, extraMove, resistances, mounted, mountSpeed);
+            if (loadout != null)
+            {
+                // CP-23: Set-Bonus der Ausrüstung (ab Legendär). Synergien kommen im Kampf noch dazu.
+                var worn = Combat.ItemSets.Worn(loadout.All);
+                profile.Sets = worn;
+                profile.Bonus = Combat.ItemSets.BonusOf(worn);
+            }
+            return profile;
         }
 
         private static void AddResistances(Dictionary<Element, int> target, IReadOnlyList<ElementResistance> source)

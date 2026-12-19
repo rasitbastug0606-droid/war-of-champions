@@ -276,6 +276,7 @@ namespace WarOfChampions.EditorTools
             CreateCp17Levels();
             CreateCp18Levels();
             CreateSynergies(); // CP-19
+            CreateItemSets(); // CP-23
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
