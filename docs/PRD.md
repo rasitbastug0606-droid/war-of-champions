@@ -401,21 +401,68 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   5. **Aufstellungen speichern:** 3 Plätze für eigene Formationen.
   6. **Gelände je Level:** z. B. Wald (Fernkampf −1 Reichweite) oder Brücke (nur 3 Reihen).
 
-**CP-19: Elemente, Resistenzen, Zauberstab** 💡
+### Phase 2b: Spieltiefe und Fortschritt (Rasits Entscheidungen vom 19.12.2026)
+*Quelle: Rasits Antwort auf die 10-Ideen-Liste im Projekt-Chat. Zuerst kommt die Bedienung, Aussehen erst später.*
+
+| Idee | Rasits Entscheidung | Plan |
+|---|---|---|
+| Synergien | ✅ bauen und gut balancieren | **CP-19** |
+| Gegner-Vorschau | ✅ bauen | **CP-20** |
+| Bedienung weiter verbessern | ✅ laufend | in jedem CP |
+| Konverter | ✅ bauen | **CP-21** |
+| Kisten, Shop, erste Währungen | ✅ bauen (Kisten statt Kapseln) | **CP-22** |
+| Ausrüstungs-Sets | ✅ nur Sets ab Legendär geben Boni | **CP-23** |
+| Turm-Modus | ✅ „sehr gute Idee“ | **CP-24** |
+| Gelände | ✅ als Hintergrund mit Effekt, kein Karten-Bauen | erst Konzept, dann CP |
+| Tägliche Aufgaben, Login-Belohnung | ✅ kommt, Details später | später |
+| Moral und Flucht | ❓ erst nur Konzept | nicht umsetzen |
+| Sterne/Verbessern | ❓ erst Konzept, muss zum Konverter passen | nicht umsetzen |
+| Helden/Kommandanten | ❌ nicht als feste Figuren. Helden baut man sich selbst über Ausrüstung | nicht umsetzen |
+| Wiederholung/Zeitlupe | ❌ lieber nicht | nicht umsetzen |
+| Dekoratives Feld bauen | ❌ erst mal beiseite | nicht umsetzen |
+
+✅ **Leitlinie (Rasit):** Das Feld soll nicht voller Mythischer stehen. Mythische Figuren sind sehr selten und dafür richtig stark, das gilt auch für Waffen. Es gibt die Führungs-Grenzen max. 1 mythische und 3 legendäre Figuren.
+
+**CP-19: Rassen-Synergien und -Konflikte** 💡
+- Rasits Idee:
+  - Eine Armee nur aus einer Rasse bekommt einen Bonus.
+  - Bestimmte Rassen-Paare passen gut zusammen, z. B. Untote + Dämonen, Orks + Elfen („Natur“), Menschen + Engel („heilig“).
+  - Feindliche Paare bekommen einen Malus, z. B. Dämonen + Engel.
+- Claude macht vor dem Bau das Konzept mit Zahlen, zeigt die Bonusse sichtbar vor dem Kampf an (UX-Leitlinie) und prüft das Balancing mit Testkämpfen.
+
+**CP-20: Gegner-Vorschau** 💡
+Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. B. Speere gegen Reiter).
+
+**CP-21: Konverter** 💡
+- Man legt Gegenstände (später auch Figuren) hinein und bekommt andere, mit Chance auf eine höhere Seltenheit. Beispiel von Rasit: 8 ungewöhnliche Gegenstände, dann eine Chance auf eine höhere Seltenheit.
+- Kurse und Wahrscheinlichkeiten stehen sichtbar dabei, mit Pity (garantierter Treffer nach X Versuchen).
+- Claude rechnet die Zahlen aus und orientiert sich an ähnlichen Spielen.
+
+**CP-22: Kisten, Shop, erste Währungen** 💡
+- Kisten in verschiedenen Stufen mit sichtbaren Chancen je Seltenheit, ein Shop und die ersten Währungen.
+- Echtgeld kommt erst später und nur mit Rasits OK.
+
+**CP-23: Ausrüstungs-Sets** 💡
+Nur Sets ab Legendär geben einen Set-Bonus, z. B. 2 oder 3 Teile desselben Sets.
+
+**CP-24: Turm-Modus** 💡
+Endlose Stockwerke, die immer schwerer werden. Für erreichte Höhen gibt es Belohnungen (Kisten mit Gegenständen).
+
+**CP-25: Elemente, Resistenzen, Zauberstab** 💡
 - Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT). Weitere Rassen (Zwerge, Kobolde …) mit eigenen Elementen.
 
 **Teil C: Grafik und Gefühl (ganz am Ende, Rasit 18.12.2026)**
 
-**CP-20: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
-**CP-21: Animationen** 💡
-**CP-22: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
-**CP-23: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
+**CP-26: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
+**CP-27: Animationen** 💡
+**CP-28: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
+**CP-29: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
 
 ### Phase 3 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Siehe oben: CP-10 bis CP-23 |
-| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-19 |
+| 2 | Siehe oben: CP-10 bis CP-29 |
+| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-25 |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
 | 6 | Inventar, Packs/Truhen, Converter |

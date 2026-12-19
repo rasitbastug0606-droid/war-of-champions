@@ -252,3 +252,9 @@ No code, Unity project, art or other files exist yet.
 - **Bedienung:** `FormationScreen.AutoPlace` (Knopf „Automatisch“, `RoleRank` und `Value`). Die Sandbox mit beiden Seiten (`Show(..., bothSides: true)`) nutzt `twoSided`, `editEnemy`, `mainFormation` und `enemyFormation`. Die Gegner-Seite wird mit `Layout.Mirror` gespiegelt. Vorschau: `-wocAuto`, `-wocBothSides`.
 - Tests: 192 EditMode, alle grün.
 - **Offen:** Rasit soll aus den 6 Konzepten im PRD (CP-18, 💡) wählen.
+
+## Nächste Aufgaben (Rasit, 19.12.2026)
+
+- Die Reihenfolge steht in `docs/PRD.md` unter „Phase 2b“: **CP-19 Rassen-Synergien** → CP-20 Gegner-Vorschau → CP-21 Konverter → CP-22 Kisten/Shop/Währungen → CP-23 Sets ab Legendär → CP-24 Turm-Modus.
+- Zu Gelände, Moral und Sternen will Rasit zuerst nur ein Konzept sehen.
+- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Außerdem steht seine Antwort zum Krit-Balken aus PR 21 aus.
