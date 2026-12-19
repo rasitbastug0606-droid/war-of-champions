@@ -446,6 +446,7 @@ Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. 
 - Man legt Gegenstände (später auch Figuren) hinein und bekommt andere, mit Chance auf eine höhere Seltenheit. Beispiel von Rasit: 8 ungewöhnliche Gegenstände, dann eine Chance auf eine höhere Seltenheit.
 - Kurse und Wahrscheinlichkeiten stehen sichtbar dabei, mit Pity (garantierter Treffer nach X Versuchen).
 - Claude rechnet die Zahlen aus und orientiert sich an ähnlichen Spielen.
+- **Gebaut 19.12.2026** (Branch `cp-21-konverter`): Menü „Konverter“. Seltenheit wählen, Anzahl mit − / + / „Für 100 %“, Ergebnis-Art wählen (Alles, Waffe, Rüstung, Schild, Reittier). Chance pro Stück: Gewöhnlich 12,5 %, Ungewöhnlich 10 %, Selten 10 %, Sehr selten 8 %, Episch 6 %, Legendär 4 % (mindestens 3 Stück). Fehlschlag gibt 1 Gegenstand derselben Stufe. **Pech-Schutz:** Die Chance eines Fehlversuchs wird gespeichert und beim nächsten Versuch dieser Stufe dazugezählt. Die letzte Kopie und angelegte Ausrüstung werden nie genommen. Zufall über `GameRandom` mit Zustand im Spielstand (Neuladen ändert nichts). Technik: `Core/Economy/Converter.cs`, `PlayerProgress` (`SaveData.progress`), `Game/UiScreen.cs` (Grundgerüst für einfache Bildschirme), `Game/ConverterScreen.cs`. Später: auch Figuren einlegen.
 
 **CP-22: Kisten, Shop, erste Währungen** 💡
 - Kisten in verschiedenen Stufen mit sichtbaren Chancen je Seltenheit, ein Shop und die ersten Währungen.

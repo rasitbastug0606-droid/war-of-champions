@@ -103,6 +103,7 @@ namespace WarOfChampions.Game
             savingDisabled = true;
             army = BuildStart();
             formation = new List<SavedPlacement>();
+            progress = new Core.Economy.PlayerProgress(12345); // feste Zahl: Vorschau immer gleich
             if (sandbox) FillSandbox(); // Vorschau zeigt, was der Spieler mit Sandbox sieht
         }
 
@@ -111,6 +112,7 @@ namespace WarOfChampions.Game
             if (savingDisabled || army == null) return false;
             var data = ArmySave.Write(army, v => v.Id, i => i.Id, formation);
             data.content = contentVersion;
+            data.progress = Progress.Write(); // CP-21
             return Store.Save(data);
         }
 
@@ -133,14 +135,32 @@ namespace WarOfChampions.Game
                     // CP-14: Neue Inhalte, die dieser Spielstand noch nicht bekommen hat, einmalig nachliefern.
                     contentVersion = Mathf.Max(0, data.content);
                     if (startingArmy != null) contentVersion = startingArmy.ApplyUpdates(army, contentVersion);
+                    progress = Core.Economy.PlayerProgress.Read(data.progress, NewSeed()); // CP-21
                     AfterLoad();
                     return;
                 }
             }
             army = BuildStart();
             formation = new List<SavedPlacement>();
+            progress = new Core.Economy.PlayerProgress(NewSeed());
             AfterLoad();
         }
+
+        private Core.Economy.PlayerProgress progress;
+        /// <summary>CP-21: Fortschritt außerhalb der Armee (Konverter-Pech-Schutz, Zufall, später Währungen).</summary>
+        public Core.Economy.PlayerProgress Progress
+        {
+            get
+            {
+                if (army == null) Load();
+                return progress ??= new Core.Economy.PlayerProgress(NewSeed());
+            }
+        }
+
+        private static uint NewSeed() => (uint)System.Environment.TickCount ^ 0x5DEECE66u;
+
+        /// <summary>CP-21: Alle Gegenstände aus dem Katalog (für Konverter und Kisten).</summary>
+        public IReadOnlyList<ItemDefinition> Catalog => items;
 
         private void AfterLoad()
         {

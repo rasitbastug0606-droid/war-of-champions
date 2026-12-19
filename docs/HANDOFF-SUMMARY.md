@@ -266,3 +266,4 @@ No code, Unity project, art or other files exist yet.
 - Nächster Schritt: CP-20 Gegner-Vorschau (dort auch die Synergien des Gegners zeigen), dann CP-21 Konverter usw.
 - Idee: „Automatisch“ aufstellen könnte Synergien beachten.
 - **CP-20 Gegner-Vorschau** gebaut auf Branch `cp-20-gegner-vorschau` (baut auf `cp-19-synergien` auf). `FormationScreen`: `previewEnemy`, `TogglePreview`, `EnemySummary` (Konter-Tipps), `SelectEnemy`. `EnemyUnits()` liefert jetzt `EnemyUnit` (Zelle, Werte, Bild, Rasse, Variante, Seltenheit, Ausrüstung, Name). Tests: 208 grün.
+- **CP-21 Konverter** gebaut auf Branch `cp-21-konverter` (baut auf CP-20 auf). Neu: `Core/Economy` (`Converter`, `ConverterRules`, `GameRandom`, `PlayerProgress` + `SavedProgress` in `SaveData.progress`), `Game/UiScreen` (Basis für Konverter/Shop/Turm, Knöpfe mit Aktion), `Game/ConverterScreen`. `GameSession.Progress` und `GameSession.Catalog`. Vorschau: `-wocScreen Konverter` (Objektname). Tests: 218 grün.

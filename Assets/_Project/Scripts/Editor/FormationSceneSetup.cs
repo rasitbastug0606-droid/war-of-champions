@@ -94,6 +94,7 @@ namespace WarOfChampions.EditorTools
             mso.FindProperty("worldCamera").objectReferenceValue = cam;
             mso.FindProperty("formationScreen").objectReferenceValue = screen;
             mso.FindProperty("armyScreen").objectReferenceValue = armyScreen;
+            mso.FindProperty("converterScreen").objectReferenceValue = AddScreen<ConverterScreen>("Konverter", session); // CP-21
             mso.FindProperty("session").objectReferenceValue = session;
             mso.ApplyModifiedPropertiesWithoutUndo();
 
@@ -114,6 +115,19 @@ namespace WarOfChampions.EditorTools
             list.arraySize = guids.Length;
             for (var i = 0; i < guids.Length; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guids[i]));
+        }
+
+        /// <summary>CP-21: Einfacher Bildschirm (Konverter, Shop, Turm), am Anfang ausgeblendet.</summary>
+        private static T AddScreen<T>(string name, GameSession session) where T : MonoBehaviour
+        {
+            var go = new GameObject(name);
+            var screen = go.AddComponent<T>();
+            var so = new SerializedObject(screen);
+            var prop = so.FindProperty("session");
+            if (prop != null) prop.objectReferenceValue = session;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            go.SetActive(false);
+            return screen;
         }
 
         private static void SetEntry(SerializedProperty e, string label, UnitVariantDefinition variant,
