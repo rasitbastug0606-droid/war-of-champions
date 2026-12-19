@@ -41,11 +41,11 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 0b08cc60b3d0c5449b762e5a82c753ce, type: 2}
     block: 1
-    count: 6
+    count: 8
   - label: "Meistersch\xFCtze"
     variant: {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
     rarity: 2
     items:
     - {fileID: 11400000, guid: 82afe66ae671d9c4eb12b0ec2ba160e2, type: 2}
     block: 2
-    count: 2
+    count: 3

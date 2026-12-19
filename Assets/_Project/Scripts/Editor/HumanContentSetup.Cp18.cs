@@ -121,12 +121,12 @@ namespace WarOfChampions.EditorTools
             Set(level9, so =>
             {
                 SetIdentity(so, "level_09_heaven_watch", "Himmelswacht");
-                so.FindProperty("description").stringValue = "Engel: stark in allem. Vorne Speere mit großem Schild, dahinter Bögen, Pegasus-Ritter greifen an.";
+                so.FindProperty("description").stringValue = "Engel: stark in allem. Vorne Heldenspeere (stark gegen Reiter), dahinter Bögen, Pegasus-Ritter greifen an.";
                 var s = so.FindProperty("squads");
                 s.arraySize = 3;
                 SetSquad(s.GetArrayElementAtIndex(0), "Pegasusritter", angel, Rarity.Epic, 0, 2, KnightSwordPath, SunShieldPath, PlateArmorPath, PegasusPath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Himmelsspeer", angel, Rarity.VeryRare, 0, 4, SpearPath, TowerShieldPath, PlateArmorPath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Himmelsschütze", angel, Rarity.Uncommon, 1, 4, CompositeBowPath, ChainmailPath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Himmelsspeer", angel, Rarity.Rare, 0, 4, HeroSpearPath, PlateArmorPath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Himmelsschütze", angel, Rarity.Uncommon, 1, 4, StormBowPath, ChainmailPath);
             });
 
             var level10 = LoadOrCreate<LevelDefinition>(ThroneLevelPath, out _);
@@ -138,8 +138,8 @@ namespace WarOfChampions.EditorTools
                 s.arraySize = 4;
                 SetSquad(s.GetArrayElementAtIndex(0), "Champion", human, Rarity.Mythic, 0, 1, RoyalBladePath, SunShieldPath, StarPlatePath, GriffinPath);
                 SetSquad(s.GetArrayElementAtIndex(1), "Höllenfürst", demon, Rarity.Legendary, 0, 2, RuneAxePath, DragonScalePath, HellHorsePath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Meisterschütze", elf, Rarity.Epic, 1, 2, StormBowPath, PaladinArmorPath);
-                SetSquad(s.GetArrayElementAtIndex(3), "Leibwache", human, Rarity.VeryRare, 0, 2, HalberdPath, PlateArmorPath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Meisterschütze", elf, Rarity.Epic, 1, 2, PhoenixBowPath, PaladinArmorPath);
+                SetSquad(s.GetArrayElementAtIndex(3), "Leibwache", human, Rarity.VeryRare, 0, 3, HeroSpearPath, PaladinArmorPath);
             });
 
             // Tipps: was der Spieler hier lernt.

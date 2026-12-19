@@ -357,7 +357,7 @@ namespace WarOfChampions.EditorTools
                 SetSquad(squads.GetArrayElementAtIndex(0), "Schildwache", human, Rarity.Uncommon, 0, 6, SwordPath, IronShieldPath, ChainmailPath);
                 SetSquad(squads.GetArrayElementAtIndex(1), "Speerträger", human, Rarity.Common, 0, 6, LongSpearPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(2), "Hauptmann", human, Rarity.Rare, 0, 1, HalberdPath, ChainmailPath);
-                SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 4, CrossbowPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 6, CrossbowPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(4), "Langbogenschütze", human, Rarity.Uncommon, 2, 2, LongbowPath);
             });
         }

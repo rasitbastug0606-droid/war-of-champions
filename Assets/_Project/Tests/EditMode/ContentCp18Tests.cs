@@ -148,6 +148,19 @@ namespace WarOfChampions.Tests
             Assert.Greater(FormationScreen.Value(sword, 1), FormationScreen.Value(sword, 2), "teure Figuren lohnen sich weniger pro Führung");
         }
 
+        [Test]
+        public void NoCritsAndNoMisses_ForNow()
+        {
+            // Rasit 19.12.2026: „keine Krits erstmal, zu schwer zu balancen für den Anfang“.
+            var rules = BattleRules.Default;
+            Assert.IsFalse(rules.CritsAndMisses);
+            var dagger = ArmyText.Profile(V("standard_human"), Rarity.Mythic, new[] { I("dagger_common") });
+            Assert.AreEqual(0, dagger.CritChance(rules));
+            Assert.AreEqual(100, new Battle(L, new BattleUnitSetup[0]).HitChance(dagger, dagger));
+            StringAssert.DoesNotContain("Krit", ArmyText.Stats(dagger));
+            StringAssert.DoesNotContain("Krit", ArmyText.ItemFacts(I("dagger_common")));
+        }
+
         // ---------- Level ----------
 
         [Test]

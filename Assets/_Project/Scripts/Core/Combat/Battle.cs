@@ -192,6 +192,7 @@ namespace WarOfChampions.Core.Combat
         /// <summary>CP-16: Trefferchance in Prozent: Grundwert + (DEX Angreifer − DEX Ziel) / Teiler, zwischen Minimum und 100.</summary>
         public int HitChance(CombatProfile attacker, CombatProfile target)
         {
+            if (!Rules.CritsAndMisses) return 100;
             var c = Rules.BaseHitChance + (attacker.Attributes.dexterity - target.Attributes.dexterity) / Math.Max(1, Rules.HitChancePerDexterityDivisor);
             return c < Rules.MinHitChance ? Rules.MinHitChance : c > 100 ? 100 : c;
         }

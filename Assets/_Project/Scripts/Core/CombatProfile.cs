@@ -60,6 +60,7 @@ namespace WarOfChampions.Core
         /// <summary>CP-16: Krit-Chance in Prozent: Waffe + DEX / Teiler, höchstens MaxCritChance.</summary>
         public int CritChance(Combat.BattleRules rules)
         {
+            if (!rules.CritsAndMisses) return 0;
             var c = Weapon.critChance + Attributes.dexterity / System.Math.Max(1, rules.CritChancePerDexterityDivisor);
             return c < 0 ? 0 : c > rules.MaxCritChance ? rules.MaxCritChance : c;
         }

@@ -250,11 +250,11 @@ No code, Unity project, art or other files exist yet.
     - Die Unterkategorien kommen aus `subFilter`, `SubTabs` und `SubMatch`.
     - Die Vorschau startet mit `-wocArmyView 0|1|2` (Waffen 2 Hände, Werte-Fenster, Ork mit Reittieren).
 - **Bedienung:** `FormationScreen.AutoPlace` (Knopf „Automatisch“, `RoleRank` und `Value`). Die Sandbox mit beiden Seiten (`Show(..., bothSides: true)`) nutzt `twoSided`, `editEnemy`, `mainFormation` und `enemyFormation`. Die Gegner-Seite wird mit `Layout.Mirror` gespiegelt. Vorschau: `-wocAuto`, `-wocBothSides`.
-- Tests: 192 EditMode, alle grün.
+- Tests: 193 EditMode, alle grün.
 - **Offen:** Rasit soll aus den 6 Konzepten im PRD (CP-18, 💡) wählen.
 
 ## Nächste Aufgaben (Rasit, 19.12.2026)
 
 - Die Reihenfolge steht in `docs/PRD.md` unter „Phase 2b“: **CP-19 Rassen-Synergien** → CP-20 Gegner-Vorschau → CP-21 Konverter → CP-22 Kisten/Shop/Währungen → CP-23 Sets ab Legendär → CP-24 Turm-Modus.
 - Zu Gelände, Moral und Sternen will Rasit zuerst nur ein Konzept sehen.
-- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Außerdem steht seine Antwort zum Krit-Balken aus PR 21 aus.
+- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Krits und Fehlschläge sind aus (Rasit 19.12.2026), Schalter `BattleRules.CritsAndMisses`. Danach Level 5, 6, 9, 10 neu abgestimmt.

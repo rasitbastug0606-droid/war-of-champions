@@ -372,7 +372,7 @@ namespace WarOfChampions.Game
             AddRow(StatIcons.Kind.Damage, "Schaden", p.HitDamage(Rules).ToString(), p.HitDamage(Rules) / 40f);
             AddRow(StatIcons.Kind.AttackSpeed, "Schlag alle", ArmyText.Seconds(ticks), 6f / Mathf.Max(1, ticks));
             AddRow(StatIcons.Kind.Range, "Reichweite", $"{p.Range} {(p.IsRanged ? "Fern" : "Nah")}", p.Range / 7f);
-            AddRow(StatIcons.Kind.Crit, "Krit", $"{p.CritChance(Rules)} % ×{ArmyText.Factor(p.CritDamage(Rules))}", p.CritChance(Rules) / (float)Rules.MaxCritChance);
+            if (Rules.CritsAndMisses) AddRow(StatIcons.Kind.Crit, "Krit", $"{p.CritChance(Rules)} % ×{ArmyText.Factor(p.CritDamage(Rules))}", p.CritChance(Rules) / (float)Rules.MaxCritChance);
             AddRow(StatIcons.Kind.Move, "Laufen", $"{ArmyText.Seconds(move)}/Feld", (float)Rules.MinTicksPerCell / Mathf.Max(1, move));
             AddRow(StatIcons.Kind.Strength, "Stärke", a.strength.ToString(), a.strength / 40f);
             AddRow(StatIcons.Kind.Intelligence, "Intelligenz", a.intelligence.ToString(), a.intelligence / 40f);
@@ -387,7 +387,7 @@ namespace WarOfChampions.Game
                 if (fit.Length > 0)
                     Label(fit, 9, mount.FitScore(unit.Variant.Race) >= 0 ? Good : Bad, new Vector2(0, -112), new Vector2(190, 14), TextAnchor.MiddleCenter);
             }
-            Label("Stärke = Nahkampf-Schaden · Geschick = Fernkampf, Krit, Treffen\nWiderstand = mehr Leben, weniger Schaden", 7, Muted,
+            Label("Stärke = Nahkampf-Schaden · Geschick = Fernkampf-Schaden\nWiderstand = mehr Leben, weniger Schaden", 7, Muted,
                 new Vector2(0, -129), new Vector2(190, 18), TextAnchor.MiddleCenter);
         }
 
