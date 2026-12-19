@@ -10,11 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
-  m_Name: Level_03_Elfenhain
+  m_Name: Level_05_Elfenhain
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_03_elven_grove
   displayName: Elfenhain
   description: "Wenige Elfen vorne, daf\xFCr viele Bogensch\xFCtzen mit gro\xDFer Reichweite."
+  tutorial: 0
+  tip: "Elfen schie\xDFen weit, halten aber wenig aus. Reiter sind schnell bei ihnen."
   squads:
   - label: Elfenklinge
     variant: {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
@@ -39,11 +41,11 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 0b08cc60b3d0c5449b762e5a82c753ce, type: 2}
     block: 1
-    count: 8
+    count: 6
   - label: "Meistersch\xFCtze"
     variant: {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
     rarity: 2
     items:
     - {fileID: 11400000, guid: 82afe66ae671d9c4eb12b0ec2ba160e2, type: 2}
     block: 2
-    count: 4
+    count: 2

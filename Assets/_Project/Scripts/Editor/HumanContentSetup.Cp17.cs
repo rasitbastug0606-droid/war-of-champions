@@ -184,8 +184,8 @@ namespace WarOfChampions.EditorTools
 
         // ---------- Level 6 und 7: Reiter ----------
 
-        public const string Level6Path = LevelFolder + "/Level_06_Reitersturm.asset";
-        public const string Level7Path = LevelFolder + "/Level_07_WildeJagd.asset";
+        public const string Level6Path = LevelFolder + "/Level_07_Reitersturm.asset";
+        public const string Level7Path = LevelFolder + "/Level_08_WildeJagd.asset";
 
         /// <summary>Gegner halten sich an das Start-Führungs-Limit (30). Reiter kosten 1 Führung mehr.</summary>
         private static void CreateCp17Levels()
@@ -201,8 +201,8 @@ namespace WarOfChampions.EditorTools
                 so.FindProperty("description").stringValue = "Ritter auf Pferden stürmen heran. Speere und Piken halten sie auf!";
                 var s = so.FindProperty("squads");
                 s.arraySize = 3;
-                SetSquad(s.GetArrayElementAtIndex(0), "Ritter", human, Rarity.Rare, 0, 4, LancePath, IronShieldPath, ChainmailPath, WarhorsePath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Reiter", human, Rarity.Uncommon, 0, 6, SwordPath, ShieldPath, LeatherArmorPath, HorsePath);
+                SetSquad(s.GetArrayElementAtIndex(0), "Ritter", human, Rarity.Rare, 0, 4, LancePath, IronShieldPath, ScaleArmorPath, WarhorsePath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Reiter", human, Rarity.Uncommon, 0, 6, SabrePath, IronShieldPath, ChainmailPath, HorsePath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Bogenschützen", human, Rarity.Common, 1, 6, BowPath, LeatherArmorPath);
             });
 
@@ -213,9 +213,9 @@ namespace WarOfChampions.EditorTools
                 so.FindProperty("description").stringValue = "Skelettreiter und Höllenreiter, dahinter Knochen mit Langspeeren.";
                 var s = so.FindProperty("squads");
                 s.arraySize = 3;
-                SetSquad(s.GetArrayElementAtIndex(0), "Höllenreiter", demon, Rarity.Uncommon, 0, 3, GreatAxePath, HellHorsePath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Skelettreiter", skeleton, Rarity.Uncommon, 0, 8, SwordPath, BucklerPath, SkeletonHorsePath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Knochenspeer", skeleton, Rarity.Common, 1, 5, LongSpearPath);
+                SetSquad(s.GetArrayElementAtIndex(0), "Höllenreiter", demon, Rarity.Uncommon, 0, 3, GreatAxePath, ScaleArmorPath, HellHorsePath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Skelettreiter", skeleton, Rarity.Uncommon, 0, 8, SabrePath, IronShieldPath, ChainmailPath, SkeletonHorsePath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Knochenspeer", skeleton, Rarity.Common, 1, 5, LongSpearPath, GambesonPath);
             });
         }
     }

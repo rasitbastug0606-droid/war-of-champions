@@ -290,7 +290,7 @@ namespace WarOfChampions.Tests
         [Test]
         public void Level2_SpearsStandDirectlyBehindTheShieldWall()
         {
-            var level = Levels[1];
+            var level = Levels.Single(l => l.Id == "level_02_spear_wall"); // CP-18: Reihenfolge geändert, Lernlevel vorne
             var placed = level.Placements(L);
             var wallRows = placed.Where(p => level.Squads[p.squad].items.Any(i => i.Slot == EquipmentSlot.Shield) &&
                                              level.Squads[p.squad].items.Any(i => i.Weapon.range == 1 && i.IsWeapon)).Select(p => p.cell.Row).Distinct().ToList();

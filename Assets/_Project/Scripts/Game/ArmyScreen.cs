@@ -48,6 +48,8 @@ namespace WarOfChampions.Game
         private EquipmentSlot? filter; // CP-14: Inventar nach Platz filtern (null = alle)
         private ItemSortMode sortMode = ItemSortMode.Rarity; // CP-15
         private ItemDefinition selectedItem;                // CP-17: angetippter Gegenstand im Raster
+        private bool showStats;                             // CP-18: alle Werte der Figur zeigen
+        private int subFilter;                              // CP-18: Unterkategorie (0 = alle)
         private RaceDefinition raceFilter;                  // CP-15: nur Figuren dieser Rasse (null = alle)
         private int amount = 1; // CP-13: wie viele Figuren des Stapels auf einmal ausgerüstet werden
         private string feedback = "";
@@ -119,7 +121,7 @@ namespace WarOfChampions.Game
                 if (!check.Ok) { Say(ArmyText.Reason(check.Result, item), false); return; }
                 var changed = army.EquipMany(targets, item);
                 var note = changed < targets.Count ? $" (Inventar reicht nur für {changed} von {targets.Count})" : "";
-                Say($"{item.DisplayName} an {changed} Figuren angelegt{note}. {ArmyText.Change(before, ProfileOf(unit))}", true);
+                Say($"{item.DisplayName} an {changed} Figuren angelegt{note}. {ArmyText.Change(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
                 return;
             }
 
@@ -128,7 +130,14 @@ namespace WarOfChampions.Game
             var removed = new List<string>();
             foreach (var r in outcome.Removed) removed.Add(r.DisplayName);
             var off = removed.Count > 0 ? $" {string.Join(", ", removed)} zurück ins Inventar." : "";
-            Say($"{item.DisplayName} angelegt.{off} {ArmyText.Change(before, ProfileOf(unit))}", true);
+            Say($"{item.DisplayName} angelegt.{off} {ArmyText.Change(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
+        }
+
+        /// <summary>CP-18: Hinweis, wenn das Reittier gut oder schlecht zur Rasse passt.</summary>
+        private static string FitNote(ItemDefinition item, ArmyUnit<UnitVariantDefinition, ItemDefinition> unit)
+        {
+            var text = ArmyText.FitText(item, unit.Variant.Race);
+            return text.Length > 0 ? " " + text : "";
         }
 
         private void UnequipSlot(EquipmentSlot slot)
@@ -227,7 +236,13 @@ namespace WarOfChampions.Game
                     Say(u + i == 0 ? "Schon alles voll." : $"Sandbox: {u} Figuren und {i} Gegenstände dazu.", true);
                 });
             if (!string.IsNullOrEmpty(feedback))
-                Label(feedback, 11, feedbackGood ? Good : Bad, new Vector2(-10, 160), new Vector2(250, 30), TextAnchor.MiddleCenter, wrap: true);
+            {
+                var fb = Label(feedback, 11, feedbackGood ? Good : Bad, new Vector2(-10, 160), new Vector2(250, 30), TextAnchor.MiddleCenter, wrap: true);
+                fb.verticalOverflow = VerticalWrapMode.Truncate; // CP-18: lange Meldungen verkleinern statt überlaufen
+                fb.resizeTextForBestFit = true;
+                fb.resizeTextMinSize = 7;
+                fb.resizeTextMaxSize = 11;
+            }
 
             var groups = army.Groups();
             var unit = army.Find(selectedUnit);
@@ -278,7 +293,15 @@ namespace WarOfChampions.Game
 
             Label($"{unit.Variant.DisplayName} · {RarityUtil.GermanName(unit.Rarity)}", 12, ArmyText.RarityColor(unit.Rarity),
                 new Vector2(0, 128), new Vector2(190, 20), TextAnchor.MiddleCenter);
+            // CP-18: Figur antippen = alle Werte mit Balken (wie in Brotato), nochmal = zurück.
+            if (showStats)
+            {
+                DrawStatsPanel(unit);
+                return;
+            }
+            Button("", 10, new Vector2(0, 72), new Vector2(70, 88), new Color(0, 0, 0, 0), Color.white, () => showStats = true);
             Picture(content, UnitSpriteComposer.Compose(unit.Variant, unit.Loadout), new Vector2(0, 72), new Vector2(64, 88));
+            Button("Werte", 9, new Vector2(72, 104), new Vector2(40, 16), Row, Gold, () => showStats = true);
 
             var ids = group.UnitIds;
             Button("<", 16, new Vector2(-75, 12), new Vector2(34, 22), Row, Gold, () => StepUnit(-1));
@@ -294,7 +317,16 @@ namespace WarOfChampions.Game
                 Button(text, 11, new Vector2(0, -10 - i * 21), new Vector2(180, 19), item != null ? Row : RowEmpty, color, () => UnequipSlot(slot));
             }
 
-            Label(ArmyText.Stats(ProfileOf(unit)), 8, Color.white, new Vector2(0, -104), new Vector2(190, 40), TextAnchor.MiddleCenter);
+            // CP-18: Kurzwerte mit Symbolen statt einer Textzeile; alle Werte gibt es nach Antippen der Figur.
+            var p = ProfileOf(unit);
+            var a = p.Attributes;
+            Chip(StatIcons.Kind.Strength, a.strength.ToString(), new Vector2(-70, -96), 44);
+            Chip(StatIcons.Kind.Intelligence, a.intelligence.ToString(), new Vector2(-23, -96), 44);
+            Chip(StatIcons.Kind.Resilience, a.resilience.ToString(), new Vector2(23, -96), 44);
+            Chip(StatIcons.Kind.Dexterity, a.dexterity.ToString(), new Vector2(70, -96), 44);
+            Chip(StatIcons.Kind.Health, p.Health(Rules).ToString(), new Vector2(-62, -114), 60);
+            Chip(StatIcons.Kind.Damage, p.HitDamage(Rules).ToString(), new Vector2(0, -114), 60);
+            Chip(StatIcons.Kind.Range, $"{p.Range} {(p.IsRanged ? "Fern" : "Nah")}", new Vector2(62, -114), 60);
 
             // Gilt für: diese Figur / alle gleichen Figuren.
             // CP-13: Anzahl wählen: 1, − / +, Alle. Gilt für die gewählte Figur und die nächsten im Stapel.
@@ -307,24 +339,102 @@ namespace WarOfChampions.Game
             Button("Alle", 10, new Vector2(80, -148), new Vector2(30, 22), n == ids.Count && n > 1 ? RowSelected : Row, Color.white, () => amount = ids.Count);
         }
 
+        private static readonly Core.Combat.BattleRules Rules = Core.Combat.BattleRules.Default;
+
+        /// <summary>CP-18: Symbol + Zahl in einem kleinen Kasten.</summary>
+        private void Chip(StatIcons.Kind kind, string value, Vector2 center, float width)
+        {
+            Box(content, center, new Vector2(width, 16), Row);
+            Picture(content, StatIcons.Get(kind), center + new Vector2(-width / 2 + 9, 0), new Vector2(11, 11));
+            Label(value, 10, Color.white, center + new Vector2(-width / 2 + 17, 0), new Vector2(width - 18, 16), TextAnchor.MiddleLeft, x0: true);
+        }
+
+        /// <summary>CP-18: Alle Werte der Figur als Liste mit Symbol, Balken und Zahl.</summary>
+        private void DrawStatsPanel(ArmyUnit<UnitVariantDefinition, ItemDefinition> unit)
+        {
+            var p = ProfileOf(unit);
+            var a = p.Attributes;
+            Button("Zurück", 10, new Vector2(0, -150), new Vector2(80, 16), Row, Gold, () => showStats = false);
+            Picture(content, UnitSpriteComposer.Compose(unit.Variant, unit.Loadout), new Vector2(-75, 100), new Vector2(26, 36));
+            var role = ArmyText.Role(p) + (p.HasShield ? ", Schild" : "");
+            Label(role, 10, Muted, new Vector2(-58, 108), new Vector2(150, 14), TextAnchor.MiddleLeft, x0: true);
+            Label(ArmyText.Gear(unit.Loadout.All), 8, Muted, new Vector2(-58, 94), new Vector2(150, 12), TextAnchor.MiddleLeft, x0: true);
+
+            var ticks = p.AttackTicks(Rules);
+            var move = p.MoveTicks(Rules);
+            var y = 72f;
+            void AddRow(StatIcons.Kind kind, string name, string value, float fill)
+            {
+                StatRow(kind, name, value, fill, y);
+                y -= 19;
+            }
+            AddRow(StatIcons.Kind.Health, "Leben", p.Health(Rules).ToString(), p.Health(Rules) / 200f);
+            AddRow(StatIcons.Kind.Damage, "Schaden", p.HitDamage(Rules).ToString(), p.HitDamage(Rules) / 40f);
+            AddRow(StatIcons.Kind.AttackSpeed, "Schlag alle", ArmyText.Seconds(ticks), 6f / Mathf.Max(1, ticks));
+            AddRow(StatIcons.Kind.Range, "Reichweite", $"{p.Range} {(p.IsRanged ? "Fern" : "Nah")}", p.Range / 7f);
+            AddRow(StatIcons.Kind.Crit, "Krit", $"{p.CritChance(Rules)} % ×{ArmyText.Factor(p.CritDamage(Rules))}", p.CritChance(Rules) / (float)Rules.MaxCritChance);
+            AddRow(StatIcons.Kind.Move, "Laufen", $"{ArmyText.Seconds(move)}/Feld", (float)Rules.MinTicksPerCell / Mathf.Max(1, move));
+            AddRow(StatIcons.Kind.Strength, "Stärke", a.strength.ToString(), a.strength / 40f);
+            AddRow(StatIcons.Kind.Intelligence, "Intelligenz", a.intelligence.ToString(), a.intelligence / 40f);
+            AddRow(StatIcons.Kind.Resilience, "Widerstand", a.resilience.ToString(), a.resilience / 40f);
+            AddRow(StatIcons.Kind.Dexterity, "Geschick", a.dexterity.ToString(), a.dexterity / 40f);
+
+            // Passt das Reittier zur Rasse?
+            var mount = unit.Loadout.Get(EquipmentSlot.Mount);
+            if (mount != null)
+            {
+                var fit = ArmyText.FitText(mount, unit.Variant.Race);
+                if (fit.Length > 0)
+                    Label(fit, 9, mount.FitScore(unit.Variant.Race) >= 0 ? Good : Bad, new Vector2(0, -112), new Vector2(190, 14), TextAnchor.MiddleCenter);
+            }
+            Label("Stärke = Nahkampf-Schaden · Geschick = Fernkampf, Krit, Treffen\nWiderstand = mehr Leben, weniger Schaden", 7, Muted,
+                new Vector2(0, -129), new Vector2(190, 18), TextAnchor.MiddleCenter);
+        }
+
+        private void StatRow(StatIcons.Kind kind, string name, string value, float fill, float y)
+        {
+            Picture(content, StatIcons.Get(kind), new Vector2(-86, y), new Vector2(12, 12));
+            Label(name, 9, Color.white, new Vector2(-77, y), new Vector2(56, 14), TextAnchor.MiddleLeft, x0: true);
+            Box(content, new Vector2(10, y), new Vector2(64, 8), RowEmpty);
+            var w = 64f * Mathf.Clamp01(fill);
+            if (w > 0) Box(content, new Vector2(10 - 32 + w / 2, y), new Vector2(w, 8), StatIcons.ColorOf(kind));
+            Label(value, 9, Color.white, new Vector2(46, y), new Vector2(54, 14), TextAnchor.MiddleLeft, x0: true);
+        }
+
         private void DrawInventory(Army<UnitVariantDefinition, ItemDefinition> army, ArmyUnit<UnitVariantDefinition, ItemDefinition> unit)
         {
             Box(content, new Vector2(210, -10), new Vector2(200, 300), Panel);
+            var race = unit != null ? unit.Variant.Race : null;
 
             // CP-17 (Rasit 19.12.2026): Raster wie in Sammelspielen. Oben steht, wie viele VERSCHIEDENE Gegenstände
             // es in der gewählten Kategorie gibt (nicht die Stückzahl). Die Stückzahl steht klein an jedem Feld.
+            // CP-18: Unterkategorien je Reiter, z. B. Waffen → Nahkampf / Fernkampf / Zweihand.
+            var subs = SubTabs(filter);
+            if (subs == null || subFilter >= subs.Length) subFilter = 0;
             var items = new List<ItemDefinition>();
             foreach (var it in army.Inventory.Items)
-                if (army.Inventory.Count(it) > 0 && (filter == null || it.Slot == filter.Value)) items.Add(it);
+                if (army.Inventory.Count(it) > 0 && (filter == null || it.Slot == filter.Value) && SubMatch(it, filter, subFilter, race)) items.Add(it);
             ItemSorting.Sort(items, sortMode);
-            Label($"{TabTitle(filter)} · {items.Count} {(items.Count == 1 ? "Art" : "Arten")}", 11, Muted, new Vector2(210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
+            var title = subs != null && subFilter > 0 ? SubTitle(filter, subFilter) : TabTitle(filter);
+            Label($"{title} · {items.Count} {(items.Count == 1 ? "Art" : "Arten")}", 10, Muted, new Vector2(210, 128), new Vector2(190, 20), TextAnchor.MiddleLeft);
             // CP-15: Sortieren (antippen = nächste Art): Seltenheit, Waffentyp, Schaden, Stärke, Tempo.
             Button($"Sortiert: {ItemSorting.Name(sortMode)}", 9, new Vector2(262, 128), new Vector2(92, 18), Row, Gold,
                 () => { sortMode = ItemSorting.Next(sortMode); itemPage = 0; });
 
-            Tab("Alle", null, new Vector2(130, 108), 36);
+            Tab("Alle", null, new Vector2(130, 110), 36);
             for (var t = 0; t < ShownSlots.Length; t++)
-                Tab(TabName(ShownSlots[t]), ShownSlots[t], new Vector2(170 + t * 40, 108), 38);
+                Tab(TabName(ShownSlots[t]), ShownSlots[t], new Vector2(170 + t * 40, 110), 38);
+            if (subs != null)
+            {
+                var w = 190f / subs.Length;
+                for (var s = 0; s < subs.Length; s++)
+                {
+                    var index = s;
+                    var active = subFilter == s;
+                    Button(subs[s], 8, new Vector2(115 + w / 2 + s * w, 93), new Vector2(w - 2, 14), active ? RowSelected : RowEmpty, active ? Gold : Muted,
+                        () => { subFilter = index; itemPage = 0; });
+                }
+            }
 
             var pages = Mathf.Max(1, (items.Count + ItemsPerPage - 1) / ItemsPerPage);
             itemPage = Mathf.Clamp(itemPage, 0, pages - 1);
@@ -338,14 +448,17 @@ namespace WarOfChampions.Game
                 var count = army.Inventory.Count(item);
                 var check = unit != null ? army.CheckEquip(unit.Id, item).Result : EquipResult.UnknownUnit;
                 var color = check == EquipResult.Ok ? RowOk : check == EquipResult.AlreadyEquipped || unit == null ? Row : RowBlocked;
-                var pos = new Vector2(210 + (i % TileColumns - 1.5f) * 46, 80 - (i / TileColumns) * 50);
+                var pos = new Vector2(210 + (i % TileColumns - 1.5f) * 46, 62 - (i / TileColumns) * 47);
                 var selected = item == selectedItem;
                 // Rahmen in Seltenheitsfarbe, innen grün/rot = passt/geht nicht.
-                Box(content, pos, new Vector2(44, 46), selected ? Color.white : ArmyText.RarityColor(item.Rarity));
+                Box(content, pos, new Vector2(44, 44), selected ? Color.white : ArmyText.RarityColor(item.Rarity));
                 var it2 = item;
-                Button("", 10, pos, new Vector2(40, 42), color, Color.white, () => TapItem(it2));
-                Picture(content, body != null ? UnitSpriteComposer.Compose(body, new[] { item }) : item.FieldLayer, pos + new Vector2(0, 2), new Vector2(26, 38));
-                Label($"×{count}", 8, Gold, pos + new Vector2(1, -15), new Vector2(36, 10), TextAnchor.MiddleRight);
+                Button("", 10, pos, new Vector2(40, 40), color, Color.white, () => TapItem(it2));
+                Picture(content, body != null ? UnitSpriteComposer.Compose(body, new[] { item }) : item.FieldLayer, pos + new Vector2(0, 2), new Vector2(26, 36));
+                Label($"×{count}", 8, Gold, pos + new Vector2(1, -14), new Vector2(36, 10), TextAnchor.MiddleRight);
+                // CP-18: Reittier passt zur Rasse der Figur (▲ grün) oder nicht (▼ rot).
+                var fit = item.FitScore(race);
+                if (fit != 0) Label(fit > 0 ? "▲" : "▼", 9, fit > 0 ? Good : Bad, pos + new Vector2(-17, 14), new Vector2(10, 10), TextAnchor.MiddleLeft, x0: true);
             }
             if (items.Count == 0) Label("Leer.", 11, Muted, new Vector2(210, 40), new Vector2(190, 20), TextAnchor.MiddleCenter);
 
@@ -355,21 +468,71 @@ namespace WarOfChampions.Game
                 var item = selectedItem;
                 var check = unit != null ? army.CheckEquip(unit.Id, item).Result : EquipResult.UnknownUnit;
                 Label($"{item.DisplayName} · {RarityUtil.GermanName(item.Rarity)} · {ItemSorting.CategoryName(item.Category)}", 10,
-                    ArmyText.RarityColor(item.Rarity), new Vector2(114, -62), new Vector2(192, 14), TextAnchor.MiddleLeft, x0: true);
-                var facts = Label(ArmyText.ItemFacts(item), 8, Color.white, new Vector2(114, -88), new Vector2(128, 32), TextAnchor.MiddleLeft, wrap: true, x0: true);
+                    ArmyText.RarityColor(item.Rarity), new Vector2(114, -66), new Vector2(192, 14), TextAnchor.MiddleLeft, x0: true);
+                var facts = Label(ArmyText.ItemFacts(item), 8, Color.white, new Vector2(114, -90), new Vector2(128, 30), TextAnchor.MiddleLeft, wrap: true, x0: true);
                 facts.verticalOverflow = VerticalWrapMode.Truncate; // damit „passend verkleinern“ wirkt
                 facts.resizeTextForBestFit = true;
                 facts.resizeTextMinSize = 5;
                 facts.resizeTextMaxSize = 8;
                 var ok = check == EquipResult.Ok;
-                Button(ok ? "Anlegen" : "Geht nicht", 10, new Vector2(278, -86), new Vector2(58, 24), ok ? RowOk : RowBlocked, ok ? Good : Bad, () => EquipItem(item));
+                Button(ok ? "Anlegen" : "Geht nicht", 10, new Vector2(278, -90), new Vector2(58, 24), ok ? RowOk : RowBlocked, ok ? Good : Bad, () => EquipItem(item));
                 if (!ok && check != EquipResult.AlreadyEquipped)
-                    Label(ArmyText.Reason(check, item), 8, Bad, new Vector2(114, -106), new Vector2(192, 12), TextAnchor.MiddleLeft, x0: true);
+                    Label(ArmyText.Reason(check, item), 8, Bad, new Vector2(114, -111), new Vector2(192, 12), TextAnchor.MiddleLeft, x0: true);
+                else if (item.FitScore(race) != 0)
+                    Label(ArmyText.FitText(item, race), 8, item.FitScore(race) > 0 ? Good : Bad, new Vector2(114, -111), new Vector2(192, 12), TextAnchor.MiddleLeft, x0: true);
             }
-            else Label("Gegenstand antippen = ansehen, nochmal = anlegen", 8, Muted, new Vector2(210, -86), new Vector2(190, 14), TextAnchor.MiddleCenter);
+            else Label("Gegenstand antippen = ansehen, nochmal = anlegen", 8, Muted, new Vector2(210, -88), new Vector2(190, 14), TextAnchor.MiddleCenter);
 
-            if (pages > 1) Pager(new Vector2(210, -132), itemPage, pages, d => itemPage += d);
-            Label("Grün = passt · Rot = geht nicht", 9, Muted, new Vector2(210, -158), new Vector2(190, 14), TextAnchor.MiddleCenter);
+            if (pages > 1) Pager(new Vector2(210, -134), itemPage, pages, d => itemPage += d);
+            Label(filter == EquipmentSlot.Mount ? "▲ passt zur Rasse · ▼ passt schlecht (Malus)" : "Grün = passt · Rot = geht nicht", 9, Muted,
+                new Vector2(210, -158), new Vector2(190, 14), TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>CP-18: Unterkategorien je Reiter. null = keine.</summary>
+        public static string[] SubTabs(EquipmentSlot? slot)
+        {
+            switch (slot)
+            {
+                case EquipmentSlot.Weapon: return new[] { "Alle", "Nah", "Fern", "2 Hände", "1 Hand" };
+                case EquipmentSlot.Shield: return new[] { "Alle", "Leicht", "Schwer" };
+                case EquipmentSlot.Armor: return new[] { "Alle", "Leicht", "Mittel", "Schwer" };
+                case EquipmentSlot.Mount: return new[] { "Alle", "Passt gut", "Schnell" };
+                default: return null;
+            }
+        }
+
+        /// <summary>CP-18: Überschrift für eine Unterkategorie, z. B. „Nahkampf“ oder „Zweihänder“.</summary>
+        private static string SubTitle(EquipmentSlot? slot, int sub)
+        {
+            if (slot == EquipmentSlot.Weapon) return new[] { "Waffen", "Nahkampf", "Fernkampf", "Zweihänder", "Einhänder" }[sub];
+            if (slot == EquipmentSlot.Shield) return sub == 1 ? "Leichte Schilde" : "Schwere Schilde";
+            if (slot == EquipmentSlot.Armor) return new[] { "Rüstung", "Leicht", "Mittel", "Schwer" }[sub];
+            if (slot == EquipmentSlot.Mount) return sub == 1 ? "Passt gut" : "Schnell";
+            return TabTitle(slot);
+        }
+
+        /// <summary>CP-18: Gehört der Gegenstand zur gewählten Unterkategorie?</summary>
+        public static bool SubMatch(ItemDefinition item, EquipmentSlot? slot, int sub, RaceDefinition race)
+        {
+            if (sub <= 0 || item == null) return true;
+            switch (slot)
+            {
+                case EquipmentSlot.Weapon:
+                    if (sub == 1) return item.Weapon.attackKind == AttackKind.Melee;
+                    if (sub == 2) return item.Weapon.attackKind == AttackKind.Ranged;
+                    if (sub == 3) return item.IsTwoHandedWeapon;
+                    return !item.IsTwoHandedWeapon;
+                case EquipmentSlot.Shield:
+                    return sub == 1 ? item.ExtraMoveTicks == 0 : item.ExtraMoveTicks > 0;
+                case EquipmentSlot.Armor:
+                    if (sub == 1) return item.Category == ItemCategory.LightArmor;
+                    if (sub == 2) return item.Category == ItemCategory.MediumArmor;
+                    return item.Category == ItemCategory.HeavyArmor;
+                case EquipmentSlot.Mount:
+                    return sub == 1 ? item.FitScore(race) > 0 : item.MountSpeed >= 3;
+                default:
+                    return true;
+            }
         }
 
         /// <summary>CP-17: Erstes Antippen wählt aus, zweites legt an.</summary>
@@ -433,7 +596,7 @@ namespace WarOfChampions.Game
         private void Tab(string text, EquipmentSlot? slot, Vector2 position, float width)
         {
             var active = filter == slot;
-            Button(text, 8, position, new Vector2(width, 18), active ? RowSelected : Row, active ? Gold : Color.white, () => { filter = slot; itemPage = 0; });
+            Button(text, 8, position, new Vector2(width, 18), active ? RowSelected : Row, active ? Gold : Color.white, () => { if (filter != slot) subFilter = 0; filter = slot; itemPage = 0; });
         }
 
         private void Pager(Vector2 center, int page, int pages, Action<int> step)
@@ -497,7 +660,7 @@ namespace WarOfChampions.Game
         }
 
         /// <summary>Für Vorschaubilder: Bildschirm sofort zeigen und ein Beispiel umrüsten.</summary>
-        public void ShowForPreview()
+        public void ShowForPreview(int view = 0)
         {
             Show(FindAnyObjectByType<MenuScreen>(FindObjectsInactive.Include));
             var army = Army;
@@ -512,6 +675,24 @@ namespace WarOfChampions.Game
             // CP-17: Detailanzeige zeigen (Pike braucht 2 Hände, die Figur trägt einen Schild = rot mit Grund).
             foreach (var item in army.Inventory.Items)
                 if (item.Id == "pike_very_rare") selectedItem = item;
+            // CP-18: 0 = Waffen → Zweihand, 1 = alle Werte, 2 = Ork wählt ein Reittier.
+            filter = EquipmentSlot.Weapon;
+            subFilter = 3;
+            if (view == 1)
+            {
+                foreach (var item in army.Inventory.Items)
+                    if (item.Id == "mount_horse_common") EquipItem(item);
+                showStats = true;
+            }
+            if (view == 2)
+            {
+                foreach (var u in army.Units)
+                    if (u.Variant != null && u.Variant.Id == "orc") { selectedUnit = u.Id; break; }
+                filter = EquipmentSlot.Mount;
+                subFilter = 0;
+                foreach (var item in army.Inventory.Items)
+                    if (item.Id == "mount_horse_common") selectedItem = item;
+            }
             Refresh();
         }
     }

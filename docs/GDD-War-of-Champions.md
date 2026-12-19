@@ -104,6 +104,10 @@ Danach folgt ein **größeres** zentrales Ödland (Spieler- zu Gegnerzone), dess
 | Große Monster | individuell | 2×2 bis 3×3 |
 
 ✅ **Führung (17.12.2026):** Neben dem Platz kostet jede Einheit „Führung“. Kosten je Seltenheit 1/1/2/2/3/4/5 (Gewöhnlich bis Mythisch), Aufschlag Reiter +1, Belagerungswaffe +2, großes Monster +2, eigener Aufschlag je Variante möglich. Startlimit 20 (ab 18.12.2026: 30, Rasit), +2 pro Spielerlevel, höchstens 60. Max. 1 mythische und 3 legendäre Einheiten pro Armee. Gegner nutzen dasselbe Budget, Story-Bosse dürfen mehr haben („Übermacht“, vorher sichtbar). Später: Helden/Kommandanten erhöhen die Führung. Alles Platzhalter, Balancing später.
+
+✅ **Waffen und Reittiere (Rasit, 19.12.2026):** Nahkampfwaffen mit Reichweite 2 (Langspeer, Pike, Langaxt, Hellebarde) und große Waffen (Langschwert, Streitaxt) sind zweihändig, also ohne Schild. Speere mit Schild reichen nur 1 Feld. Speere, Piken und Lanzen machen Bonus-Schaden gegen Reiter. Reittiere: Jeder darf alles reiten, unpassende Tiere geben aber einen Malus statt des Bonus (z. B. Ork auf Pferd, Engel auf Skelett- oder Höllenpferd). Passende Tiere geben einen Extra-Bonus. Reiter laufen schneller, stürmen nach dem Laufen an und kosten 1 Führung mehr.
+
+✅ **Level-Aufbau Beta (Rasit, 19.12.2026):** Ein Lernlevel mit Anleitung, danach 5 Beta-Level, dann weitere, die immer schwerer werden. Jedes Level hat einen Tipp.
 ✅ **Rassen und Arten (18.12.2026, Rasit):** Innerhalb einer Rasse gibt es Arten (Varianten), z. B. Goblin und Ork bei den Orks, so wie Bauer oder Kommandant bei Menschen. Vorerst bleibt es bei 8 Rassen, später dürfen es mehr werden. Starke Arten (z. B. Engel, Dämonen) beginnen erst ab höheren Seltenheiten (Ungewöhnlich oder höher) und sollen später schwer zu bekommen sein.
 
 ---

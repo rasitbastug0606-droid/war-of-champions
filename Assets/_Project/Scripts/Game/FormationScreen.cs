@@ -78,6 +78,7 @@ namespace WarOfChampions.Game
         private SpriteRenderer highlight;
         private SpriteRenderer dragView;
         private SpriteRenderer clearButton;
+        private SpriteRenderer autoButton; // CP-18
         private SpriteRenderer fightButton;
         private SpriteRenderer prevButton;
         private SpriteRenderer nextButton;
@@ -85,6 +86,14 @@ namespace WarOfChampions.Game
         private Text nextText;
         private RectTransform menuButton;
         private RectTransform raceButton; // CP-15: springt zur nächsten Rasse in der Leiste
+        // CP-18 (Rasit): Sandbox mit beiden Seiten. Die Gegner-Seite wird auf derselben Fläche aufgestellt und im Kampf gespiegelt.
+        private bool twoSided;
+        private bool editEnemy;
+        private Formation mainFormation;
+        private Formation enemyFormation;
+        private RectTransform sideButton;
+        private Text sideText;
+        private Text frontLabel;
         private Text raceText;
         private Text statusText;
         private Text infoText;
@@ -148,11 +157,19 @@ namespace WarOfChampions.Game
         {
             var army = Army;
             var capacity = army != null ? army.Units.Count : 0;
+            if (editEnemy && mainFormation != null) { formation = mainFormation; editEnemy = false; }
             if (formation == null || formation.Capacity != capacity)
             {
                 var rules = session != null && session.LeadershipRules != null ? session.LeadershipRules.ToRules() : LeadershipRules.Default;
                 var level = session != null ? session.PlayerLevel : 1;
                 formation = new Formation(mapping.Layout, Side.Player, capacity, new LeadershipBudget(rules, rules.LimitForLevel(level)));
+            }
+            mainFormation = formation;
+            if (enemyFormation == null || enemyFormation.Capacity != capacity)
+            {
+                var rules = session != null && session.LeadershipRules != null ? session.LeadershipRules.ToRules() : LeadershipRules.Default;
+                var level = session != null ? session.PlayerLevel : 1;
+                enemyFormation = new Formation(mapping.Layout, Side.Player, capacity, new LeadershipBudget(rules, rules.LimitForLevel(level)));
             }
 
             armedGroup = -1;
@@ -178,6 +195,10 @@ namespace WarOfChampions.Game
             foreach (var p in formation.Placements)
                 if (!unitGroup.ContainsKey(p.UnitId)) gone.Add(p.UnitId);
             foreach (var id in gone) formation.Remove(id);
+            gone.Clear();
+            foreach (var p in enemyFormation.Placements)
+                if (!unitGroup.ContainsKey(p.UnitId)) gone.Add(p.UnitId);
+            foreach (var id in gone) enemyFormation.Remove(id);
 
             // CP-12: Beim ersten Mal die gespeicherte Aufstellung wiederherstellen.
             if (!restored && session != null)
@@ -192,7 +213,7 @@ namespace WarOfChampions.Game
             page = Mathf.Clamp(page, 0, PageCount - 1);
             if (selectedGroup >= groups.Count) selectedGroup = -1;
             if (selectedGroup >= 0) SelectInfo(selectedGroup);
-            else if (infoText != null) infoText.text = "";
+            else if (infoText != null) infoText.text = level != null && !string.IsNullOrEmpty(level.Tip) ? $"Tipp: {level.Tip}" : ""; // CP-18
             RefreshAll();
         }
 
@@ -263,7 +284,7 @@ namespace WarOfChampions.Game
             }
 
             var front = mapping.Origin + new Vector2(mapping.Width + cellSize * 1.2f, mapping.Height / 2f);
-            AddWorldText("Gegner\n→", front, 16, new Color(1f, 1f, 1f, 0.6f));
+            frontLabel = AddWorldText("Gegner\n→", front, 16, new Color(1f, 1f, 1f, 0.6f));
         }
 
         private void BuildRoster()
@@ -294,8 +315,14 @@ namespace WarOfChampions.Game
 
             var clearSize = new Vector2(4.8f, 2.6f);
             var clearPos = new Vector2(mapping.Origin.x + mapping.Width - clearSize.x / 2f, SlotY);
-            clearButton = CreateQuad("Alle entfernen", clearPos, clearSize, SlotColor, 1);
-            AddWorldText("Alle entfernen", clearPos, 13, Gold);
+            // CP-18: zwei halbe Knöpfe: oben automatisch aufstellen, unten alles wegnehmen.
+            var half = new Vector2(clearSize.x, clearSize.y / 2f - 0.1f);
+            var autoPos = clearPos + new Vector2(0, clearSize.y / 4f + 0.05f);
+            autoButton = CreateQuad("Automatisch", autoPos, half, SlotColor, 1);
+            AddWorldText("Automatisch", autoPos, 12, Gold);
+            clearPos -= new Vector2(0, clearSize.y / 4f + 0.05f);
+            clearButton = CreateQuad("Alle entfernen", clearPos, half, SlotColor, 1);
+            AddWorldText("Alle entfernen", clearPos, 12, Gold);
 
             var fightSize = new Vector2(4.6f, 2.6f);
             var fightPos = new Vector2(mapping.Origin.x + mapping.Width + 0.8f + fightSize.x / 2f, SlotY);
@@ -350,6 +377,21 @@ namespace WarOfChampions.Game
             rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0, 0);
             rrt.anchoredPosition = new Vector2(8, 26);
             rrt.sizeDelta = new Vector2(78, 40);
+
+            // CP-18: Seite wechseln (nur in der Sandbox mit beiden Seiten).
+            var sideBox = new GameObject("Seiten-Knopf").AddComponent<Image>();
+            sideBox.transform.SetParent(canvas.transform, false);
+            sideBox.color = SlotColor;
+            sideBox.raycastTarget = false;
+            sideButton = sideBox.rectTransform;
+            sideButton.anchorMin = sideButton.anchorMax = sideButton.pivot = new Vector2(0, 0);
+            sideButton.anchoredPosition = new Vector2(8, 150);
+            sideButton.sizeDelta = new Vector2(78, 54);
+            sideText = CreateText("Seiten-Text", 11, Gold, TextAnchor.MiddleCenter);
+            var srt = sideText.rectTransform;
+            srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0, 0);
+            srt.anchoredPosition = new Vector2(8, 150);
+            srt.sizeDelta = new Vector2(78, 54);
 
             statusText = CreateText("Status", 13, Gold, TextAnchor.UpperLeft);
             var rt = statusText.rectTransform;
@@ -425,6 +467,11 @@ namespace WarOfChampions.Game
                 JumpToNextRace();
                 return;
             }
+            if (twoSided && pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(sideButton, screenPos))
+            {
+                SwitchSide();
+                return;
+            }
             if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(menuButton, screenPos))
             {
                 if (session != null) session.Save();
@@ -443,8 +490,15 @@ namespace WarOfChampions.Game
             pressWorld = world;
             if (Contains(fightButton, world))
             {
-                if (formation.Count == 0) ShowFeedback("Stell zuerst Truppen auf.");
+                if (PlayerFormation.Count == 0) ShowFeedback(twoSided ? "Stell zuerst deine Seite auf." : "Stell zuerst Truppen auf.");
+                else if (twoSided && enemyFormation.Count == 0) ShowFeedback("Stell auch die Gegner-Seite auf (Knopf „Seite“ links).");
                 else StartBattle();
+                return;
+            }
+
+            if (Contains(autoButton, world))
+            {
+                AutoPlace();
                 return;
             }
 
@@ -628,6 +682,90 @@ namespace WarOfChampions.Game
             RefreshAll();
         }
 
+        /// <summary>
+        /// CP-18 (Rasit: „sehr angenehm für den Spieler“): Ein Tipp stellt eine sinnvolle Armee auf.
+        /// Nimmt die stärksten bewaffneten Stapel (Stärke pro Führungspunkt, höchstens 6 Figuren je Stapel),
+        /// stellt Schilde ganz nach vorne, dann Nahkämpfer, Speere mit Reichweite 2 direkt dahinter, Fernkämpfer hinten.
+        /// </summary>
+        private void AutoPlace()
+        {
+            formation.Clear();
+            Disarm();
+            var budget = formation.Leadership.Limit;
+            var candidates = new List<int>();
+            for (var g = 0; g < groups.Count; g++)
+                if (groups[g].Profile.Weapon.baseDamage > 0 || groups[g].Profile.Range > 1) candidates.Add(g);
+            candidates.Sort((a, b) => Value(groups[b].Profile, EntryOf(b).Cost).CompareTo(Value(groups[a].Profile, EntryOf(a).Cost)));
+
+            // Figuren auswählen, bis die Führung verbraucht ist.
+            var chosen = new List<int>();
+            var spent = 0;
+            foreach (var g in candidates)
+            {
+                var cost = EntryOf(g).Cost;
+                var n = 0;
+                while (n < 6 && n < groups[g].Data.Count && spent + cost <= budget) { chosen.Add(g); spent += cost; n++; }
+            }
+            // Vorne → hinten nach Rolle, Felder von vorne nach hinten füllen.
+            chosen.Sort((a, b) => RoleRank(groups[a].Profile).CompareTo(RoleRank(groups[b].Profile)));
+            var cells = new List<CellCoord>(formation.Layout.AllCells());
+            cells.RemoveAll(c => formation.Layout.SideOf(c) != Side.Player);
+            cells.Sort((a, b) => b.Row != a.Row ? b.Row.CompareTo(a.Row) : a.Column.CompareTo(b.Column));
+            var next = 0;
+            foreach (var g in chosen)
+            {
+                var id = NextFreeUnit(g);
+                while (id != 0 && next < cells.Count)
+                {
+                    var cell = cells[next];
+                    var result = formation.CanPlace(id, cell, Footprint.Single, EntryOf(g));
+                    if (result == PlacementResult.Ok) { formation.Place(id, cell, Footprint.Single, EntryOf(g)); next++; break; }
+                    if (result == PlacementResult.Occupied || result == PlacementResult.NotPlaceable || result == PlacementResult.WrongSide || result == PlacementResult.OutOfBounds) { next++; continue; }
+                    break; // z. B. Grenze für Mythische/Legendäre erreicht: diese Figur auslassen
+                }
+            }
+            ShowFeedback(formation.Count > 0 ? $"{formation.Count} Figuren automatisch aufgestellt. Du kannst alles noch ändern." : "Keine bewaffneten Figuren. Rüste zuerst aus.", formation.Count > 0);
+            RefreshAll();
+        }
+
+        public void AutoPlaceForPreview() => AutoPlace();
+
+        private Formation PlayerFormation => mainFormation ?? formation;
+
+        /// <summary>CP-18: Sandbox: zwischen eigener Seite und Gegner-Seite wechseln.</summary>
+        private void SwitchSide()
+        {
+            editEnemy = !editEnemy;
+            formation = editEnemy ? enemyFormation : mainFormation;
+            Disarm();
+            ShowFeedback(editEnemy ? "Jetzt stellst du die GEGNER auf. Sie kämpfen gespiegelt gegen deine Seite." : "Jetzt stellst du DEINE Seite auf.", true);
+            RefreshAll();
+        }
+
+        public void ShowBothSidesForPreview()
+        {
+            AutoPlace();
+            SwitchSide();
+            AutoPlace();
+        }
+
+        /// <summary>CP-18: 0 = Schild + Nahkampf (ganz vorne), 1 = Nahkampf, 2 = Reichweite 2, 3 = Fernkampf, 4 = weite Fernkampf.</summary>
+        public static int RoleRank(CombatProfile p)
+        {
+            if (p.IsRanged) return p.Range >= 6 ? 4 : 3;
+            if (p.Range >= 2) return 2;
+            return p.HasShield ? 0 : 1;
+        }
+
+        /// <summary>CP-18: grobe Stärke pro Führungspunkt (Leben × Schaden pro Sekunde, Fernkampf etwas höher).</summary>
+        public static float Value(CombatProfile p, int cost)
+        {
+            var rules = Core.Combat.BattleRules.Default;
+            var dps = p.HitDamage(rules) * 10f / Mathf.Max(1, p.AttackTicks(rules));
+            var v = Mathf.Sqrt(p.Health(rules) * dps) * (p.IsRanged ? 1.2f : 1f);
+            return v / Mathf.Max(1, cost);
+        }
+
         /// <summary>Stapel antippen = „in die Hand nehmen“, nochmal antippen = loslassen.</summary>
         private void ToggleArm(int group)
         {
@@ -689,10 +827,12 @@ namespace WarOfChampions.Game
         private readonly List<Sprite> levelSprites = new List<Sprite>();
 
         /// <summary>Aufstellung zeigen (aus dem Menü). CP-14: mit dem gewählten Level als Gegner.</summary>
-        public void Show(MenuScreen from, LevelDefinition chosenLevel = null)
+        public void Show(MenuScreen from, LevelDefinition chosenLevel = null, bool bothSides = false)
         {
             menu = from;
-            SetLevel(chosenLevel);
+            if (twoSided != bothSides && mainFormation != null) { formation = mainFormation; editEnemy = false; }
+            twoSided = bothSides;
+            SetLevel(bothSides ? null : chosenLevel);
             gameObject.SetActive(true);
             if (canvas != null)
             {
@@ -761,6 +901,13 @@ namespace WarOfChampions.Game
         private List<(CellCoord cell, CombatProfile profile, Sprite sprite)> EnemyUnits()
         {
             var result = new List<(CellCoord, CombatProfile, Sprite)>();
+            if (twoSided)
+            {
+                // CP-18: selbst aufgestellte Gegner-Seite, gespiegelt auf die andere Hälfte.
+                foreach (var p in enemyFormation.Placements)
+                    if (unitGroup.TryGetValue(p.UnitId, out var g)) result.Add((formation.Layout.Mirror(p.Origin), groups[g].Profile, groups[g].Sprite));
+                return result;
+            }
             if (level != null)
             {
                 foreach (var (cell, squad) in level.Placements(formation.Layout))
@@ -793,7 +940,7 @@ namespace WarOfChampions.Game
             if (battleScreen == null) return;
             if (session != null) session.Save();
             var units = new List<BattleScreen.Unit>();
-            foreach (var p in formation.Placements)
+            foreach (var p in PlayerFormation.Placements)
             {
                 if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
                 units.Add(new BattleScreen.Unit
@@ -885,11 +1032,18 @@ namespace WarOfChampions.Game
             nextText.text = paged && page < PageCount - 1 ? ">" : "";
 
             var l = formation.Leadership;
-            var levelLabel = level != null ? $"{level.DisplayName} ({level.UnitCount} Gegner)    " : "";
+            var levelLabel = twoSided ? (editEnemy ? "GEGNER-Seite    " : "DEINE Seite    ") : level != null ? $"{level.DisplayName} ({level.UnitCount} Gegner)    " : "";
+            if (sideButton != null)
+            {
+                sideButton.gameObject.SetActive(twoSided);
+                sideText.gameObject.SetActive(twoSided);
+                sideText.text = editEnemy ? "Seite:\nGegner\n(wechseln)" : "Seite:\nDu\n(wechseln)";
+            }
+            if (frontLabel != null) frontLabel.text = twoSided && editEnemy ? "Deine\nArmee\n→" : "Gegner\n→";
             statusText.text = $"{levelLabel}Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
 
-            if (session != null)
+            if (session != null && !editEnemy) // CP-18: die Gegner-Seite der Sandbox wird nicht gespeichert
             {
                 var saved = new List<SavedPlacement>();
                 foreach (var p in formation.Placements)

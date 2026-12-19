@@ -26,6 +26,7 @@ namespace WarOfChampions.Game
         private RectTransform testButton;
         private RectTransform prevLevelButton;
         private RectTransform nextLevelButton;
+        private RectTransform sandboxButton;
         private Text levelName;
         private Text levelInfo;
 
@@ -62,18 +63,22 @@ namespace WarOfChampions.Game
             bg.rectTransform.offsetMin = bg.rectTransform.offsetMax = Vector2.zero;
 
             Label("War of Champions", 40, Gold, new Vector2(0, 118));
-            Label("Menschen-Prototyp", 16, new Color(1f, 1f, 1f, 0.7f), new Vector2(0, 86));
+            Label("Beta", 16, new Color(1f, 1f, 1f, 0.7f), new Vector2(0, 88));
 
             // CP-14: Level-Auswahl mit Pfeilen. Name und ein kurzer Satz zum Gegner.
             prevLevelButton = Button("<", 22, new Vector2(-225, 44), new Vector2(40, 40));
             nextLevelButton = Button(">", 22, new Vector2(225, 44), new Vector2(40, 40));
-            levelName = Label("", 18, Color.white, new Vector2(0, 53));
-            levelInfo = Label("", 11, new Color(1f, 1f, 1f, 0.65f), new Vector2(0, 33));
+            levelName = Label("", 18, Color.white, new Vector2(0, 62));
+            levelInfo = Label("", 10, new Color(1f, 1f, 1f, 0.65f), new Vector2(0, 34));
+            levelInfo.horizontalOverflow = HorizontalWrapMode.Wrap; // CP-18: Beschreibung + Tipp umbrechen
+            levelInfo.rectTransform.sizeDelta = new Vector2(400, 40);
 
             playButton = Button("Spielen", 22, new Vector2(0, -8), new Vector2(200, 44));
             armyButton = Button("Armee ausrüsten", 16, new Vector2(0, -60), new Vector2(200, 38));
-            testButton = Button("Großer Testkampf (72 gegen 72)", 13, new Vector2(0, -104), new Vector2(260, 30));
-            Label("Wähle ein Level, rüste deine Figuren aus, stell sie auf, dann drück „Kampf!“.", 12, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -145));
+            // CP-18 (Rasit): Sandbox: beide Seiten selbst aufstellen und kämpfen lassen.
+            sandboxButton = Button("Sandbox: beide Seiten aufstellen", 13, new Vector2(0, -102), new Vector2(260, 30));
+            testButton = Button("Großer Testkampf (72 gegen 72)", 11, new Vector2(0, -134), new Vector2(200, 22));
+            Label("Wähle ein Level, rüste deine Figuren aus, stell sie auf, dann drück „Kampf!“.", 11, new Color(1f, 1f, 1f, 0.6f), new Vector2(0, -160));
             RefreshLevel();
         }
 
@@ -114,6 +119,7 @@ namespace WarOfChampions.Game
             if (RectTransformUtility.RectangleContainsScreenPoint(prevLevelButton, p)) StepLevel(-1);
             else if (RectTransformUtility.RectangleContainsScreenPoint(nextLevelButton, p)) StepLevel(1);
             else if (RectTransformUtility.RectangleContainsScreenPoint(playButton, p)) Open(stress: false);
+            else if (RectTransformUtility.RectangleContainsScreenPoint(sandboxButton, p)) Open(stress: false, bothSides: true);
             else if (RectTransformUtility.RectangleContainsScreenPoint(testButton, p)) Open(stress: true);
             else if (armyScreen != null && RectTransformUtility.RectangleContainsScreenPoint(armyButton, p)) OpenArmy();
         }
@@ -129,15 +135,26 @@ namespace WarOfChampions.Game
         {
             if (levelName == null) return;
             var level = session != null ? session.SelectedLevel : null;
-            levelName.text = level != null ? $"Level {session.SelectedLevelIndex + 1}: {level.DisplayName}" : "Freies Spiel";
-            levelInfo.text = level != null ? level.Description : "";
+            levelName.text = level != null ? $"{LevelTitle(session.Levels, session.SelectedLevelIndex)}: {level.DisplayName}" : "Freies Spiel";
+            levelInfo.text = level == null ? "" : string.IsNullOrEmpty(level.Tip) ? level.Description : $"{level.Description}\nTipp: {level.Tip}";
         }
 
-        private void Open(bool stress)
+        /// <summary>CP-18: „Lernlevel“ für das Übungslevel, sonst „Level N“ (das Lernlevel zählt nicht mit).</summary>
+        public static string LevelTitle(System.Collections.Generic.IReadOnlyList<Data.LevelDefinition> levels, int index)
+        {
+            if (levels == null || index < 0 || index >= levels.Count) return "Level";
+            if (levels[index] != null && levels[index].IsTutorial) return "Lernlevel";
+            var n = 0;
+            for (var i = 0; i <= index; i++)
+                if (levels[i] != null && !levels[i].IsTutorial) n++;
+            return $"Level {n}";
+        }
+
+        private void Open(bool stress, bool bothSides = false)
         {
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
-            formationScreen.Show(this, session != null ? session.SelectedLevel : null);
+            formationScreen.Show(this, session != null ? session.SelectedLevel : null, bothSides);
             if (stress) formationScreen.StartStressBattle();
         }
 

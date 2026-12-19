@@ -96,6 +96,26 @@ namespace WarOfChampions.Game
             return string.Join(" · ", parts.ConvertAll(p => p.Replace(' ', '\u00A0')));
         }
 
+        /// <summary>CP-18: Wie gut ein Reittier zur Rasse passt, mit dem, was am Ende gilt, z. B. „Ork: passt schlecht, Malus (RES −1, DEX −2)“. Leer = neutral.</summary>
+        public static string FitText(ItemDefinition item, RaceDefinition race)
+        {
+            if (item == null || race == null) return "";
+            var score = item.FitScore(race);
+            if (score == 0) return "";
+            var a = item.BonusAttributes + item.FitFor(race); // was am Ende wirklich gilt (Bonus des Tiers + Passung)
+            var parts = new List<string>();
+            void Add(string name, int v)
+            {
+                if (v != 0) parts.Add($"{name} {(v > 0 ? "+" : "−")}{System.Math.Abs(v)}");
+            }
+            Add("STR", a.strength);
+            Add("INT", a.intelligence);
+            Add("RES", a.resilience);
+            Add("DEX", a.dexterity);
+            var effect = parts.Count == 0 ? "kein Bonus" : string.Join(", ", parts);
+            return $"{race.DisplayName}: {(score > 0 ? "passt gut" : "passt schlecht, Malus")} ({effect})";
+        }
+
         /// <summary>Warum es nicht geht, in einem kurzen Satz.</summary>
         public static string Reason(EquipResult result, ItemDefinition item)
         {
@@ -149,6 +169,10 @@ namespace WarOfChampions.Game
                 attributes = a;
                 resistances = variant.FindTier(rarity).resistances;
             }
+            // CP-18: Reittiere geben je nach Rasse Bonus oder Malus (Ork auf Pferd, Engel auf Höllenross …).
+            if (variant != null && loadout != null)
+                foreach (var item in loadout.All)
+                    if (item != null) attributes = attributes + item.FitFor(variant.Race);
             return CombatProfile.Build(attributes, resistances, loadout);
         }
 

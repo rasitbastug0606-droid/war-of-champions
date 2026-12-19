@@ -15,6 +15,9 @@ namespace WarOfChampions.Game
         private int battleTicks = -1;
         private bool stress;
         private bool army;
+        private bool autoPlace; // CP-18: -wocAuto = „Automatisch“ drücken
+        private bool bothSides; // CP-18: -wocBothSides = Sandbox mit beiden Seiten
+        private int armyView; // CP-18: -wocArmyView N (0 Waffen, 1 Werte, 2 Reittier)
         private int level; // CP-14: -wocLevel N = Gegner aus Level N
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -33,6 +36,9 @@ namespace WarOfChampions.Game
                     else if (args[j] == "-wocMenu") shot.battleTicks = -2;
                     else if (args[j] == "-wocStress") shot.stress = true;
                     else if (args[j] == "-wocArmy") shot.army = true;
+                    else if (args[j] == "-wocAuto") shot.autoPlace = true;
+                    else if (args[j] == "-wocBothSides") shot.bothSides = true;
+                    else if (args[j] == "-wocArmyView" && j + 1 < args.Length && int.TryParse(args[j + 1], out var av)) { shot.army = true; shot.armyView = av; }
                     else if (args[j] == "-wocLevel" && j + 1 < args.Length && int.TryParse(args[j + 1], out var lv)) shot.level = lv;
                 return;
             }
@@ -52,17 +58,20 @@ namespace WarOfChampions.Game
                 var m0 = FindAnyObjectByType<MenuScreen>();
                 if (m0 != null) m0.Hide();
                 var a = FindAnyObjectByType<ArmyScreen>(FindObjectsInactive.Include);
-                if (a != null) a.ShowForPreview();
+                if (a != null) a.ShowForPreview(armyView);
                 battleTicks = -2;
             }
             var screen = FindAnyObjectByType<FormationScreen>(FindObjectsInactive.Include);
             if (screen != null && battleTicks > -2)
             {
-                screen.Show(FindAnyObjectByType<MenuScreen>(), level > 0 && session != null ? session.SelectedLevel : null);
+                screen.Show(FindAnyObjectByType<MenuScreen>(), level > 0 && session != null ? session.SelectedLevel : null, bothSides);
                 var m = FindAnyObjectByType<MenuScreen>();
                 if (m != null) m.Hide();
+                if (bothSides && battleTicks >= 0) screen.ShowBothSidesForPreview();
                 if (stress) screen.StartStressBattleForPreview(battleTicks < 0 ? 0 : battleTicks);
                 else if (battleTicks >= 0) screen.StartExampleBattleForPreview(battleTicks);
+                else if (bothSides) screen.ShowBothSidesForPreview();
+                else if (autoPlace) screen.AutoPlaceForPreview();
                 else screen.PlaceExampleForPreview();
             }
             yield return new WaitForSeconds(1f);

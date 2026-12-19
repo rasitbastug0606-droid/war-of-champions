@@ -15,6 +15,8 @@ MonoBehaviour:
   id: level_01_border_post
   displayName: Grenzposten
   description: "12 Schwertk\xE4mpfer mit Schild, dahinter 6 Bogensch\xFCtzen. Zum Aufw\xE4rmen."
+  tutorial: 0
+  tip: "Schilde vorne halten die Schwerter auf, B\xF6gen dahinter schie\xDFen \xFCber sie hinweg."
   squads:
   - label: "Schwertk\xE4mpfer"
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}

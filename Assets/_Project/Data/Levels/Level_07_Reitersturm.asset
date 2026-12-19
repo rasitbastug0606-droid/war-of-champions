@@ -10,11 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
-  m_Name: Level_06_Reitersturm
+  m_Name: Level_07_Reitersturm
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_06_cavalry_charge
   displayName: Reitersturm
   description: "Ritter auf Pferden st\xFCrmen heran. Speere und Piken halten sie auf!"
+  tutorial: 0
+  tip: Speere, Piken und Hellebarden machen viel mehr Schaden gegen Reiter.
   squads:
   - label: Ritter
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
@@ -22,7 +24,7 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 300f15c9f958e6b48b010dc63c039ee4, type: 2}
     - {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
-    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+    - {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
     - {fileID: 11400000, guid: 7b724879cd1d6e04781e2d7e825c3e30, type: 2}
     block: 0
     count: 4
@@ -30,9 +32,9 @@ MonoBehaviour:
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
     rarity: 1
     items:
-    - {fileID: 11400000, guid: abc7590161414ba48ac2b114a44ba3b7, type: 2}
-    - {fileID: 11400000, guid: 3007887467745ad479449160f54b6b41, type: 2}
-    - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
+    - {fileID: 11400000, guid: 96763282fe557fe4bafe61f8843212b8, type: 2}
+    - {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
+    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
     - {fileID: 11400000, guid: 97a306740f9cc8e408c48bbd47925d72, type: 2}
     block: 0
     count: 6

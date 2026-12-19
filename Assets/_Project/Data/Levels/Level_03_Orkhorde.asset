@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
+  m_Name: Level_03_Orkhorde
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
+  id: level_08_orc_horde
+  displayName: Orkhorde
+  description: "Goblins auf Wargen st\xFCrmen vor, dahinter Orks mit Kriegsh\xE4mmern und Schleudern."
+  tutorial: 0
+  tip: "Wargreiter sind schnell. Ein Wall aus Schilden und Speeren f\xE4ngt sie ab."
+  squads:
+  - label: Wargreiter
+    variant: {fileID: 11400000, guid: 90a435c25f847634fa3bfa557badf3c1, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: 96763282fe557fe4bafe61f8843212b8, type: 2}
+    - {fileID: 11400000, guid: 526b55844274f2b4caf21502d5c3e8d9, type: 2}
+    - {fileID: 11400000, guid: b4b078a837e6a5c40a0aecf64af733d3, type: 2}
+    block: 0
+    count: 5
+  - label: Orkbrecher
+    variant: {fileID: 11400000, guid: 089680d42a19a56449b981b87f6e36b4, type: 2}
+    rarity: 2
+    items:
+    - {fileID: 11400000, guid: c98e1ce9be3bf5b42b7d07a299e4c1d9, type: 2}
+    - {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
+    block: 0
+    count: 4
+  - label: Orkhauer
+    variant: {fileID: 11400000, guid: 089680d42a19a56449b981b87f6e36b4, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: e181586e765c63648bcf342deb21ec39, type: 2}
+    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+    block: 1
+    count: 4
+  - label: Goblinschleuder
+    variant: {fileID: 11400000, guid: 90a435c25f847634fa3bfa557badf3c1, type: 2}
+    rarity: 0
+    items:
+    - {fileID: 11400000, guid: 10f56c2eef735a54eb4608dd5bfe16dc, type: 2}
+    block: 1
+    count: 4

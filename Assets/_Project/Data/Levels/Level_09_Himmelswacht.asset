@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
+  m_Name: Level_09_Himmelswacht
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
+  id: level_09_heaven_watch
+  displayName: Himmelswacht
+  description: "Engel: stark in allem. Vorne Speere mit gro\xDFem Schild, dahinter B\xF6gen, Pegasus-Ritter greifen an."
+  tutorial: 0
+  tip: Engel haben hohe Werte. Waffen mit viel Krit (Dolch, Armbrust) helfen.
+  squads:
+  - label: Pegasusritter
+    variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
+    rarity: 4
+    items:
+    - {fileID: 11400000, guid: ca591b6bb4257934f9326a88384c5d47, type: 2}
+    - {fileID: 11400000, guid: a5e74081eab9c4143af251e06869f8ef, type: 2}
+    - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
+    - {fileID: 11400000, guid: 43b5bbfc039a8e94287bb54a8921bc33, type: 2}
+    block: 0
+    count: 2
+  - label: Himmelsspeer
+    variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
+    rarity: 2
+    items:
+    - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
+    - {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}
+    - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
+    block: 0
+    count: 4
+  - label: "Himmelssch\xFCtze"
+    variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
+    rarity: 1
+    items:
+    - {fileID: 11400000, guid: 66ee446d62fb309428e2a94f3ab0b313, type: 2}
+    - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+    block: 1
+    count: 4
