@@ -95,6 +95,7 @@ namespace WarOfChampions.EditorTools
             mso.FindProperty("formationScreen").objectReferenceValue = screen;
             mso.FindProperty("armyScreen").objectReferenceValue = armyScreen;
             mso.FindProperty("converterScreen").objectReferenceValue = AddScreen<ConverterScreen>("Konverter", session); // CP-21
+            mso.FindProperty("shopScreen").objectReferenceValue = AddScreen<ShopScreen>("Shop", session); // CP-22
             mso.FindProperty("session").objectReferenceValue = session;
             mso.ApplyModifiedPropertiesWithoutUndo();
 

@@ -1182,6 +1182,10 @@ namespace WarOfChampions.Game
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
             battleScreen.Begin(worldCamera, formation.Layout, units, BackFromBattle, BackToMenu);
+            // CP-22: Sieg in einem Level gibt Gold (beim ersten Mal mehr und Kristalle). Sandbox gibt nichts.
+            var rewardLevel = twoSided ? null : level;
+            if (rewardLevel != null && session != null)
+                battleScreen.ResultExtra = outcome => outcome == Core.Combat.BattleOutcome.PlayerWins ? session.RewardForWin(rewardLevel) : null;
         }
 
         private void BackFromBattle()

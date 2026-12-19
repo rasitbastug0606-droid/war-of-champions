@@ -79,6 +79,7 @@ namespace WarOfChampions.Game
                         if (v.HasRarity(r)) kinds.Add((v, r));
             var u = Sandbox.TopUpUnits(a, kinds, sandboxTarget);
             var i = Sandbox.TopUpItems(a, items, sandboxTarget);
+            Progress.TopUp(SandboxGold, SandboxCrystals); // CP-22
             return (u, i);
         }
 
@@ -159,6 +160,26 @@ namespace WarOfChampions.Game
 
         private static uint NewSeed() => (uint)System.Environment.TickCount ^ 0x5DEECE66u;
 
+        /// <summary>CP-22: Belohnung für einen Sieg gutschreiben und speichern. Liefert den Text fürs Ergebnis.</summary>
+        public string RewardForWin(LevelDefinition level)
+        {
+            if (level == null) return null;
+            var index = Mathf.Max(0, levels.IndexOf(level));
+            var p = Progress;
+            var gold = Core.Economy.Rewards.GoldForWin(index);
+            var first = p.MarkWon(level.Id);
+            var crystals = 0;
+            if (first)
+            {
+                gold += Core.Economy.Rewards.FirstWinGold(index);
+                crystals = Core.Economy.Rewards.FirstWinCrystals(index);
+            }
+            p.Add(Core.Economy.Currency.Gold, gold);
+            p.Add(Core.Economy.Currency.Crystals, crystals);
+            Save();
+            return first ? $"Erster Sieg! +{gold} Gold, +{crystals} Kristalle" : $"+{gold} Gold";
+        }
+
         /// <summary>CP-21: Alle Gegenstände aus dem Katalog (für Konverter und Kisten).</summary>
         public IReadOnlyList<ItemDefinition> Catalog => items;
 
@@ -166,6 +187,10 @@ namespace WarOfChampions.Game
         {
             if (sandbox) FillSandbox();
         }
+
+        /// <summary>CP-22: In der Sandbox genug Währung zum Testen von Shop und Kisten.</summary>
+        public const int SandboxGold = 5000;
+        public const int SandboxCrystals = 500;
 
         /// <summary>Frische Startarmee inklusive aller Inhalts-Lieferungen.</summary>
         private Army<UnitVariantDefinition, ItemDefinition> BuildStart()
