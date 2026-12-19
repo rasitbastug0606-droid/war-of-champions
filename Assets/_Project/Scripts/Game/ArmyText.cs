@@ -61,7 +61,7 @@ namespace WarOfChampions.Game
             p == null ? "" :
             $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
             $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
-            $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)} · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" +
+            $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)}" + (Rules.CritsAndMisses ? $" · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" : "") +
             (p.MoveTicks(Rules) != Rules.TicksPerCell ? $"\nLaufen: {Seconds(p.MoveTicks(Rules))} pro Feld" + (p.MoveTicks(Rules) > Rules.TicksPerCell ? " (schwer)" : " (schnell)") : "");
 
         /// <summary>CP-16: Prozent als Faktor, z. B. 150 → „1,5“, 200 → „2“.</summary>
@@ -80,7 +80,7 @@ namespace WarOfChampions.Game
                 parts.Add($"Schaden {w.baseDamage}");
                 var ticks = w.attackTicks > 0 ? w.attackTicks : w.attackKind == AttackKind.Ranged ? Rules.RangedAttackTicks : Rules.MeleeAttackTicks;
                 parts.Add(Seconds(ticks));
-                if (w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
+                if (Rules.CritsAndMisses && w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
                 if (w.twoHanded) parts.Add("2 Hände");
                 if (w.bonusVsMounted > 0) parts.Add($"gegen Reiter +{w.bonusVsMounted} %");
                 if (w.chargeBonus > 0) parts.Add($"Ansturm +{w.chargeBonus} %");

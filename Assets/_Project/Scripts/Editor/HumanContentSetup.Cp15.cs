@@ -444,8 +444,8 @@ namespace WarOfChampions.EditorTools
                 s.arraySize = 4;
                 SetSquad(s.GetArrayElementAtIndex(0), "Elfenklinge", elf, Rarity.Common, 0, 6, SwordPath, BucklerPath, LeatherArmorPath);
                 SetSquad(s.GetArrayElementAtIndex(1), "Elfenspeer", elf, Rarity.Uncommon, 0, 6, LongSpearPath, GambesonPath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Waldläufer", elf, Rarity.Common, 1, 6, LongbowPath);
-                SetSquad(s.GetArrayElementAtIndex(3), "Meisterschütze", elf, Rarity.Rare, 2, 2, ElvenBowPath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Waldläufer", elf, Rarity.Common, 1, 8, LongbowPath);
+                SetSquad(s.GetArrayElementAtIndex(3), "Meisterschütze", elf, Rarity.Rare, 2, 3, ElvenBowPath);
             });
 
             var level4 = LoadOrCreate<LevelDefinition>(Level4Path, out _);

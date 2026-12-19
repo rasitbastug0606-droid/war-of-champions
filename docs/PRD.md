@@ -270,7 +270,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
 
 *Umgesetzt (💡 Claudes Konzepte, Zahlen in `BattleRules`, Platzhalter):*
-- **Ohne Würfel: Leisten.** Jede Figur hat eine Krit-Leiste und eine Fehlschlag-Leiste. Jeder Angriff füllt sie um die Chance in Prozent. Bei 100 passiert es, dann beginnt die Leiste von vorn. 20 % Krit heißt also genau jeder 5. Schlag. Das ist fair, vorhersehbar und durchschaubar (UX-Leitlinie), und gleiche Aufstellung ergibt weiterhin den gleichen Kampf (online-tauglich). Die Leisten starten in der Mitte (50). ✅ Rasit 19.12.2026: „Mach, wie du das denkst“ → die Leisten bleiben. Wenn es ihm beim Spielen nicht gefällt, kommt echter Zufall (mit festem Startwert, damit es online-tauglich bleibt).
+- **Ohne Würfel: Leisten.** Jede Figur hat eine Krit-Leiste und eine Fehlschlag-Leiste. Jeder Angriff füllt sie um die Chance in Prozent. Bei 100 passiert es, dann beginnt die Leiste von vorn. 20 % Krit heißt also genau jeder 5. Schlag. Das ist fair, vorhersehbar und durchschaubar (UX-Leitlinie), und gleiche Aufstellung ergibt weiterhin den gleichen Kampf (online-tauglich). Die Leisten starten in der Mitte (50). ✅ Rasit 19.12.2026: „keine Krits erstmal, zu schwer zu balancen für den Anfang“ → Krits und Fehlschläge sind **aus** (`BattleRules.CritsAndMisses = false`, jeder Schlag trifft normal, Krit-Anzeigen ausgeblendet). Der Code bleibt, damit man es später wieder einschalten kann.
 - **Leben** = 40 + 2 × RES. **Schaden pro Schlag** = Waffe + STR (Nahkampf) bzw. DEX (Fernkampf) / 2. Danach wird der Schaden um RES/4 kleiner, und ein Schild hält 2 ab (unverändert).
 - **Krit-Chance** = Waffe + DEX / 5, höchstens 60 %. Ein **Krit** vervielfacht den Schaden **vor** der Rüstung (Standard ×1,5).
 - **Trefferchance** = 95 % + (DEX Angreifer − DEX Ziel) / 2, zwischen 70 und 100 %. Flinke Ziele (Elfen, Goblins) weichen öfter aus. Ein Fehlschlag macht keinen Schaden.
@@ -392,7 +392,8 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   - Im Menü gibt es den Knopf „Sandbox: beide Seiten aufstellen“.
   - Links schaltet der Knopf „Seite“ zwischen deiner Seite und der Gegner-Seite um. Beide Seiten nutzen alle Figuren, auch „Automatisch“ geht für beide.
   - Die Gegner-Seite wird im Kampf gespiegelt und nicht gespeichert.
-- Tests: 192 EditMode grün (neu: `ContentCp18Tests`).
+- Krits und Fehlschläge vorerst aus (Rasit). Danach Level neu abgestimmt, die Leiter „jedes Level schlägt das vorige“ gilt weiter.
+- Tests: 193 EditMode grün (neu: `ContentCp18Tests`).
 - 💡 **Weitere Konzepte (Vorschläge, noch nicht gebaut, Rasit entscheidet):**
   1. **Rassen-Synergien** wie in Auto-Battlern: Stehen 6 oder mehr Figuren einer Rasse in einem Block, bekommt der Block einen kleinen Bonus (z. B. Elfen +DEX).
   2. **Sterne je Level** (1 bis 3): 1 Stern fürs Gewinnen, 2 für wenige Verluste, 3 für schnell gewonnen. Das lädt zum Wiederholen ein.

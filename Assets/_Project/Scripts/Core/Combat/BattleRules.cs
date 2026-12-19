@@ -39,6 +39,9 @@ namespace WarOfChampions.Core.Combat
         public int MinHitChance = 70;
         /// <summary>Startwert der Leisten (50 = in der Mitte, damit der erste Krit nicht zu spät kommt).</summary>
         public int MeterStart = 50;
+        /// <summary>CP-18 (Rasit 19.12.2026): „keine Krits erstmal, zu schwer zu balancen für den Anfang“. Aus = kein Krit und
+        /// kein Fehlschlag (jeder Schlag trifft normal). Der Code bleibt, damit man es später wieder einschalten kann.</summary>
+        public bool CritsAndMisses = false;
 
         // CP-17: Reiter.
         /// <summary>Schneller als so viele Ticks pro Feld läuft niemand, auch nicht auf dem schnellsten Reittier.</summary>

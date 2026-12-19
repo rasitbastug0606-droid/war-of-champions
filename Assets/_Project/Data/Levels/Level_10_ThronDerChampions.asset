@@ -41,7 +41,7 @@ MonoBehaviour:
     variant: {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
     rarity: 4
     items:
-    - {fileID: 11400000, guid: 1053c185b5da0f64fbad2e3edd84abb2, type: 2}
+    - {fileID: 11400000, guid: 419997cc4336854459ccd0fd52931bd3, type: 2}
     - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
     block: 1
     count: 2
@@ -49,7 +49,7 @@ MonoBehaviour:
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
     rarity: 3
     items:
-    - {fileID: 11400000, guid: 5a476b4612f618749903706341ca1d10, type: 2}
-    - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
+    - {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
+    - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
     block: 0
-    count: 2
+    count: 3

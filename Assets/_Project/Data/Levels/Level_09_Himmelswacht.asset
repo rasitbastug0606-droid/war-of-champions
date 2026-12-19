@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_09_heaven_watch
   displayName: Himmelswacht
-  description: "Engel: stark in allem. Vorne Speere mit gro\xDFem Schild, dahinter B\xF6gen, Pegasus-Ritter greifen an."
+  description: "Engel: stark in allem. Vorne Heldenspeere (stark gegen Reiter), dahinter B\xF6gen, Pegasus-Ritter greifen an."
   tutorial: 0
   tip: Engel haben hohe Werte. Waffen mit viel Krit (Dolch, Armbrust) helfen.
   squads:
@@ -32,8 +32,7 @@ MonoBehaviour:
     variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
     rarity: 2
     items:
-    - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
-    - {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}
+    - {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
     - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
     block: 0
     count: 4
@@ -41,7 +40,7 @@ MonoBehaviour:
     variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
     rarity: 1
     items:
-    - {fileID: 11400000, guid: 66ee446d62fb309428e2a94f3ab0b313, type: 2}
+    - {fileID: 11400000, guid: 1053c185b5da0f64fbad2e3edd84abb2, type: 2}
     - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
     block: 1
     count: 4
