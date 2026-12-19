@@ -477,9 +477,9 @@ namespace WarOfChampions.Game
                 JumpToNextRace();
                 return;
             }
-            if (twoSided && pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(sideButton, screenPos))
+            if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(sideButton, screenPos))
             {
-                SwitchSide();
+                if (twoSided) SwitchSide(); else TogglePreview(); // CP-20
                 return;
             }
             if (pointer.press.wasPressedThisFrame && !dragging && RectTransformUtility.RectangleContainsScreenPoint(menuButton, screenPos))
@@ -503,6 +503,14 @@ namespace WarOfChampions.Game
                 if (PlayerFormation.Count == 0) ShowFeedback(twoSided ? "Stell zuerst deine Seite auf." : "Stell zuerst Truppen auf.");
                 else if (twoSided && enemyFormation.Count == 0) ShowFeedback("Stell auch die Gegner-Seite auf (Knopf „Seite“ links).");
                 else StartBattle();
+                return;
+            }
+
+            // CP-20: In der Gegner-Vorschau nur ansehen: eine Figur antippen zeigt ihre Werte.
+            if (previewEnemy)
+            {
+                if (mapping.TryGetCell(world, out var shown)) SelectEnemy(shown);
+                else ShowFeedback("Tippe „Zurück zum Aufstellen“, um deine Armee zu ändern.");
                 return;
             }
 
@@ -841,6 +849,7 @@ namespace WarOfChampions.Game
         {
             menu = from;
             if (twoSided != bothSides && mainFormation != null) { formation = mainFormation; editEnemy = false; }
+            previewEnemy = false; // CP-20
             twoSided = bothSides;
             SetLevel(bothSides ? null : chosenLevel);
             gameObject.SetActive(true);
@@ -908,26 +917,52 @@ namespace WarOfChampions.Game
         }
 
         /// <summary>Gegner: das gewählte Level, sonst die feste Prototyp-Aufstellung (12 Schwertkämpfer, 6 Bogenschützen). CP-19: mit Rasse.</summary>
-        private List<(CellCoord cell, CombatProfile profile, Sprite sprite, RaceDefinition race)> EnemyUnits()
+        /// <summary>CP-20: Eine Gegner-Figur mit allem, was Kampf und Vorschau brauchen.</summary>
+        private sealed class EnemyUnit
         {
-            var result = new List<(CellCoord, CombatProfile, Sprite, RaceDefinition)>();
+            public CellCoord Cell;
+            public CombatProfile Profile;
+            public Sprite Sprite;
+            public RaceDefinition Race;
+            public UnitVariantDefinition Variant;
+            public Rarity Rarity;
+            public IReadOnlyList<ItemDefinition> Items;
+            /// <summary>Trupp-Name, z. B. „Goblinspeer“. Gleicher Name = gleicher Trupp in der Übersicht.</summary>
+            public string Label;
+        }
+
+        private List<EnemyUnit> EnemyUnits()
+        {
+            var result = new List<EnemyUnit>();
             if (twoSided)
             {
                 // CP-18: selbst aufgestellte Gegner-Seite, gespiegelt auf die andere Hälfte.
                 foreach (var p in enemyFormation.Placements)
                     if (unitGroup.TryGetValue(p.UnitId, out var g))
-                        result.Add((formation.Layout.Mirror(p.Origin), groups[g].Profile, groups[g].Sprite, groups[g].Data.Variant.Race));
+                    {
+                        var d = groups[g].Data;
+                        result.Add(new EnemyUnit { Cell = formation.Layout.Mirror(p.Origin), Profile = groups[g].Profile, Sprite = groups[g].Sprite,
+                            Race = d.Variant.Race, Variant = d.Variant, Rarity = d.Rarity, Items = d.Items, Label = $"{d.Variant.DisplayName} {groups[g].Label}" });
+                    }
                 return result;
             }
             if (level != null)
             {
                 foreach (var (cell, squad) in level.Placements(formation.Layout))
                     if (levelProfiles[squad] != null)
-                        result.Add((cell, levelProfiles[squad], levelSprites[squad], level.Squads[squad].variant != null ? level.Squads[squad].variant.Race : null));
+                    {
+                        var s = level.Squads[squad];
+                        result.Add(new EnemyUnit { Cell = cell, Profile = levelProfiles[squad], Sprite = levelSprites[squad],
+                            Race = s.variant != null ? s.variant.Race : null, Variant = s.variant, Rarity = s.rarity, Items = s.items, Label = s.label });
+                    }
                 return result;
             }
             foreach (var (cell, type) in EnemyArmy())
-                result.Add((cell, enemyProfiles[type], enemySprites[type], enemyTypes[type].variant != null ? enemyTypes[type].variant.Race : null));
+            {
+                var e = enemyTypes[type];
+                result.Add(new EnemyUnit { Cell = cell, Profile = enemyProfiles[type], Sprite = enemySprites[type],
+                    Race = e.variant != null ? e.variant.Race : null, Variant = e.variant, Rarity = e.rarity, Items = e.items, Label = e.label });
+            }
             return result;
         }
 
@@ -1021,6 +1056,95 @@ namespace WarOfChampions.Game
             synergyText.text = SynergyLine(Synergies, RacesOf(formation, names), names);
         }
 
+        // ---------- CP-20: Gegner-Vorschau ----------
+
+        private bool previewEnemy;
+        private readonly List<EnemyUnit> previewUnits = new List<EnemyUnit>();
+
+        public void ShowEnemyForPreview() { if (!previewEnemy) TogglePreview(); }
+
+        private void TogglePreview()
+        {
+            previewEnemy = !previewEnemy;
+            selectedEnemy = -1;
+            previewUnits.Clear();
+            if (previewEnemy) previewUnits.AddRange(EnemyUnits());
+            Disarm();
+            dragging = false;
+            dragView.enabled = false;
+            ShowFeedback(previewEnemy ? "Das ist der Gegner. Tippe eine Figur an, um ihre Werte zu sehen." : "Jetzt stellst du wieder DEINE Armee auf.", true);
+            if (!previewEnemy) infoText.text = level != null && !string.IsNullOrEmpty(level.Tip) ? $"Tipp: {level.Tip}" : "";
+            RefreshAll();
+        }
+
+        /// <summary>Kurze Übersicht der Gegner-Trupps, z. B. „12× Goblinspeer (Nahkampf, Reichweite 2)“, mit Konter-Tipp.</summary>
+        public static string EnemySummary(IEnumerable<(string label, CombatProfile profile)> units)
+        {
+            var order = new List<string>();
+            var counts = new Dictionary<string, (int n, CombatProfile p)>();
+            int total = 0, mounted = 0, ranged = 0, reach = 0;
+            foreach (var (label, p) in units)
+            {
+                if (p == null) continue;
+                total++;
+                if (p.IsMounted) mounted++;
+                if (p.IsRanged) ranged++;
+                if (p.IsMelee && p.Range >= 2) reach++;
+                var key = label ?? "?";
+                if (!counts.ContainsKey(key)) { order.Add(key); counts[key] = (0, p); }
+                counts[key] = (counts[key].n + 1, p);
+            }
+            if (total == 0) return "Kein Gegner.";
+            var parts = new List<string>();
+            foreach (var key in order)
+            {
+                var (n, p) = counts[key];
+                var role = p.IsMounted ? "Reiter" : p.IsRanged ? $"Fern {p.Range}" : p.Range > 1 ? $"Nah {p.Range}" : "Nah";
+                parts.Add($"{n}× {key} ({role})");
+            }
+            var text = string.Join(" · ", parts);
+            var tips = new List<string>();
+            if (mounted * 4 >= total) tips.Add("Viele Reiter: Speere und Lanzen treffen sie härter.");
+            if (ranged * 5 >= total * 2) tips.Add("Viele Fernkämpfer: Schilde nach vorne, schnelle Reiter stürmen.");
+            if (reach * 4 >= total) tips.Add("Viele Stangenwaffen: Fernkämpfer halten sie auf Abstand.");
+            return tips.Count == 0 ? text : $"{text}\n<color=#F2C94C>{string.Join(" ", tips)}</color>";
+        }
+
+        private void RefreshEnemyPreviewTexts()
+        {
+            var names = new Dictionary<string, string>();
+            var races = new List<string>();
+            var list = new List<(string, CombatProfile)>();
+            foreach (var e in previewUnits)
+            {
+                races.Add(RaceId(e.Race));
+                if (e.Race != null) names[e.Race.Id] = e.Race.DisplayName;
+                list.Add((e.Label, e.Profile));
+            }
+            // Gegner-Synergien ohne Hinweise (die gelten nur für die eigene Armee).
+            var line = SynergyLine(Synergies, races, names);
+            var cut = line.IndexOf("    <color=#A8A4C8>", System.StringComparison.Ordinal);
+            synergyText.text = cut >= 0 ? line.Substring(0, cut) : line;
+            if (selectedEnemy < 0) infoText.text = EnemySummary(list);
+        }
+
+        private int selectedEnemy = -1;
+
+        /// <summary>Werte einer Gegner-Figur oben rechts (wie bei den eigenen Figuren).</summary>
+        private void SelectEnemy(CellCoord shownCell)
+        {
+            selectedEnemy = -1;
+            for (var i = 0; i < previewUnits.Count; i++)
+                if (formation.Layout.Mirror(previewUnits[i].Cell) == shownCell) selectedEnemy = i;
+            if (selectedEnemy < 0) { RefreshEnemyPreviewTexts(); return; }
+            var e = previewUnits[selectedEnemy];
+            var p = e.Profile;
+            var a = p.Attributes;
+            var rules = Core.Combat.BattleRules.Default;
+            infoText.text = $"{e.Label} · {(e.Variant != null ? e.Variant.DisplayName : "")} · {RarityUtil.GermanName(e.Rarity)} · {ArmyText.Gear(e.Items)}\n" +
+                            $"{ArmyText.Role(p)} · Reichweite {p.Range}{(p.HasShield ? " · Schild" : "")} · Leben {p.Health(rules)} · Schaden {p.HitDamage(rules)} · STR {a.strength} RES {a.resilience} DEX {a.dexterity}";
+        }
+
         private void StartBattle()
         {
             if (battleScreen == null) return;
@@ -1038,13 +1162,13 @@ namespace WarOfChampions.Game
                 });
             }
             var enemyId = 100000;
-            foreach (var (cell, profile, sprite, race) in EnemyUnits())
+            foreach (var e in EnemyUnits())
             {
-                raceOf[enemyId] = RaceId(race);
+                raceOf[enemyId] = RaceId(e.Race);
                 units.Add(new BattleScreen.Unit
                 {
-                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profile),
-                    Sprite = sprite,
+                    Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, e.Cell, e.Profile),
+                    Sprite = e.Sprite,
                 });
             }
 
@@ -1065,6 +1189,7 @@ namespace WarOfChampions.Game
             gameObject.SetActive(true);
             canvas.gameObject.SetActive(true);
             lastScreen = default;
+            previewEnemy = false; // CP-20: nach dem Kampf wieder aufstellen
             RefreshAll();
         }
 
@@ -1091,7 +1216,17 @@ namespace WarOfChampions.Game
             // Einheiten auf dem Feld neu zeichnen.
             foreach (var view in unitViews.Values) Destroy(view.gameObject);
             unitViews.Clear();
-            foreach (var p in formation.Placements)
+            if (previewEnemy)
+            {
+                // CP-20: Gegner gespiegelt auf dieselbe Fläche, damit man ihn in Ruhe ansehen kann.
+                for (var i = 0; i < previewUnits.Count; i++)
+                {
+                    var cell = formation.Layout.Mirror(previewUnits[i].Cell);
+                    var pos = mapping.CellCenter(cell) - new Vector2(0, cellSize * 0.4f);
+                    unitViews[-1 - i] = CreateSprite($"Gegner {i}", previewUnits[i].Sprite, pos, 10 + cell.Column);
+                }
+            }
+            else foreach (var p in formation.Placements)
             {
                 if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
                 var pos = mapping.CellCenter(p.Origin) - new Vector2(0, cellSize * 0.4f);
@@ -1130,11 +1265,19 @@ namespace WarOfChampions.Game
             var levelLabel = twoSided ? (editEnemy ? "GEGNER-Seite    " : "DEINE Seite    ") : level != null ? $"{level.DisplayName} ({level.UnitCount} Gegner)    " : "";
             if (sideButton != null)
             {
-                sideButton.gameObject.SetActive(twoSided);
-                sideText.gameObject.SetActive(twoSided);
-                sideText.text = editEnemy ? "Seite:\nGegner\n(wechseln)" : "Seite:\nDu\n(wechseln)";
+                // CP-20: Ohne Sandbox heißt der Knopf „Gegner ansehen“.
+                sideText.text = twoSided ? (editEnemy ? "Seite:\nGegner\n(wechseln)" : "Seite:\nDu\n(wechseln)")
+                    : previewEnemy ? "Zurück\nzum\nAufstellen" : "Gegner\nansehen";
+                sideButton.GetComponent<Image>().color = previewEnemy ? SlotArmed : SlotColor;
             }
-            if (frontLabel != null) frontLabel.text = twoSided && editEnemy ? "Deine\nArmee\n→" : "Gegner\n→";
+            if (frontLabel != null) frontLabel.text = (twoSided && editEnemy) || previewEnemy ? "Deine\nArmee\n→" : "Gegner\n→";
+            if (previewEnemy)
+            {
+                statusText.text = $"GEGNER: {(level != null ? level.DisplayName : "Testgegner")} · {previewUnits.Count} Figuren";
+                statusText.color = Invalid;
+                RefreshEnemyPreviewTexts();
+                return; // Vorschau: nichts speichern, nichts verändern
+            }
             statusText.text = $"{levelLabel}Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
             RefreshSynergies(); // CP-19

@@ -440,6 +440,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 
 **CP-20: Gegner-Vorschau** 💡
 Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. B. Speere gegen Reiter).
+- **Gebaut 19.12.2026** (Branch `cp-20-gegner-vorschau`, baut auf CP-19 auf): Knopf „Gegner ansehen“ links in der Aufstellung. Er zeigt die Gegner-Armee auf derselben Fläche (gespiegelt), dazu die Trupps („6× Goblinspeer (Nah 2)“), die Synergien des Gegners und Konter-Tipps (viele Reiter → Speere, viele Fernkämpfer → Schilde, viele Stangenwaffen → Fernkampf). Eine Gegner-Figur antippen zeigt ihre Werte. „Zurück zum Aufstellen“ oder der Kampf beenden die Vorschau. In der Sandbox mit beiden Seiten bleibt der Knopf „Seite wechseln“. Vorschau-Bild: `-wocEnemy`.
 
 **CP-21: Konverter** 💡
 - Man legt Gegenstände (später auch Figuren) hinein und bekommt andere, mit Chance auf eine höhere Seltenheit. Beispiel von Rasit: 8 ungewöhnliche Gegenstände, dann eine Chance auf eine höhere Seltenheit.
