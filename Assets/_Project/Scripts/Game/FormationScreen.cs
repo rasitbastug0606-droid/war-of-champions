@@ -97,6 +97,7 @@ namespace WarOfChampions.Game
         private Text raceText;
         private Text statusText;
         private Text infoText;
+        private Text synergyText; // CP-19
         private Text feedbackText;
         private float feedbackUntil;
         private Canvas canvas;
@@ -398,6 +399,14 @@ namespace WarOfChampions.Game
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
             rt.anchoredPosition = new Vector2(84, -8);
             rt.sizeDelta = new Vector2(400, 40);
+
+            // CP-19: aktive Synergien unter der Führung (grün = Bonus, rot = Malus).
+            synergyText = CreateText("Synergien", 11, Color.white, TextAnchor.UpperLeft);
+            synergyText.supportRichText = true;
+            rt = synergyText.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = new Vector2(84, -26);
+            rt.sizeDelta = new Vector2(400, 30);
 
             infoText = CreateText("Info", 11, Color.white, TextAnchor.UpperRight);
             rt = infoText.rectTransform;
@@ -1122,6 +1131,7 @@ namespace WarOfChampions.Game
             if (frontLabel != null) frontLabel.text = twoSided && editEnemy ? "Deine\nArmee\n→" : "Gegner\n→";
             statusText.text = $"{levelLabel}Führung {l.Spent}/{l.Limit}    Einheiten {formation.Count}/{formation.Capacity}";
             statusText.color = l.Remaining > 0 ? Gold : Invalid;
+            RefreshSynergies(); // CP-19
 
             if (session != null && !editEnemy) // CP-18: die Gegner-Seite der Sandbox wird nicht gespeichert
             {

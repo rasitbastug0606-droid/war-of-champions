@@ -30,7 +30,7 @@ MonoBehaviour:
     count: 2
   - label: Himmelsspeer
     variant: {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
-    rarity: 2
+    rarity: 3
     items:
     - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
     - {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}

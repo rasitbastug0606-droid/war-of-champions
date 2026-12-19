@@ -114,15 +114,15 @@ namespace WarOfChampions.Core.Combat
             get
             {
                 var r = new SynergyRules();
-                r.Rules.Add(new SynergyRule("pure_human", "Disziplin", SynergyKind.Pure, "human", null, new BattleBonus(8, 8, 0, 0)));
-                r.Rules.Add(new SynergyRule("pure_elf", "Waldläufer", SynergyKind.Pure, "elf", null, new BattleBonus(0, 0, 15, 0)));
-                r.Rules.Add(new SynergyRule("pure_orc", "Blutrausch", SynergyKind.Pure, "orc", null, new BattleBonus(0, 15, 0, 0)));
+                r.Rules.Add(new SynergyRule("pure_human", "Disziplin", SynergyKind.Pure, "human", null, new BattleBonus(10, 8, 0, 0)));
+                r.Rules.Add(new SynergyRule("pure_elf", "Waldläufer", SynergyKind.Pure, "elf", null, new BattleBonus(5, 0, 10, 0)));
+                r.Rules.Add(new SynergyRule("pure_orc", "Blutrausch", SynergyKind.Pure, "orc", null, new BattleBonus(0, 18, 0, 0)));
                 r.Rules.Add(new SynergyRule("pure_undead", "Unsterblich", SynergyKind.Pure, "undead", null, new BattleBonus(15, 0, 0, 0)));
                 r.Rules.Add(new SynergyRule("pure_angel", "Himmelsschild", SynergyKind.Pure, "angel", null, new BattleBonus(0, 0, 0, 12)));
                 r.Rules.Add(new SynergyRule("pure_demon", "Höllenglut", SynergyKind.Pure, "demon", null, new BattleBonus(0, 10, 5, 0)));
-                r.Rules.Add(new SynergyRule("nature", "Naturbund", SynergyKind.Alliance, "elf", "orc", new BattleBonus(5, 0, 5, 0)));
+                r.Rules.Add(new SynergyRule("nature", "Naturbund", SynergyKind.Alliance, "elf", "orc", new BattleBonus(4, 0, 4, 0)));
                 r.Rules.Add(new SynergyRule("holy", "Heiliger Bund", SynergyKind.Alliance, "human", "angel", new BattleBonus(0, 0, 0, 8)));
-                r.Rules.Add(new SynergyRule("shadow", "Schattenpakt", SynergyKind.Alliance, "undead", "demon", new BattleBonus(0, 8, 0, 0)));
+                r.Rules.Add(new SynergyRule("shadow", "Schattenpakt", SynergyKind.Alliance, "undead", "demon", new BattleBonus(0, 10, 0, 0)));
                 r.Rules.Add(new SynergyRule("old_alliance", "Alte Allianz", SynergyKind.Alliance, "human", "elf", new BattleBonus(0, 0, 8, 0)));
                 r.Rules.Add(new SynergyRule("archenemies", "Erbfeinde", SynergyKind.Feud, "angel", "demon", new BattleBonus(0, -10, 0, 0)));
                 r.Rules.Add(new SynergyRule("light_vs_death", "Licht gegen Tod", SynergyKind.Feud, "angel", "undead", new BattleBonus(0, 0, -10, 0)));

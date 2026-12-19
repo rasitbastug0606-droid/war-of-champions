@@ -210,12 +210,12 @@ namespace WarOfChampions.EditorTools
             Set(level7, so =>
             {
                 SetIdentity(so, "level_07_wild_hunt", "Wilde Jagd");
-                so.FindProperty("description").stringValue = "Skelettreiter und Höllenreiter, dahinter Knochen mit Langspeeren.";
+                so.FindProperty("description").stringValue = "Skelettreiter und Höllenreiter, dahinter Knochen mit Langspeeren. Untote und Dämonen im Schattenpakt.";
                 var s = so.FindProperty("squads");
                 s.arraySize = 3;
-                SetSquad(s.GetArrayElementAtIndex(0), "Höllenreiter", demon, Rarity.Uncommon, 0, 3, GreatAxePath, ScaleArmorPath, HellHorsePath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Skelettreiter", skeleton, Rarity.Uncommon, 0, 8, SabrePath, IronShieldPath, ChainmailPath, SkeletonHorsePath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Knochenspeer", skeleton, Rarity.Common, 1, 5, LongSpearPath, GambesonPath);
+                SetSquad(s.GetArrayElementAtIndex(0), "Höllenreiter", demon, Rarity.Uncommon, 0, 4, GreatAxePath, ScaleArmorPath, HellHorsePath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Skelettreiter", skeleton, Rarity.Uncommon, 0, 7, SabrePath, IronShieldPath, ChainmailPath, SkeletonHorsePath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Knochenspeer", skeleton, Rarity.Common, 1, 4, LongSpearPath, GambesonPath);
             });
         }
     }

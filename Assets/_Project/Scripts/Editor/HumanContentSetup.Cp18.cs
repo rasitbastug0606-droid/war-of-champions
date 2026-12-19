@@ -125,7 +125,7 @@ namespace WarOfChampions.EditorTools
                 var s = so.FindProperty("squads");
                 s.arraySize = 3;
                 SetSquad(s.GetArrayElementAtIndex(0), "Pegasusritter", angel, Rarity.Epic, 0, 2, KnightSwordPath, SunShieldPath, PlateArmorPath, PegasusPath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Himmelsspeer", angel, Rarity.Rare, 0, 4, SpearPath, TowerShieldPath, PlateArmorPath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Himmelsspeer", angel, Rarity.VeryRare, 0, 4, SpearPath, TowerShieldPath, PlateArmorPath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Himmelsschütze", angel, Rarity.Uncommon, 1, 4, CompositeBowPath, ChainmailPath);
             });
 
