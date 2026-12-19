@@ -897,24 +897,27 @@ namespace WarOfChampions.Game
             }
         }
 
-        /// <summary>Gegner: das gewählte Level, sonst die feste Prototyp-Aufstellung (12 Schwertkämpfer, 6 Bogenschützen).</summary>
-        private List<(CellCoord cell, CombatProfile profile, Sprite sprite)> EnemyUnits()
+        /// <summary>Gegner: das gewählte Level, sonst die feste Prototyp-Aufstellung (12 Schwertkämpfer, 6 Bogenschützen). CP-19: mit Rasse.</summary>
+        private List<(CellCoord cell, CombatProfile profile, Sprite sprite, RaceDefinition race)> EnemyUnits()
         {
-            var result = new List<(CellCoord, CombatProfile, Sprite)>();
+            var result = new List<(CellCoord, CombatProfile, Sprite, RaceDefinition)>();
             if (twoSided)
             {
                 // CP-18: selbst aufgestellte Gegner-Seite, gespiegelt auf die andere Hälfte.
                 foreach (var p in enemyFormation.Placements)
-                    if (unitGroup.TryGetValue(p.UnitId, out var g)) result.Add((formation.Layout.Mirror(p.Origin), groups[g].Profile, groups[g].Sprite));
+                    if (unitGroup.TryGetValue(p.UnitId, out var g))
+                        result.Add((formation.Layout.Mirror(p.Origin), groups[g].Profile, groups[g].Sprite, groups[g].Data.Variant.Race));
                 return result;
             }
             if (level != null)
             {
                 foreach (var (cell, squad) in level.Placements(formation.Layout))
-                    if (levelProfiles[squad] != null) result.Add((cell, levelProfiles[squad], levelSprites[squad]));
+                    if (levelProfiles[squad] != null)
+                        result.Add((cell, levelProfiles[squad], levelSprites[squad], level.Squads[squad].variant != null ? level.Squads[squad].variant.Race : null));
                 return result;
             }
-            foreach (var (cell, type) in EnemyArmy()) result.Add((cell, enemyProfiles[type], enemySprites[type]));
+            foreach (var (cell, type) in EnemyArmy())
+                result.Add((cell, enemyProfiles[type], enemySprites[type], enemyTypes[type].variant != null ? enemyTypes[type].variant.Race : null));
             return result;
         }
 
@@ -935,14 +938,84 @@ namespace WarOfChampions.Game
             return list;
         }
 
+        // ---------- CP-19: Synergien ----------
+
+        private Core.Combat.SynergyRules Synergies => session != null ? session.Synergies : Core.Combat.SynergyRules.Default;
+
+        private static string RaceId(RaceDefinition race) => race != null ? race.Id : null;
+
+        /// <summary>Rassen der aufgestellten Figuren einer Aufstellung (für die Anzeige).</summary>
+        private List<string> RacesOf(Formation f, Dictionary<string, string> names)
+        {
+            var list = new List<string>();
+            if (f == null) return list;
+            foreach (var p in f.Placements)
+            {
+                if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
+                var race = groups[g].Data.Variant.Race;
+                list.Add(RaceId(race));
+                if (race != null) names[race.Id] = race.DisplayName;
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Eine Zeile wie „Heiliger Bund: Schutz +8 %“ (grün), „Erbfeinde: Schaden −10 %“ (rot) und ein grauer Hinweis
+        /// „Noch 2 Engel: Heiliger Bund“. Leer, wenn nichts aufgestellt ist.
+        /// </summary>
+        public static string SynergyLine(Core.Combat.SynergyRules rules, List<string> races, IReadOnlyDictionary<string, string> names)
+        {
+            if (rules == null || races == null || races.Count == 0) return "";
+            var statuses = rules.Evaluate(races);
+            var counts = Core.Combat.SynergyRules.Count(races, out _);
+            string Name(string id) => id != null && names != null && names.TryGetValue(id, out var n) ? n : id;
+            var active = new List<string>();
+            string hint = null;
+            var hintMissing = int.MaxValue;
+            foreach (var s in statuses)
+            {
+                var r = s.Rule;
+                if (s.Active)
+                {
+                    var color = r.Kind == Core.Combat.SynergyKind.Feud ? "#F0646E" : "#78E68C";
+                    active.Add($"<color={color}>{r.Name}: {r.Bonus}</color>");
+                    continue;
+                }
+                // Hinweis nur für Bündnisse, bei denen schon eine der Rassen steht (der kleinste Abstand gewinnt).
+                if (r.Kind != Core.Combat.SynergyKind.Alliance) continue;
+                var hasA = counts.ContainsKey(r.RaceA);
+                var hasB = counts.ContainsKey(r.RaceB);
+                if (!hasA && !hasB) continue;
+                var missing = s.MissingA + s.MissingB;
+                if (missing >= hintMissing) continue;
+                hintMissing = missing;
+                var parts = new List<string>();
+                if (s.MissingA > 0) parts.Add($"{s.MissingA}× {Name(r.RaceA)}");
+                if (s.MissingB > 0) parts.Add($"{s.MissingB}× {Name(r.RaceB)}");
+                hint = $"Noch {string.Join(" + ", parts)} für {r.Name}";
+            }
+            var line = active.Count == 0 ? "Synergien: keine" : "Synergien: " + string.Join("  ·  ", active);
+            var pure = statuses.Exists(x => x.Active && x.Rule.Kind == Core.Combat.SynergyKind.Pure);
+            return hint != null && !pure ? $"{line}\n<color=#A8A4C8>{hint}</color>" : line;
+        }
+
+        private void RefreshSynergies()
+        {
+            if (synergyText == null) return;
+            var names = new Dictionary<string, string>();
+            synergyText.text = SynergyLine(Synergies, RacesOf(formation, names), names);
+        }
+
         private void StartBattle()
         {
             if (battleScreen == null) return;
             if (session != null) session.Save();
             var units = new List<BattleScreen.Unit>();
+            var raceOf = new Dictionary<int, string>(); // CP-19: Rasse je Einheit für die Synergien
             foreach (var p in PlayerFormation.Placements)
             {
                 if (!unitGroup.TryGetValue(p.UnitId, out var g)) continue;
+                raceOf[p.UnitId] = RaceId(groups[g].Data.Variant.Race);
                 units.Add(new BattleScreen.Unit
                 {
                     Setup = new Core.Combat.BattleUnitSetup(p.UnitId, Side.Player, p.Origin, groups[g].Profile),
@@ -950,14 +1023,21 @@ namespace WarOfChampions.Game
                 });
             }
             var enemyId = 100000;
-            foreach (var (cell, profile, sprite) in EnemyUnits())
+            foreach (var (cell, profile, sprite, race) in EnemyUnits())
             {
+                raceOf[enemyId] = RaceId(race);
                 units.Add(new BattleScreen.Unit
                 {
                     Setup = new Core.Combat.BattleUnitSetup(enemyId++, Side.Enemy, cell, profile),
                     Sprite = sprite,
                 });
             }
+
+            // CP-19: Synergien für beide Seiten einrechnen (gleiche Regeln für alle).
+            var setups = new List<Core.Combat.BattleUnitSetup>();
+            foreach (var u in units) setups.Add(u.Setup);
+            var boosted = Synergies.Apply(setups, id => raceOf.TryGetValue(id, out var r) ? r : null);
+            for (var i = 0; i < units.Count; i++) units[i] = new BattleScreen.Unit { Setup = boosted[i], Sprite = units[i].Sprite };
 
             dragging = false;
             canvas.gameObject.SetActive(false);
