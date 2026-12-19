@@ -40,6 +40,12 @@ namespace WarOfChampions.Core.Combat
         /// <summary>Startwert der Leisten (50 = in der Mitte, damit der erste Krit nicht zu spät kommt).</summary>
         public int MeterStart = 50;
 
+        // CP-17: Reiter.
+        /// <summary>Schneller als so viele Ticks pro Feld läuft niemand, auch nicht auf dem schnellsten Reittier.</summary>
+        public int MinTicksPerCell = 2;
+        /// <summary>Ansturm: Der erste Nahkampf-Schlag eines Reiters nach dem Laufen macht so viel Prozent Schaden.</summary>
+        public int ChargeDamage = 150;
+
         public static BattleRules Default => new BattleRules();
     }
 }

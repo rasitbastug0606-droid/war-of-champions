@@ -17,7 +17,7 @@ MonoBehaviour:
   slot: 0
   rarity: 1
   category: 2
-  description: Mehr Schaden als das Schwert, gleich schnell.
+  description: "Zweih\xE4ndig: viel mehr Schaden als das Schwert, aber kein Schild."
   bonusAttributes:
     strength: 4
     intelligence: 0
@@ -25,16 +25,19 @@ MonoBehaviour:
     dexterity: 0
   resistances: []
   extraMoveTicks: 0
+  mountSpeed: 0
   fieldLayer: {fileID: 21300000, guid: a8a65bb98def2574881e423dad547b3f, type: 3}
   weapon:
     attackKind: 0
     range: 1
-    baseDamage: 8
+    baseDamage: 12
     damageElement: 0
-    twoHanded: 0
-    attackTicks: 10
+    twoHanded: 1
+    attackTicks: 12
     critChance: 12
     critDamage: 150
+    bonusVsMounted: 0
+    chargeBonus: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

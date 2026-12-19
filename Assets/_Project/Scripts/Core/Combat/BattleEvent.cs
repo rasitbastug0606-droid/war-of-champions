@@ -16,6 +16,8 @@ namespace WarOfChampions.Core.Combat
         Normal,
         Critical,
         Miss,
+        /// <summary>CP-17: Ansturm eines Reiters (ohne Krit).</summary>
+        Charge,
     }
 
     /// <summary>

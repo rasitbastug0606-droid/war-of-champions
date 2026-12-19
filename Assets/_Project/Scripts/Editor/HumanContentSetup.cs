@@ -69,6 +69,8 @@ namespace WarOfChampions.EditorTools
             public Attributes Bonus;
             public WeaponStats Weapon = new WeaponStats { range = 1 };
             public int ExtraMoveTicks;
+            /// <summary>CP-17: Bonus gegen Reiter (%), Ansturm-Bonus (%), Tempo eines Reittiers.</summary>
+            public int VsMounted, ChargeBonus, MountSpeed;
             public System.Func<Texture2D> Draw;
         }
 
@@ -113,18 +115,18 @@ namespace WarOfChampions.EditorTools
             new ItemSpec { Path = SwordPath, Id = "sword_common", Category = ItemCategory.Sword, Name = "Schwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Ausgewogen. Passt zu einem Schild.",
                 Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(6, 10), Layer = "Layer_Sword", Draw = DrawSword },
-            new ItemSpec { Path = HandAxePath, Id = "hand_axe_common", Category = ItemCategory.Axe, Name = "Handaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+            new ItemSpec { Path = HandAxePath, Id = "hand_axe_common", Category = ItemCategory.Axe, Name = "Kurzaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Langsamer als ein Schwert, aber härtere Treffer. Gut gegen Rüstung.",
                 Bonus = new Attributes(2, 0, 0, 0), Weapon = Melee(9, 13), Layer = "Layer_HandAxe", Draw = DrawHandAxe },
-            new ItemSpec { Path = SpearPath, Id = "spear_common", Category = ItemCategory.Polearm, Name = "Speer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
-                Description = "Reicht 2 Felder: kämpft aus der zweiten Reihe hinter einem Schwertkämpfer mit. Einhändig, Schild möglich.",
-                Bonus = new Attributes(1, 0, 0, 0), Weapon = Melee(5, 11, reach: 2), Layer = "Layer_Spear", Draw = DrawSpear },
+            new ItemSpec { Path = SpearPath, Id = "spear_common", Category = ItemCategory.Polearm, Name = "Kurzspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
+                Description = "Kurzer Speer für eine Hand: mit Schild nutzbar, reicht aber nur 1 Feld. Stark gegen Reiter.",
+                Bonus = new Attributes(1, 0, 0, 0), Weapon = Melee(6, 10), VsMounted = 50, Layer = "Layer_ShortSpear", Draw = DrawShortSpear },
             new ItemSpec { Path = BowPath, Id = "bow_common", Category = ItemCategory.Bow, Name = "Kurzbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Schießt schneller als ein Langbogen, aber nicht so weit.",
                 Bonus = new Attributes(0, 0, 0, 2), Weapon = Ranged(6, 5, 13), Layer = "Layer_Bow", Draw = DrawBow },
             new ItemSpec { Path = LongswordPath, Id = "longsword_uncommon", Category = ItemCategory.Sword, Name = "Langschwert", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
-                Description = "Mehr Schaden als das Schwert, gleich schnell.",
-                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(8, 10), Layer = "Layer_Longsword", Draw = DrawLongsword },
+                Description = "Zweihändig: viel mehr Schaden als das Schwert, aber kein Schild.",
+                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(12, 12, twoHanded: true), Layer = "Layer_Longsword", Draw = DrawLongsword },
             new ItemSpec { Path = LongbowPath, Id = "longbow_uncommon", Category = ItemCategory.Bow, Name = "Langbogen", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Uncommon,
                 Description = "Größte Reichweite der einfachen Bögen, braucht aber länger pro Schuss.",
                 Bonus = new Attributes(0, 0, 0, 4), Weapon = Ranged(8, 6, 17), Layer = "Layer_Longbow", Draw = DrawLongbow },
@@ -133,7 +135,7 @@ namespace WarOfChampions.EditorTools
                 Bonus = new Attributes(0, 0, 0, 1), Weapon = Ranged(7, 14, 25), Layer = "Layer_Crossbow", Draw = DrawCrossbow },
             new ItemSpec { Path = HalberdPath, Id = "halberd_rare", Category = ItemCategory.Polearm, Name = "Hellebarde", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
                 Description = "Stangenwaffe mit Axtklinge: reicht 2 Felder, trifft hart. Braucht beide Hände.",
-                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(11, 14, reach: 2, twoHanded: true), Layer = "Layer_Halberd", Draw = DrawHalberd },
+                Bonus = new Attributes(4, 0, 0, 0), Weapon = Melee(11, 14, reach: 2, twoHanded: true), VsMounted = 75, Layer = "Layer_Halberd", Draw = DrawHalberd },
             new ItemSpec { Path = GreatAxePath, Id = "great_axe_rare", Category = ItemCategory.Axe, Name = "Streitaxt", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Rare,
                 Description = "Riesige zweihändige Axt. Langsam, aber jeder Treffer sitzt.",
                 Bonus = new Attributes(5, 0, 0, 0), Weapon = Melee(18, 16, twoHanded: true), Layer = "Layer_GreatAxe", Draw = DrawGreatAxe },
@@ -150,8 +152,8 @@ namespace WarOfChampions.EditorTools
                 Description = "Legendärer Bogen mit der größten Reichweite.",
                 Bonus = new Attributes(0, 0, 0, 10), Weapon = Ranged(9, 10, 14), Layer = "Layer_StormBow", Draw = DrawStormBow },
             new ItemSpec { Path = HeroSpearPath, Id = "hero_spear_mythic", Category = ItemCategory.Polearm, Name = "Heldenspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Mythic,
-                Description = "Mythischer Speer: reicht 2 Felder, einhändig, mit Schild nutzbar.",
-                Bonus = new Attributes(10, 0, 5, 0), Weapon = Melee(14, 10, reach: 2), Layer = "Layer_HeroSpear", Draw = DrawHeroSpear },
+                Description = "Mythischer Langspeer: reicht 2 Felder, zweihändig. Durchbohrt jeden Reiter.",
+                Bonus = new Attributes(10, 0, 5, 0), Weapon = Melee(17, 11, reach: 2, twoHanded: true), VsMounted = 100, Layer = "Layer_HeroSpear", Draw = DrawHeroSpear },
 
             // ---- Schilde ----
             new ItemSpec { Path = ShieldPath, Id = "shield_common", Category = ItemCategory.Shield, Name = "Holzschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Common,
@@ -257,9 +259,10 @@ namespace WarOfChampions.EditorTools
             });
 
             var body = DrawField();
-            foreach (var spec in System.Linq.Enumerable.Concat(Items(), MoreItems()))
+            foreach (var spec in System.Linq.Enumerable.Concat(System.Linq.Enumerable.Concat(Items(), MoreItems()), Cp17Items()))
             {
-                var layer = CreateLayer($"{LayerFolder}/{spec.Layer}.png", spec.Draw(), body);
+                // Reittiere haben eine eigene Bildgröße (16 × 16), daher ohne Körper-Vergleich beim Umriss.
+                var layer = CreateLayer($"{LayerFolder}/{spec.Layer}.png", spec.Draw(), spec.Slot == EquipmentSlot.Mount ? null : body);
                 SyncItem(spec, layer);
             }
             Object.DestroyImmediate(body);
@@ -268,6 +271,7 @@ namespace WarOfChampions.EditorTools
             CreateLevels(variant);
             CreateRaces();
             CreateMoreLevels();
+            CreateCp17Levels();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
@@ -347,7 +351,7 @@ namespace WarOfChampions.EditorTools
                 var squads = so.FindProperty("squads");
                 squads.arraySize = 5;
                 SetSquad(squads.GetArrayElementAtIndex(0), "Schildwache", human, Rarity.Uncommon, 0, 6, SwordPath, IronShieldPath, ChainmailPath);
-                SetSquad(squads.GetArrayElementAtIndex(1), "Speerträger", human, Rarity.Common, 0, 6, SpearPath, ShieldPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(1), "Speerträger", human, Rarity.Common, 0, 6, LongSpearPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(2), "Hauptmann", human, Rarity.Rare, 0, 1, HalberdPath, ChainmailPath);
                 SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 4, CrossbowPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(4), "Langbogenschütze", human, Rarity.Uncommon, 2, 2, LongbowPath);
@@ -399,6 +403,7 @@ namespace WarOfChampions.EditorTools
                 so.FindProperty("rarity").enumValueIndex = (int)spec.Rarity;
                 so.FindProperty("category").enumValueIndex = (int)spec.Category;
                 so.FindProperty("extraMoveTicks").intValue = spec.ExtraMoveTicks;
+                so.FindProperty("mountSpeed").intValue = spec.Slot == EquipmentSlot.Mount ? spec.MountSpeed : 0;
                 SetAttributes(so.FindProperty("bonusAttributes"), spec.Bonus);
                 if (layer != null) so.FindProperty("fieldLayer").objectReferenceValue = layer;
                 var w = so.FindProperty("weapon");
@@ -410,6 +415,8 @@ namespace WarOfChampions.EditorTools
                 w.FindPropertyRelative("twoHanded").boolValue = weapon.twoHanded;
                 w.FindPropertyRelative("attackTicks").intValue = weapon.attackTicks;
                 var (critChance, critDamage) = spec.Slot == EquipmentSlot.Weapon ? CritFor(spec.Category) : (0, 0);
+                w.FindPropertyRelative("bonusVsMounted").intValue = spec.VsMounted;
+                w.FindPropertyRelative("chargeBonus").intValue = spec.ChargeBonus;
                 w.FindPropertyRelative("critChance").intValue = critChance;
                 w.FindPropertyRelative("critDamage").intValue = critDamage;
             });

@@ -10,6 +10,8 @@ namespace WarOfChampions.Core
         IReadOnlyList<ElementResistance> Resistances { get; }
         /// <summary>CP-14: Gewicht. So viele Ticks braucht die Einheit zusätzlich pro Feld (schwere Rüstung = langsamer).</summary>
         int ExtraMoveTicks { get; }
+        /// <summary>CP-17: Reittier. So viele Ticks schneller pro Feld (Pferd 2 = statt 5 nur 3 Ticks).</summary>
+        int MountSpeed => 0;
     }
 
     /// <summary>
@@ -43,8 +45,17 @@ namespace WarOfChampions.Core
         public int AttackTicks(Combat.BattleRules rules) =>
             Weapon.attackTicks > 0 ? Weapon.attackTicks : IsRanged ? rules.RangedAttackTicks : rules.MeleeAttackTicks;
 
-        /// <summary>CP-14: Ticks pro Feld beim Laufen (Grundtempo + Gewicht der Ausrüstung).</summary>
-        public int MoveTicks(Combat.BattleRules rules) => rules.TicksPerCell + ExtraMoveTicks;
+        /// <summary>CP-17: Sitzt auf einem Reittier (zählt als Reiter: schneller, Ansturm, Speere treffen härter).</summary>
+        public bool IsMounted { get; }
+        /// <summary>CP-17: So viele Ticks pro Feld spart das Reittier.</summary>
+        public int MountSpeed { get; }
+
+        /// <summary>CP-14: Ticks pro Feld beim Laufen (Grundtempo + Gewicht − Reittier, mindestens MinTicksPerCell).</summary>
+        public int MoveTicks(Combat.BattleRules rules)
+        {
+            var t = rules.TicksPerCell + ExtraMoveTicks - MountSpeed;
+            return t < rules.MinTicksPerCell ? rules.MinTicksPerCell : t;
+        }
 
         /// <summary>CP-16: Krit-Chance in Prozent: Waffe + DEX / Teiler, höchstens MaxCritChance.</summary>
         public int CritChance(Combat.BattleRules rules)
@@ -63,8 +74,11 @@ namespace WarOfChampions.Core
         /// <summary>CP-16: Krit-Schaden in Prozent (Waffe oder Standard).</summary>
         public int CritDamage(Combat.BattleRules rules) => Weapon.critDamage >= 100 ? Weapon.critDamage : rules.DefaultCritDamage;
 
-        private CombatProfile(Attributes attributes, WeaponStats weapon, bool hasShield, int extraMoveTicks, Dictionary<Element, int> resistances)
+        private CombatProfile(Attributes attributes, WeaponStats weapon, bool hasShield, int extraMoveTicks, Dictionary<Element, int> resistances,
+            bool isMounted = false, int mountSpeed = 0)
         {
+            IsMounted = isMounted;
+            MountSpeed = mountSpeed < 0 ? 0 : mountSpeed;
             Attributes = attributes;
             Weapon = weapon;
             HasShield = hasShield;
@@ -86,6 +100,8 @@ namespace WarOfChampions.Core
             var weapon = Unarmed;
             var hasShield = false;
             var extraMove = 0;
+            var mounted = false;
+            var mountSpeed = 0;
             if (loadout != null)
             {
                 foreach (var item in loadout.All)
@@ -95,10 +111,15 @@ namespace WarOfChampions.Core
                     if (item.Slot == EquipmentSlot.Weapon) weapon = item.Weapon;
                     if (item.Slot == EquipmentSlot.Shield) hasShield = true;
                     if (item.ExtraMoveTicks > 0) extraMove += item.ExtraMoveTicks;
+                    if (item.Slot == EquipmentSlot.Mount)
+                    {
+                        mounted = true;
+                        mountSpeed += item.MountSpeed;
+                    }
                 }
             }
 
-            return new CombatProfile(attributes, weapon, hasShield, extraMove, resistances);
+            return new CombatProfile(attributes, weapon, hasShield, extraMove, resistances, mounted, mountSpeed);
         }
 
         private static void AddResistances(Dictionary<Element, int> target, IReadOnlyList<ElementResistance> source)

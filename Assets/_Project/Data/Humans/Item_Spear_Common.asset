@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Item_Spear_Common
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
   id: spear_common
-  displayName: Speer
+  displayName: Kurzspeer
   slot: 0
   rarity: 0
   category: 5
-  description: "Reicht 2 Felder: k\xE4mpft aus der zweiten Reihe hinter einem Schwertk\xE4mpfer mit. Einh\xE4ndig, Schild m\xF6glich."
+  description: "Kurzer Speer f\xFCr eine Hand: mit Schild nutzbar, reicht aber nur 1 Feld. Stark gegen Reiter."
   bonusAttributes:
     strength: 1
     intelligence: 0
@@ -25,16 +25,19 @@ MonoBehaviour:
     dexterity: 0
   resistances: []
   extraMoveTicks: 0
-  fieldLayer: {fileID: 21300000, guid: bb7935dba5dbc684b922f47f3b817e94, type: 3}
+  mountSpeed: 0
+  fieldLayer: {fileID: 21300000, guid: 272b5932241cd8d459ce2411c793cdcb, type: 3}
   weapon:
     attackKind: 0
-    range: 2
-    baseDamage: 5
+    range: 1
+    baseDamage: 6
     damageElement: 0
     twoHanded: 0
-    attackTicks: 11
+    attackTicks: 10
     critChance: 8
     critDamage: 150
+    bonusVsMounted: 50
+    chargeBonus: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

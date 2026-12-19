@@ -295,21 +295,67 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   - Im Kampf blitzt ein Krit gold auf, ein Fehlschlag gar nicht.
 - Tests: 170 EditMode grün. Geprüft wird u. a.: genau jeder 5. Schlag ist ein Krit, ein Krit wirkt vor der Rüstung, ein flinkes Ziel weicht 15 von 100 Mal aus, und jede Waffe hat Krit-Werte.
 
-**CP-17: Elemente, Resistenzen, Zauberstab** 💡
+**CP-17: Waffenvarianten, Reittiere, besseres Inventar** 🔨 gebaut 19.12.2026, wartet auf Rasits Handy-Test (Branch `cp-17-reiter-waffen`, baut auf CP-16 auf)
+*Rasits Wünsche (19.12.2026):* Waffen in Lang- und Kurzform (Langaxt, Kurzaxt, Langspeer, Kurzspeer, Wurfspeer als Fernwaffe). Zweihänder wie Langschwert, große Axt und großer Speer gehen wie der Bogen nicht mit Schild. Speere mit Schild schlagen nur 1 Reihe weit, sonst wären sie zu stark. Speere und Lanzen sind stark gegen Reiter. Dazu kommen Pferde und Fantasy-Reittiere (Skelettpferd, Einhorn, Pegasus, Höllenpferd …), aber nicht jede Rasse braucht ein eigenes. Das Inventar zeigt **verschiedene Gegenstände je Kategorie** statt der Gesamtstückzahl. Die Oberfläche soll sich an Sammelspielen wie Capybara Go orientieren.
+- ✅ **Regel:** Jede Nahkampfwaffe mit Reichweite 2 ist zweihändig, also ohne Schild. Das wird beim Prüfen der Spieldaten erzwungen. Einhändige Speere reichen 1 Feld.
+- **Waffen:**
+  - Kurzspeer (der alte „Speer“) reicht jetzt 1 Feld, eine Hand, Schild möglich, +50 % gegen Reiter.
+  - Langschwert: zweihändig, 12 Schaden.
+  - Heldenspeer: zweihändig, +100 % gegen Reiter.
+  - Hellebarde: +75 % gegen Reiter.
+  - Wurfspeer: Fernwaffe, +30 % gegen Reiter.
+  - Die Handaxt heißt jetzt Kurzaxt.
+  - Neu: Kurzschwert (C), Langspeer (C, Reichweite 2, zweihändig, +75 %), Wurfaxt (U, Fern 3, einhändig), Langaxt (U, Reichweite 2, zweihändig), Reiterlanze (R, einhändig, Ansturm ×2), Pike (VR, Reichweite 2, doppelter Schaden gegen Reiter).
+- **Reiter** (💡 Claudes Konzept):
+  - Reittiere liegen im neuen Platz „Reittier“. Wer eines trägt, ist ein Reiter und kostet **1 Führung mehr** (GDD-Aufschlag).
+  - Reiter laufen schneller: Pferd 0,3 s pro Feld statt 0,5 s, schnelle Reittiere 0,2 s. Niemand läuft schneller als 0,2 s.
+  - **Ansturm:** Der erste Nahkampf-Schlag nach dem Laufen macht ×1,5 Schaden, mit der Reiterlanze ×2. Er blitzt wie ein Krit.
+  - **Bonus gegen Reiter:** Speere, Piken und Lanzen machen mehr Schaden, wenn das Ziel ein Reiter ist. Beides wirkt vor der Rüstung.
+  - Das Reiterbild wird 7 Pixel höher, die Figur sitzt auf dem Tier.
+- **8 Reittiere:**
+
+  | Reittier | Seltenheit | Boni |
+  |---|---|---|
+  | Pferd | C | RES +2 |
+  | Warg (Riesenwolf) | U | STR +3, RES +1, DEX +2 |
+  | Schlachtross | R | STR +2, RES +6 |
+  | Skelettpferd | R | STR +2, RES +4, DEX +1, schnell (0,2 s pro Feld) |
+  | Einhorn | E | INT +6, RES +2, DEX +6, schnell |
+  | Höllenross | L | STR +8, RES +6, schnell |
+  | Pegasus | L | STR +2, INT +2, RES +4, DEX +8, schnell |
+  | Greif | M | STR +10, RES +8, DEX +6, schnell |
+
+  Alle Reittiere kann jede Rasse nutzen (⚠️ Rasit fragen, ob manche nur für eine Rasse sein sollen).
+- **Inventar neu (wie in Sammelspielen):**
+  - Raster mit 4 × 3 Feldern. Jedes Feld hat einen Rahmen in der Farbe der Seltenheit, zeigt das Bild der Figur mit dem Gegenstand und klein die Stückzahl (×30).
+  - Innen ist das Feld grün, wenn der Gegenstand passt, und rot, wenn nicht.
+  - Oben steht „Waffen · 30 Arten“, also wie viele **verschiedene** Gegenstände es in der Kategorie gibt.
+  - Die Reiter heißen Alle / Waffen / Schilde / Rüstung / Reittier.
+  - Einmal antippen zeigt Name, Seltenheit, Waffentyp und Werte. Nochmal antippen oder „Anlegen“ legt an.
+- **Level 6 „Reitersturm“** (Ritter mit Lanze auf Schlachtross, Reiter, Bogenschützen) und **Level 7 „Wilde Jagd“** (Höllenreiter, Skelettreiter, Knochen mit Langspeer).
+- Die Level 2 bis 4 nutzen jetzt Langspeere ohne Schild.
+- Tests: 183 EditMode grün. Geprüft wird u. a.:
+  - Reichweite 2 nur zweihändig.
+  - Ein Reittier macht schneller, und Reiter kosten +1 Führung.
+  - Speere treffen nur Reiter härter.
+  - Ansturm gibt es nur einmal nach dem Laufen, und Fußsoldaten stürmen nie an.
+  - Das Reiterbild ist höher.
+
+**CP-18: Elemente, Resistenzen, Zauberstab** 💡
 - Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT). Weitere Rassen (Zwerge, Kobolde …) mit eigenen Elementen.
 
 **Teil C: Grafik und Gefühl (ganz am Ende, Rasit 18.12.2026)**
 
-**CP-18: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
-**CP-19: Animationen** 💡
-**CP-20: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
-**CP-21: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
+**CP-19: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
+**CP-20: Animationen** 💡
+**CP-21: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
+**CP-22: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
 
 ### Phase 3 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Siehe oben: CP-10 bis CP-21 |
-| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-17 |
+| 2 | Siehe oben: CP-10 bis CP-22 |
+| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-18 |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
 | 6 | Inventar, Packs/Truhen, Converter |

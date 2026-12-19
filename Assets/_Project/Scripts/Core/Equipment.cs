@@ -46,6 +46,10 @@ namespace WarOfChampions.Core
         public int critChance;
         /// <summary>CP-16: Schaden eines kritischen Treffers in Prozent (150 = anderthalbfach). 0 = Standard aus den Kampfregeln.</summary>
         public int critDamage;
+        /// <summary>CP-17: Mehr Schaden gegen Reiter in Prozent (Speer 50 = anderthalbfach). Speere, Lanzen, Hellebarden.</summary>
+        public int bonusVsMounted;
+        /// <summary>CP-17: Zusätzlicher Ansturm-Schaden in Prozent, wenn ein Reiter nach dem Laufen zuschlägt (Lanze).</summary>
+        public int chargeBonus;
 
         public void Validate(string context, List<string> errors)
         {
@@ -56,6 +60,11 @@ namespace WarOfChampions.Core
             if (attackTicks < 0) errors.Add($"{context}: Angriffstempo darf nicht negativ sein ({attackTicks}).");
             if (critChance < 0 || critChance > 100) errors.Add($"{context}: Krit-Chance muss zwischen 0 und 100 liegen ({critChance}).");
             if (critDamage != 0 && critDamage < 100) errors.Add($"{context}: Krit-Schaden muss 0 (Standard) oder mindestens 100 sein ({critDamage}).");
+            if (bonusVsMounted < 0) errors.Add($"{context}: Bonus gegen Reiter darf nicht negativ sein ({bonusVsMounted}).");
+            if (chargeBonus < 0) errors.Add($"{context}: Ansturm-Bonus darf nicht negativ sein ({chargeBonus}).");
+            // CP-17 (Rasit 19.12.2026): Wer 2 Reihen weit schlägt, braucht beide Hände. Speere mit Schild reichen nur 1 Feld.
+            if (attackKind == AttackKind.Melee && range > 1 && !twoHanded)
+                errors.Add($"{context}: Langwaffen mit Reichweite {range} müssen zweihändig sein (kein Schild).");
         }
     }
 
@@ -137,5 +146,6 @@ namespace WarOfChampions.Core
         LightArmor = 10,
         MediumArmor = 11,
         HeavyArmor = 12,
+        Mount = 13,      // Reittier (CP-17)
     }
 }

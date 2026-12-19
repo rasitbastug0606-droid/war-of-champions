@@ -303,7 +303,8 @@ namespace WarOfChampions.Game
                             mv.From = CurrentPosition(mv);
                             mv.To = CellPosition(e.To);
                             mv.MoveStart = Time.time;
-                            mv.MoveDuration = battle.Rules.TicksPerCell * secondsPerTick / speed;
+                            var mover = battle.Find(e.UnitId); // CP-17: Reiter laufen schneller, schwere Rüstung langsamer
+                            mv.MoveDuration = (mover != null ? mover.Profile.MoveTicks(battle.Rules) : battle.Rules.TicksPerCell) * secondsPerTick / speed;
                         }
                         break;
                     case BattleEventType.Attack:
@@ -337,7 +338,7 @@ namespace WarOfChampions.Game
             // CP-16: Fehlschlag = kein Blitz. Krit = längerer goldener Blitz.
             if (e.Hit != HitKind.Miss)
             {
-                var crit = e.Hit == HitKind.Critical;
+                var crit = e.Hit == HitKind.Critical || e.Hit == HitKind.Charge; // CP-17: Ansturm blitzt wie ein Krit
                 t.HitUntil = Time.time + (crit ? 0.25f : 0.12f);
                 t.HitColor = crit ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 0.55f, 0.55f);
             }

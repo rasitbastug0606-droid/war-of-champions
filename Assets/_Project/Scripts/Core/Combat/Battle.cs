@@ -44,6 +44,8 @@ namespace WarOfChampions.Core.Combat
         /// <summary>CP-16: Krit- und Fehlschlag-Leiste (0 bis 99). Bei 100 passiert es.</summary>
         internal int CritMeter;
         internal int MissMeter;
+        /// <summary>CP-17: Ist gerade gelaufen: Der nächste Nahkampf-Schlag eines Reiters ist ein Ansturm.</summary>
+        internal bool ChargeReady;
 
         internal BattleUnit(BattleUnitSetup s, int maxHealth)
         {
@@ -168,10 +170,13 @@ namespace WarOfChampions.Core.Combat
         }
 
         /// <summary>Schaden eines Treffers von attacker auf target. CP-16: Ein Krit vervielfacht den Schaden vor der Rüstung.</summary>
-        public int DamageOf(CombatProfile attacker, CombatProfile target, bool critical = false)
+        public int DamageOf(CombatProfile attacker, CombatProfile target, bool critical = false, bool charge = false)
         {
             var raw = attacker.HitDamage(Rules);
             if (critical) raw = raw * attacker.CritDamage(Rules) / 100;
+            // CP-17: Ansturm (Reiter nach dem Laufen) und Bonus gegen Reiter (Speere, Lanzen), beides vor der Rüstung.
+            if (charge) raw = raw * (Rules.ChargeDamage + attacker.Weapon.chargeBonus) / 100;
+            if (target.IsMounted && attacker.Weapon.bonusVsMounted > 0) raw = raw * (100 + attacker.Weapon.bonusVsMounted) / 100;
             raw -= target.Attributes.resilience / Math.Max(1, Rules.ResilienceArmorDivisor);
             if (target.HasShield) raw -= Rules.ShieldBlock;
             // Element-Widerstand in Prozent (z. B. 25 = ein Viertel weniger).
@@ -223,6 +228,8 @@ namespace WarOfChampions.Core.Combat
         private void Attack(BattleUnit u, BattleUnit target)
         {
             u.AttackCooldown = u.Profile.AttackTicks(Rules);
+            var charge = u.ChargeReady && u.Profile.IsMounted && u.Profile.IsMelee;
+            u.ChargeReady = false;
             u.MissMeter += 100 - HitChance(u.Profile, target.Profile);
             if (u.MissMeter >= 100)
             {
@@ -233,10 +240,10 @@ namespace WarOfChampions.Core.Combat
             u.CritMeter += u.Profile.CritChance(Rules);
             var critical = u.CritMeter >= 100;
             if (critical) u.CritMeter -= 100;
-            var damage = DamageOf(u.Profile, target.Profile, critical);
+            var damage = DamageOf(u.Profile, target.Profile, critical, charge);
             hits.Add((u, target, damage));
             events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, damage,
-                critical ? HitKind.Critical : HitKind.Normal));
+                critical ? HitKind.Critical : charge ? HitKind.Charge : HitKind.Normal));
         }
 
         private void ApplyHits()
@@ -275,6 +282,7 @@ namespace WarOfChampions.Core.Combat
                 var from = u.Cell;
                 occupied.Remove(from);
                 u.Cell = next;
+                u.ChargeReady = true;
                 occupied[next] = u;
                 u.MoveCooldown = u.Profile.MoveTicks(Rules);
                 events.Add(new BattleEvent(Tick, BattleEventType.Move, u.Id, 0, from, next, 0));

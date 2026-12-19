@@ -50,7 +50,7 @@ namespace WarOfChampions.Game
 
         /// <summary>Rolle in einem Wort, je nach Waffe.</summary>
         public static string Role(CombatProfile profile) =>
-            profile == null ? "" : profile.IsRanged ? "Fernkampf" : "Nahkampf";
+            profile == null ? "" : (profile.IsMounted ? "Reiter, " : "") + (profile.IsRanged ? "Fernkampf" : "Nahkampf");
 
         /// <summary>CP-14: Sekunden mit einer Nachkommastelle, z. B. „1,2 s“ (10 Ticks = 1 Sekunde).</summary>
         public static string Seconds(int ticks) => $"{ticks / 10},{ticks % 10} s";
@@ -62,7 +62,7 @@ namespace WarOfChampions.Game
             $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
             $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
             $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)} · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" +
-            (p.ExtraMoveTicks > 0 ? $"\nSchwer: +{Seconds(p.ExtraMoveTicks)} pro Feld" : "");
+            (p.MoveTicks(Rules) != Rules.TicksPerCell ? $"\nLaufen: {Seconds(p.MoveTicks(Rules))} pro Feld" + (p.MoveTicks(Rules) > Rules.TicksPerCell ? " (schwer)" : " (schnell)") : "");
 
         /// <summary>CP-16: Prozent als Faktor, z. B. 150 → „1,5“, 200 → „2“.</summary>
         public static string Factor(int percent) =>
@@ -82,6 +82,8 @@ namespace WarOfChampions.Game
                 parts.Add(Seconds(ticks));
                 if (w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
                 if (w.twoHanded) parts.Add("2 Hände");
+                if (w.bonusVsMounted > 0) parts.Add($"gegen Reiter +{w.bonusVsMounted} %");
+                if (w.chargeBonus > 0) parts.Add($"Ansturm +{w.chargeBonus} %");
             }
             var b = item.BonusAttributes;
             if (b.strength > 0) parts.Add($"STR +{b.strength}");
@@ -89,6 +91,7 @@ namespace WarOfChampions.Game
             if (b.dexterity > 0) parts.Add($"DEX +{b.dexterity}");
             if (b.intelligence > 0) parts.Add($"INT +{b.intelligence}");
             if (item.ExtraMoveTicks > 0) parts.Add("schwer");
+            if (item.IsMount) parts.Add($"Reiter · Laufen {Seconds(System.Math.Max(Rules.MinTicksPerCell, Rules.TicksPerCell - item.MountSpeed))} pro Feld");
             // Geschützte Leerzeichen: ein Teil wie „Krit 8 %“ wird beim Umbrechen nie auseinandergerissen.
             return string.Join(" · ", parts.ConvertAll(p => p.Replace(' ', '\u00A0')));
         }
@@ -126,7 +129,9 @@ namespace WarOfChampions.Game
             var ca = before.CritChance(Rules);
             var cb = after.CritChance(Rules);
             if (ca != cb) parts.Add($"Krit {ca} % → {cb} %");
-            if (before.ExtraMoveTicks != after.ExtraMoveTicks) parts.Add(after.ExtraMoveTicks > before.ExtraMoveTicks ? "langsamer" : "schneller");
+            var ma = before.MoveTicks(Rules);
+            var mb = after.MoveTicks(Rules);
+            if (ma != mb) parts.Add(mb > ma ? "langsamer" : "schneller");
             Add("STR", before.Attributes.strength, after.Attributes.strength);
             Add("INT", before.Attributes.intelligence, after.Attributes.intelligence);
             Add("RES", before.Attributes.resilience, after.Attributes.resilience);

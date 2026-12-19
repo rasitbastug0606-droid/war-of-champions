@@ -105,7 +105,7 @@ namespace WarOfChampions.Tests
             new WeaponStats { attackKind = AttackKind.Ranged, range = 6, baseDamage = 4 }.Validate("Bogen", errors);
             Assert.IsEmpty(errors);
 
-            new WeaponStats { attackKind = AttackKind.Melee, range = 3, baseDamage = 5 }.Validate("Falsch", errors);
+            new WeaponStats { attackKind = AttackKind.Melee, range = 3, baseDamage = 5, twoHanded = true }.Validate("Falsch", errors);
             new WeaponStats { attackKind = AttackKind.Ranged, range = 0, baseDamage = -1 }.Validate("Falsch", errors);
             Assert.AreEqual(3, errors.Count);
         }
