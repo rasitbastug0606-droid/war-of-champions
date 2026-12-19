@@ -405,7 +405,7 @@ namespace WarOfChampions.Game
             synergyText.supportRichText = true;
             rt = synergyText.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
-            rt.anchoredPosition = new Vector2(84, -26);
+            rt.anchoredPosition = new Vector2(84, -25);
             rt.sizeDelta = new Vector2(400, 30);
 
             infoText = CreateText("Info", 11, Color.white, TextAnchor.UpperRight);
@@ -413,6 +413,7 @@ namespace WarOfChampions.Game
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1, 1);
             rt.anchoredPosition = new Vector2(-12, -8);
             rt.sizeDelta = new Vector2(330, 60);
+            infoText.horizontalOverflow = HorizontalWrapMode.Wrap; // CP-19: lange Tipps umbrechen statt über die Führung zu laufen
         }
 
         private Text CreateText(string name, int size, Color color, TextAnchor anchor)
@@ -996,7 +997,7 @@ namespace WarOfChampions.Game
                 var hasB = counts.ContainsKey(r.RaceB);
                 if (!hasA && !hasB) continue;
                 var missing = s.MissingA + s.MissingB;
-                if (missing >= hintMissing) continue;
+                if (missing > 4 || missing >= hintMissing) continue; // nur nahe Ziele zeigen
                 hintMissing = missing;
                 var parts = new List<string>();
                 if (s.MissingA > 0) parts.Add($"{s.MissingA}× {Name(r.RaceA)}");
@@ -1005,13 +1006,18 @@ namespace WarOfChampions.Game
             }
             var line = active.Count == 0 ? "Synergien: keine" : "Synergien: " + string.Join("  ·  ", active);
             var pure = statuses.Exists(x => x.Active && x.Rule.Kind == Core.Combat.SynergyKind.Pure);
-            return hint != null && !pure ? $"{line}\n<color=#A8A4C8>{hint}</color>" : line;
+            return hint != null && !pure ? $"{line}    <color=#A8A4C8>{hint}</color>" : line;
         }
 
         private void RefreshSynergies()
         {
             if (synergyText == null) return;
             var names = new Dictionary<string, string>();
+            foreach (var g in groups) // Namen aller Rassen der Armee, auch wenn sie noch nicht aufgestellt sind
+            {
+                var race = g.Data.Variant != null ? g.Data.Variant.Race : null;
+                if (race != null) names[race.Id] = race.DisplayName;
+            }
             synergyText.text = SynergyLine(Synergies, RacesOf(formation, names), names);
         }
 
