@@ -31,7 +31,7 @@ namespace WarOfChampions.Game
 
         protected Canvas canvas;
         private readonly List<UiButton> buttons = new List<UiButton>();
-        private MenuScreen menu;
+        protected MenuScreen menu;
 
         protected void BuildCanvas(string name)
         {

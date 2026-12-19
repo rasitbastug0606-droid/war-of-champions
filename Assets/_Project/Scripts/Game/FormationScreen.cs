@@ -911,7 +911,9 @@ namespace WarOfChampions.Game
             if (level == null) return;
             foreach (var s in level.Squads)
             {
-                levelProfiles.Add(s == null ? null : ArmyText.Profile(s.variant, s.rarity, s.items));
+                var profile = s == null ? null : ArmyText.Profile(s.variant, s.rarity, s.items);
+                if (profile != null && !level.EnemyBonus.IsZero) profile = profile.WithBonus(profile.Bonus + level.EnemyBonus); // CP-24: hohe Turm-Stockwerke
+                levelProfiles.Add(profile);
                 levelSprites.Add(s == null || s.variant == null ? null : UnitSpriteComposer.Compose(s.variant.FieldSprite, s.items));
             }
         }

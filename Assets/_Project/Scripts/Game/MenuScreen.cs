@@ -15,6 +15,7 @@ namespace WarOfChampions.Game
         [SerializeField] private ArmyScreen armyScreen;
         [SerializeField] private ConverterScreen converterScreen; // CP-21
         [SerializeField] private ShopScreen shopScreen; // CP-22
+        [SerializeField] private TowerScreen towerScreen; // CP-24
         [Tooltip("Hält Armee und Level-Liste (CP-14).")]
         [SerializeField] private GameSession session;
 
@@ -27,6 +28,7 @@ namespace WarOfChampions.Game
         private RectTransform armyButton;
         private RectTransform converterButton; // CP-21
         private RectTransform shopButton; // CP-22
+        private RectTransform towerButton; // CP-24
         private Text walletText;
         private RectTransform testButton;
         private RectTransform prevLevelButton;
@@ -78,7 +80,8 @@ namespace WarOfChampions.Game
             levelInfo.horizontalOverflow = HorizontalWrapMode.Wrap; // CP-18: Beschreibung + Tipp umbrechen
             levelInfo.rectTransform.sizeDelta = new Vector2(400, 40);
 
-            playButton = Button("Spielen", 22, new Vector2(0, -8), new Vector2(200, 44));
+            playButton = Button("Spielen", 22, new Vector2(-105, -8), new Vector2(200, 44));
+            towerButton = Button("Turm", 22, new Vector2(105, -8), new Vector2(200, 44)); // CP-24
             armyButton = Button("Armee ausrüsten", 15, new Vector2(-160, -60), new Vector2(150, 38));
             converterButton = Button("Konverter", 15, new Vector2(0, -60), new Vector2(150, 38)); // CP-21
             shopButton = Button("Shop (Kisten)", 15, new Vector2(160, -60), new Vector2(150, 38)); // CP-22
@@ -134,6 +137,7 @@ namespace WarOfChampions.Game
             else if (armyScreen != null && RectTransformUtility.RectangleContainsScreenPoint(armyButton, p)) OpenArmy();
             else if (converterScreen != null && RectTransformUtility.RectangleContainsScreenPoint(converterButton, p)) OpenScreen(converterScreen);
             else if (shopScreen != null && RectTransformUtility.RectangleContainsScreenPoint(shopButton, p)) OpenScreen(shopScreen);
+            else if (towerScreen != null && RectTransformUtility.RectangleContainsScreenPoint(towerButton, p)) OpenScreen(towerScreen);
         }
 
         private void StepLevel(int delta)
@@ -149,7 +153,7 @@ namespace WarOfChampions.Game
             var level = session != null ? session.SelectedLevel : null;
             levelName.text = level != null ? $"{LevelTitle(session.Levels, session.SelectedLevelIndex)}: {level.DisplayName}" : "Freies Spiel";
             levelInfo.text = level == null ? "" : string.IsNullOrEmpty(level.Tip) ? level.Description : $"{level.Description}\nTipp: {level.Tip}";
-            if (walletText != null && session != null) walletText.text = $"Gold {session.Progress.Gold}   Kristalle {session.Progress.Crystals}"; // CP-22
+            if (walletText != null && session != null) walletText.text = $"Gold {session.Progress.Gold}   Kristalle {session.Progress.Crystals}" + (session.Progress.TowerFloor > 0 ? $"   Turm {session.Progress.TowerFloor}" : ""); // CP-22/24
         }
 
         /// <summary>CP-18: „Lernlevel“ für das Übungslevel, sonst „Level N“ (das Lernlevel zählt nicht mit).</summary>

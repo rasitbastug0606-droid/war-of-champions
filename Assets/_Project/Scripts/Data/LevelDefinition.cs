@@ -38,6 +38,24 @@ namespace WarOfChampions.Data
         public bool IsTutorial => tutorial;
         public string Tip => tip;
 
+        /// <summary>CP-24: Turm-Stockwerk (0 = normales Level). Nur zur Laufzeit, wird nicht gespeichert.</summary>
+        public int TowerFloor { get; private set; }
+        /// <summary>CP-24: Zusätzlicher Bonus für alle Gegner (hohe Turm-Stockwerke).</summary>
+        public Core.Combat.BattleBonus EnemyBonus { get; private set; }
+
+        /// <summary>CP-24: Level zur Laufzeit bauen (Turm). Wird nie als Asset gespeichert.</summary>
+        public static LevelDefinition CreateRuntime(string id, string displayName, string description, List<Squad> squads, int towerFloor, Core.Combat.BattleBonus enemyBonus)
+        {
+            var level = CreateInstance<LevelDefinition>();
+            level.hideFlags = HideFlags.DontSave;
+            level.SetIdentity(id, displayName);
+            level.description = description;
+            level.squads = squads ?? new List<Squad>();
+            level.TowerFloor = towerFloor;
+            level.EnemyBonus = enemyBonus;
+            return level;
+        }
+
         /// <summary>Wohin jede Figur des Levels kommt (Feld + Nummer des Trupps).</summary>
         public List<(CellCoord cell, int squad)> Placements(FormationLayout layout, Side side = Side.Enemy)
         {

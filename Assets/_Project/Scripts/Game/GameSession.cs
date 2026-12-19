@@ -164,6 +164,7 @@ namespace WarOfChampions.Game
         public string RewardForWin(LevelDefinition level)
         {
             if (level == null) return null;
+            if (level.TowerFloor > 0) return RewardForTower(level.TowerFloor); // CP-24
             var index = Mathf.Max(0, levels.IndexOf(level));
             var p = Progress;
             var gold = Core.Economy.Rewards.GoldForWin(index);
@@ -179,6 +180,43 @@ namespace WarOfChampions.Game
             Save();
             return first ? $"Erster Sieg! +{gold} Gold, +{crystals} Kristalle" : $"+{gold} Gold";
         }
+
+        /// <summary>CP-24: Turm-Stockwerk geschafft. Belohnung nur beim ersten Mal (Gold, alle 5 Stockwerke eine Kiste).</summary>
+        public string RewardForTower(int floor)
+        {
+            var p = Progress;
+            if (!p.ClearTowerFloor(floor)) return "Stockwerk schon geschafft, keine neue Belohnung.";
+            var r = Core.Economy.Tower.RewardFor(floor);
+            p.Add(Core.Economy.Currency.Gold, r.Gold);
+            p.Add(Core.Economy.Currency.Crystals, r.Crystals);
+            var text = $"Stockwerk {floor} geschafft! +{r.Gold} Gold" + (r.Crystals > 0 ? $", +{r.Crystals} Kristalle" : "");
+            var chest = r.ChestId == null ? null : Core.Economy.Chests.Default.Find(c => c.Id == r.ChestId);
+            if (chest != null)
+            {
+                var result = Core.Economy.Chests.Open(chest, p.ChestPity(chest.Id), p.Random, rarity => ItemsOf(rarity));
+                p.SetChestPity(chest.Id, result.PityAfter);
+                var names = new List<string>();
+                foreach (var (item, rarity) in result.Items)
+                {
+                    Army.Inventory.Add(item);
+                    names.Add($"<color=#{ColorUtility.ToHtmlStringRGB(ArmyText.RarityColor(rarity))}>{item.DisplayName}</color>");
+                }
+                text += $"\n{chest.Name}: {string.Join(", ", names)}";
+            }
+            Save();
+            return text;
+        }
+
+        /// <summary>CP-22/24: Alle Gegenstände einer Seltenheit (für Kisten).</summary>
+        public IReadOnlyList<ItemDefinition> ItemsOf(Core.Rarity rarity)
+        {
+            var list = new List<ItemDefinition>();
+            foreach (var item in items) if (item != null && item.Rarity == rarity) list.Add(item);
+            return list;
+        }
+
+        /// <summary>CP-24: Alle Einheiten-Varianten (für den Turm).</summary>
+        public IReadOnlyList<UnitVariantDefinition> Variants => variants;
 
         /// <summary>CP-21: Alle Gegenstände aus dem Katalog (für Konverter und Kisten).</summary>
         public IReadOnlyList<ItemDefinition> Catalog => items;

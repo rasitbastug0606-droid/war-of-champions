@@ -19,6 +19,17 @@ namespace WarOfChampions.Core.Economy
 
         public int Gold { get; private set; }
         public int Crystals { get; private set; }
+        /// <summary>CP-24: Höchstes geschafftes Turm-Stockwerk (0 = noch keins).</summary>
+        public int TowerFloor { get; private set; }
+        public const int MaxTowerFloor = 100000;
+
+        /// <summary>CP-24: Stockwerk geschafft. True = zum ersten Mal (dann gibt es die Belohnung).</summary>
+        public bool ClearTowerFloor(int floor)
+        {
+            if (floor != TowerFloor + 1 || floor > MaxTowerFloor) return false;
+            TowerFloor = floor;
+            return true;
+        }
         private readonly HashSet<string> wonLevels = new HashSet<string>();
         private readonly Dictionary<string, int> chestPity = new Dictionary<string, int>();
 
@@ -72,7 +83,7 @@ namespace WarOfChampions.Core.Economy
 
         public SavedProgress Write()
         {
-            var s = new SavedProgress { seed = Random.State, gold = Gold, crystals = Crystals };
+            var s = new SavedProgress { seed = Random.State, gold = Gold, crystals = Crystals, towerFloor = TowerFloor };
             s.pity.AddRange(ConverterPity);
             s.wonLevels.AddRange(wonLevels);
             s.wonLevels.Sort(StringComparer.Ordinal);
@@ -90,6 +101,7 @@ namespace WarOfChampions.Core.Economy
                 for (var i = 0; i < s.pity.Count && i < RarityUtil.Count; i++) p.SetPity((Rarity)i, s.pity[i]);
             p.Gold = Clamp(s.gold, 0, MaxCurrency);
             p.Crystals = Clamp(s.crystals, 0, MaxCurrency);
+            p.TowerFloor = Clamp(s.towerFloor, 0, MaxTowerFloor);
             if (s.wonLevels != null)
                 foreach (var id in s.wonLevels)
                     if (!string.IsNullOrEmpty(id) && id.Length <= 64) p.MarkWon(id);
@@ -115,6 +127,7 @@ namespace WarOfChampions.Core.Economy
         // CP-22
         public int gold;
         public int crystals;
+        public int towerFloor;
         public List<string> wonLevels = new List<string>();
         public List<SavedCounter> chestPity = new List<SavedCounter>();
     }
