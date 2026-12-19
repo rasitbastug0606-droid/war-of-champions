@@ -19,6 +19,7 @@ namespace WarOfChampions.Game
         private bool bothSides; // CP-18: -wocBothSides = Sandbox mit beiden Seiten
         private int armyView; // CP-18: -wocArmyView N (0 Waffen, 1 Werte, 2 Reittier)
         private int level; // CP-14: -wocLevel N = Gegner aus Level N
+        private bool enemyPreview; // CP-20: -wocEnemy = Gegner ansehen
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -38,6 +39,7 @@ namespace WarOfChampions.Game
                     else if (args[j] == "-wocArmy") shot.army = true;
                     else if (args[j] == "-wocAuto") shot.autoPlace = true;
                     else if (args[j] == "-wocBothSides") shot.bothSides = true;
+                    else if (args[j] == "-wocEnemy") shot.enemyPreview = true;
                     else if (args[j] == "-wocArmyView" && j + 1 < args.Length && int.TryParse(args[j + 1], out var av)) { shot.army = true; shot.armyView = av; }
                     else if (args[j] == "-wocLevel" && j + 1 < args.Length && int.TryParse(args[j + 1], out var lv)) shot.level = lv;
                 return;
@@ -73,6 +75,7 @@ namespace WarOfChampions.Game
                 else if (bothSides) screen.ShowBothSidesForPreview();
                 else if (autoPlace) screen.AutoPlaceForPreview();
                 else screen.PlaceExampleForPreview();
+                if (enemyPreview && battleTicks < 0) screen.ShowEnemyForPreview();
             }
             yield return new WaitForSeconds(1f);
             ScreenCapture.CaptureScreenshot(path);

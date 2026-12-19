@@ -265,3 +265,4 @@ No code, Unity project, art or other files exist yet.
 - Synergien gelten in `FormationScreen.StartBattle` für beide Seiten (`SynergyRules.Apply`). Der Test `EachLevel_BeatsThePreviousOne` rechnet sie mit ein.
 - Nächster Schritt: CP-20 Gegner-Vorschau (dort auch die Synergien des Gegners zeigen), dann CP-21 Konverter usw.
 - Idee: „Automatisch“ aufstellen könnte Synergien beachten.
+- **CP-20 Gegner-Vorschau** gebaut auf Branch `cp-20-gegner-vorschau` (baut auf `cp-19-synergien` auf). `FormationScreen`: `previewEnemy`, `TogglePreview`, `EnemySummary` (Konter-Tipps), `SelectEnemy`. `EnemyUnits()` liefert jetzt `EnemyUnit` (Zelle, Werte, Bild, Rasse, Variante, Seltenheit, Ausrüstung, Name). Tests: 208 grün.
