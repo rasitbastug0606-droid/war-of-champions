@@ -257,4 +257,4 @@ No code, Unity project, art or other files exist yet.
 
 - Die Reihenfolge steht in `docs/PRD.md` unter „Phase 2b“: **CP-19 Rassen-Synergien** → CP-20 Gegner-Vorschau → CP-21 Konverter → CP-22 Kisten/Shop/Währungen → CP-23 Sets ab Legendär → CP-24 Turm-Modus.
 - Zu Gelände, Moral und Sternen will Rasit zuerst nur ein Konzept sehen.
-- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Außerdem steht seine Antwort zum Krit-Balken aus PR 21 aus.
+- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Krit-Leisten: Rasit hat Claude entscheiden lassen, sie bleiben (19.12.2026).
