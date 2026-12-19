@@ -45,7 +45,7 @@ MonoBehaviour:
     count: 2
   - label: Goblinschleuder
     variant: {fileID: 11400000, guid: 90a435c25f847634fa3bfa557badf3c1, type: 2}
-    rarity: 0
+    rarity: 1
     items:
     - {fileID: 11400000, guid: 10f56c2eef735a54eb4608dd5bfe16dc, type: 2}
     block: 1
