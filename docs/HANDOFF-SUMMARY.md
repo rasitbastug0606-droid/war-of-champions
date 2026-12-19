@@ -258,3 +258,10 @@ No code, Unity project, art or other files exist yet.
 - Die Reihenfolge steht in `docs/PRD.md` unter „Phase 2b“: **CP-19 Rassen-Synergien** → CP-20 Gegner-Vorschau → CP-21 Konverter → CP-22 Kisten/Shop/Währungen → CP-23 Sets ab Legendär → CP-24 Turm-Modus.
 - Zu Gelände, Moral und Sternen will Rasit zuerst nur ein Konzept sehen.
 - Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Krits und Fehlschläge sind aus (Rasit 19.12.2026), Schalter `BattleRules.CritsAndMisses`. Danach Level 5, 6, 9, 10 neu abgestimmt.
+
+## Stand 19.12.2026 (CP-19 Synergien gebaut) – hier weitermachen
+
+- Branch `cp-19-synergien` baut auf `cp-18-reiter-ui-level` auf (krit-freier Stand, Commit 2ff80ed, ist hineingemergt). Zahlen und Technik: `docs/PRD.md` unter CP-19.
+- Synergien gelten in `FormationScreen.StartBattle` für beide Seiten (`SynergyRules.Apply`). Der Test `EachLevel_BeatsThePreviousOne` rechnet sie mit ein.
+- Nächster Schritt: CP-20 Gegner-Vorschau (dort auch die Synergien des Gegners zeigen), dann CP-21 Konverter usw.
+- Idee: „Automatisch“ aufstellen könnte Synergien beachten.
