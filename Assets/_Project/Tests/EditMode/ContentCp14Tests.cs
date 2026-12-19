@@ -101,9 +101,9 @@ namespace WarOfChampions.Tests
         public void Weapon_MeleeReachTwoIsAllowed_ThreeIsNot()
         {
             var errors = new List<string>();
-            new WeaponStats { attackKind = AttackKind.Melee, range = 2, baseDamage = 5 }.Validate("Speer", errors);
+            new WeaponStats { attackKind = AttackKind.Melee, range = 2, baseDamage = 5, twoHanded = true }.Validate("Speer", errors);
             Assert.IsEmpty(errors);
-            new WeaponStats { attackKind = AttackKind.Melee, range = 3, baseDamage = 5 }.Validate("Zu lang", errors);
+            new WeaponStats { attackKind = AttackKind.Melee, range = 3, baseDamage = 5, twoHanded = true }.Validate("Zu lang", errors);
             new WeaponStats { attackKind = AttackKind.Melee, range = 1, baseDamage = 5, attackTicks = -1 }.Validate("Tempo", errors);
             Assert.AreEqual(2, errors.Count);
         }
@@ -178,15 +178,19 @@ namespace WarOfChampions.Tests
         }
 
         [Test]
-        public void PolearmsReachTwo_SpearAllowsShield_HalberdNeedsBothHands()
+        public void ShortSpearWithShield_ReachesOne_LongPolearmsNeedBothHands()
         {
+            // CP-17 (Rasit 19.12.2026): Schildspeere reichen nur 1 Feld, Langwaffen mit Reichweite 2 sind zweihändig.
             var spear = Item("Item_Spear_Common.asset");
+            var longSpear = Item("Item_LongSpear_Common.asset");
             var halberd = Item("Item_Halberd_Rare.asset");
             var sword = Item("Item_Sword_Common.asset");
-            Assert.AreEqual(2, spear.Weapon.range);
+            Assert.AreEqual(1, spear.Weapon.range);
+            Assert.IsFalse(spear.IsTwoHandedWeapon);
+            Assert.AreEqual(2, longSpear.Weapon.range);
+            Assert.IsTrue(longSpear.IsTwoHandedWeapon);
             Assert.AreEqual(2, halberd.Weapon.range);
             Assert.AreEqual(1, sword.Weapon.range);
-            Assert.IsFalse(spear.IsTwoHandedWeapon);
             Assert.IsTrue(halberd.IsTwoHandedWeapon);
         }
 
@@ -277,7 +281,7 @@ namespace WarOfChampions.Tests
             foreach (var level in levels)
             {
                 CollectionAssert.IsEmpty(level.Validate(), level.name);
-                var cost = level.Squads.Sum(s => s.count * s.variant.LeadershipCost(rules, s.rarity));
+                var cost = level.Squads.Sum(s => s.count * s.variant.LeadershipCost(rules, s.rarity, ItemDefinition.SizeOf(s.items)));
                 Assert.LessOrEqual(cost, rules.LimitForLevel(1), $"{level.name}: Gegner halten sich an das Führungs-Limit.");
                 Assert.AreEqual(level.UnitCount, level.Placements(L).Count, $"{level.name}: alle Figuren haben ein Feld");
             }
@@ -290,7 +294,7 @@ namespace WarOfChampions.Tests
             var placed = level.Placements(L);
             var wallRows = placed.Where(p => level.Squads[p.squad].items.Any(i => i.Slot == EquipmentSlot.Shield) &&
                                              level.Squads[p.squad].items.Any(i => i.Weapon.range == 1 && i.IsWeapon)).Select(p => p.cell.Row).Distinct().ToList();
-            var spearRows = placed.Where(p => level.Squads[p.squad].items.Any(i => i.IsWeapon && i.Weapon.range == 2 && !i.IsTwoHandedWeapon))
+            var spearRows = placed.Where(p => level.Squads[p.squad].items.Any(i => i.IsWeapon && i.Id == "long_spear_common"))
                 .Select(p => p.cell.Row).Distinct().ToList();
             Assert.AreEqual(1, wallRows.Count);
             Assert.AreEqual(1, spearRows.Count);

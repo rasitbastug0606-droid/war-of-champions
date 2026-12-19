@@ -558,7 +558,7 @@ namespace WarOfChampions.Game
         private LeadershipEntry EntryOf(int group)
         {
             var g = groups[group].Data;
-            var cost = g.Variant.LeadershipCost(formation.Leadership.Rules, g.Rarity);
+            var cost = g.Variant.LeadershipCost(formation.Leadership.Rules, g.Rarity, ItemDefinition.SizeOf(g.Items)); // CP-17: Reiter +1
             return new LeadershipEntry(cost, g.Rarity);
         }
 

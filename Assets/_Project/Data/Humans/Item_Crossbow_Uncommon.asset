@@ -25,6 +25,7 @@ MonoBehaviour:
     dexterity: 1
   resistances: []
   extraMoveTicks: 0
+  mountSpeed: 0
   fieldLayer: {fileID: 21300000, guid: 86473c38fdcef80428a5b1ee74642e10, type: 3}
   weapon:
     attackKind: 1
@@ -35,6 +36,8 @@ MonoBehaviour:
     attackTicks: 25
     critChance: 20
     critDamage: 200
+    bonusVsMounted: 0
+    chargeBonus: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

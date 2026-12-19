@@ -17,8 +17,11 @@ namespace WarOfChampions.Game
         /// <summary>Zeichen-Reihenfolge von hinten nach vorne.</summary>
         private static readonly EquipmentSlot[] DrawOrder =
         {
-            EquipmentSlot.Armor, EquipmentSlot.Helmet, EquipmentSlot.Accessory, EquipmentSlot.Shield, EquipmentSlot.Weapon,
+            EquipmentSlot.Armor, EquipmentSlot.Helmet, EquipmentSlot.Accessory, EquipmentSlot.Mount, EquipmentSlot.Shield, EquipmentSlot.Weapon,
         };
+
+        /// <summary>CP-17: So viele Pixel sitzt ein Reiter höher (auf dem Pferd). Das Bild wird dafür höher.</summary>
+        public const int MountLift = 7;
 
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
         private static readonly Dictionary<Sprite, int> SpriteIds = new Dictionary<Sprite, int>();
@@ -51,13 +54,13 @@ namespace WarOfChampions.Game
         public static Sprite Compose(Sprite body, IEnumerable<ItemDefinition> items)
         {
             if (body == null) return null;
-            var layers = LayersFor(items);
+            var layers = LayersFor(items, out var mount);
             if (layers.Count == 0 || !IsReadable(body)) return body;
 
-            var key = Key(body, layers);
+            var key = Key(body, layers) + (mount != null ? "m" : "");
             if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
 
-            var pixels = Build(body, layers, out var w, out var h);
+            var pixels = Build(body, layers, mount, out var w, out var h);
 
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
@@ -79,27 +82,47 @@ namespace WarOfChampions.Game
         {
             width = height = 0;
             if (body == null || !IsReadable(body)) return null;
-            return Build(body, LayersFor(items), out width, out height);
+            var layers = LayersFor(items, out var mount);
+            return Build(body, layers, mount, out width, out height);
         }
 
-        private static List<Sprite> LayersFor(IEnumerable<ItemDefinition> items)
+        /// <summary>Schichten in Zeichen-Reihenfolge. mount = das Reittier-Bild (oder null); es steckt auch in der Liste.</summary>
+        private static List<Sprite> LayersFor(IEnumerable<ItemDefinition> items, out Sprite mount)
         {
+            mount = null;
             var layers = new List<Sprite>();
             var bySlot = new Dictionary<EquipmentSlot, ItemDefinition>();
             if (items != null)
                 foreach (var item in items)
                     if (item != null && item.FieldLayer != null) bySlot[item.Slot] = item;
             foreach (var slot in DrawOrder)
-                if (bySlot.TryGetValue(slot, out var item) && IsReadable(item.FieldLayer)) layers.Add(item.FieldLayer);
+                if (bySlot.TryGetValue(slot, out var item) && IsReadable(item.FieldLayer))
+                {
+                    layers.Add(item.FieldLayer);
+                    if (slot == EquipmentSlot.Mount) mount = item.FieldLayer;
+                }
             return layers;
         }
 
-        private static Color32[] Build(Sprite body, List<Sprite> layers, out int w, out int h)
+        // CP-17: Mit Reittier wird das Bild um MountLift Pixel höher. Figur und Ausrüstung sitzen oben drauf,
+        // das Reittier steht unten auf der Fußlinie und verdeckt die Beine.
+        private static Color32[] Build(Sprite body, List<Sprite> layers, Sprite mount, out int w, out int h)
         {
             w = (int)body.rect.width;
-            h = (int)body.rect.height;
-            var pixels = Read(body);
-            foreach (var layer in layers) Blend(pixels, w, h, layer);
+            var bodyH = (int)body.rect.height;
+            var lift = mount != null ? MountLift : 0;
+            h = bodyH + lift;
+            var src = Read(body);
+            if (lift == 0)
+            {
+                foreach (var layer in layers) Blend(src, w, h, layer);
+                return src;
+            }
+            var pixels = new Color32[w * h];
+            for (var y = 0; y < bodyH; y++)
+            for (var x = 0; x < w; x++)
+                pixels[(y + lift) * w + x] = src[y * w + x];
+            foreach (var layer in layers) Blend(pixels, w, h, layer, layer == mount ? 0 : lift);
             return pixels;
         }
 
@@ -144,20 +167,20 @@ namespace WarOfChampions.Game
         }
 
         /// <summary>Legt eine Schicht darüber. Gleiche Fußlinie: unten bündig, waagerecht mittig.</summary>
-        private static void Blend(Color32[] target, int w, int h, Sprite layer)
+        private static void Blend(Color32[] target, int w, int h, Sprite layer, int offsetY = 0)
         {
             var src = Read(layer);
             var lw = (int)layer.rect.width;
             var lh = (int)layer.rect.height;
             var offsetX = (w - lw) / 2;
-            for (var y = 0; y < lh && y < h; y++)
+            for (var y = 0; y < lh && y + offsetY < h; y++)
             for (var x = 0; x < lw; x++)
             {
                 var tx = x + offsetX;
                 if (tx < 0 || tx >= w) continue;
                 var c = src[y * lw + x];
                 if (c.a == 0) continue;
-                var i = y * w + tx;
+                var i = (y + offsetY) * w + tx;
                 target[i] = c.a == 255 ? c : Color32.Lerp(target[i], new Color32(c.r, c.g, c.b, 255), c.a / 255f);
             }
         }

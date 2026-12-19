@@ -216,3 +216,17 @@ No code, Unity project, art or other files exist yet.
 - Die Krit-Werte je Waffentyp kommen aus `HumanContentSetup.CritFor(category)`.
 - Tests: 170 EditMode, alle grün. Neu ist `Tests/EditMode/CombatCp16Tests.cs`.
 - **Offene Frage an Rasit:** Sollen die Leisten bleiben, oder will er echten Zufall? Echter Zufall bräuchte einen eigenen, festen Zufallsgenerator mit Startzahl, damit Kämpfe online gleich bleiben.
+
+## Stand 19.12.2026 (CP-17 gebaut) – hier weitermachen
+
+- **CP-17** ist auf Branch `cp-17-reiter-waffen` gebaut. Der Branch baut auf `cp-16-kampfwerte` auf, PR 21 ist also zuerst dran. Details stehen in `docs/PRD.md` unter CP-17.
+- **Neue Regel:** Eine Nahkampfwaffe mit Reichweite größer als 1 muss zweihändig sein (`WeaponStats.Validate`).
+- **Neue Waffenfelder:** `bonusVsMounted` (Bonus gegen Reiter) und `chargeBonus` (Ansturm).
+- **Reittiere:** `ItemDefinition.mountSpeed` (Platz `Mount`, Kategorie `Mount`) und `IItemStats.MountSpeed` (Standard-Implementierung 0). `CombatProfile` hat dafür `IsMounted` und `MountSpeed`. `MoveTicks` ist nie kleiner als `BattleRules.MinTicksPerCell`.
+- **Ansturm:** `BattleUnit.ChargeReady` wird gesetzt, wenn die Figur läuft, und beim nächsten Angriff verbraucht. Das Ereignis heißt `HitKind.Charge`, der Schaden kommt aus `BattleRules.ChargeDamage`.
+- **Führung:** Reiter kosten über `ItemDefinition.SizeOf(items)` → `SizeClass.Mounted` 1 mehr. Das nutzt die Aufstellung (`FormationScreen.EntryOf`).
+- **Bild:** `UnitSpriteComposer` macht das Bild mit Reittier `MountLift` (7) Pixel höher. Die Reittier-Bilder sind 16 × 16 und heißen `Layers/Mount_*.png`.
+- **Inhalte:** `Editor/HumanContentSetup.Cp17.cs` enthält `Cp17Items()` (6 Waffen, 8 Reittiere), `DrawMount(...)` und `CreateCp17Levels()` (Level 6 und 7).
+- **Inventar:** `ArmyScreen.DrawInventory` ist jetzt ein Raster. `selectedItem` ist der angetippte Gegenstand, `TapItem` heißt: erst ansehen, dann anlegen. Die Überschrift zeigt die Zahl der verschiedenen Arten.
+- Tests: 183 EditMode, alle grün. Neu ist `Tests/EditMode/ContentCp17Tests.cs`.
+- **Offen:** Sollen manche Reittiere nur für eine Rasse sein (Skelettpferd nur für Untote, Pegasus nur für Engel …)? Brauchen Reiter ein Feld mit 2 Plätzen? Laut GDD-Größensystem in Phase 4.

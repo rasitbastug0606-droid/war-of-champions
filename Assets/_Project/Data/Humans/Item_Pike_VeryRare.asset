@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8afd4379ff98e408680f0e92593392, type: 3}
+  m_Name: Item_Pike_VeryRare
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
+  id: pike_very_rare
+  displayName: Pike
+  slot: 0
+  rarity: 3
+  category: 5
+  description: 'Sehr langer Speer gegen Reiterei: reicht 2 Felder, doppelter Schaden gegen Reiter.'
+  bonusAttributes:
+    strength: 4
+    intelligence: 0
+    resilience: 2
+    dexterity: 0
+  resistances: []
+  extraMoveTicks: 0
+  mountSpeed: 0
+  fieldLayer: {fileID: 21300000, guid: edfb0654dc57e244780cb65b4780b600, type: 3}
+  weapon:
+    attackKind: 0
+    range: 2
+    baseDamage: 10
+    damageElement: 0
+    twoHanded: 1
+    attackTicks: 12
+    critChance: 8
+    critDamage: 150
+    bonusVsMounted: 100
+    chargeBonus: 0
+  isSiegeWeapon: 0
+  siegeFootprint:
+    width: 2
+    depth: 2

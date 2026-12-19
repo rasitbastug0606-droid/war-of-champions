@@ -17,7 +17,7 @@ MonoBehaviour:
   slot: 0
   rarity: 6
   category: 5
-  description: "Mythischer Speer: reicht 2 Felder, einh\xE4ndig, mit Schild nutzbar."
+  description: "Mythischer Langspeer: reicht 2 Felder, zweih\xE4ndig. Durchbohrt jeden Reiter."
   bonusAttributes:
     strength: 10
     intelligence: 0
@@ -25,16 +25,19 @@ MonoBehaviour:
     dexterity: 0
   resistances: []
   extraMoveTicks: 0
+  mountSpeed: 0
   fieldLayer: {fileID: 21300000, guid: 09d6d1771f25c844eba62e9bac899ee1, type: 3}
   weapon:
     attackKind: 0
     range: 2
-    baseDamage: 14
+    baseDamage: 17
     damageElement: 0
-    twoHanded: 0
-    attackTicks: 10
+    twoHanded: 1
+    attackTicks: 11
     critChance: 8
     critDamage: 150
+    bonusVsMounted: 100
+    chargeBonus: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &155790136
+--- !u!1 &93491807
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,156 +127,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 155790138}
-  - component: {fileID: 155790137}
-  m_Layer: 0
-  m_Name: Armee
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &155790137
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 155790136}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d3254520ff68774098714c7cb3653d4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.ArmyScreen
-  session: {fileID: 594249009}
---- !u!4 &155790138
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 155790136}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &594249008
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 594249010}
-  - component: {fileID: 594249009}
-  m_Layer: 0
-  m_Name: Spielstand
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &594249009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 594249008}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4238b382cf8875d4a8efa9af79ca8cbc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.GameSession
-  startingArmy: {fileID: 11400000, guid: cb678aa5676331f4c8fb1de5baaf2cb1, type: 2}
-  leadershipRules: {fileID: 11400000, guid: df502cbe2f1e30a4ca5090b6668d5878, type: 2}
-  playerLevel: 1
-  variants:
-  - {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
-  - {fileID: 11400000, guid: 704e47a7d1579b845bd9d16eca13a235, type: 2}
-  - {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
-  - {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
-  - {fileID: 11400000, guid: 90a435c25f847634fa3bfa557badf3c1, type: 2}
-  - {fileID: 11400000, guid: 089680d42a19a56449b981b87f6e36b4, type: 2}
-  - {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}
-  items:
-  - {fileID: 11400000, guid: 1a0a1550c8f2d4f4c9401e8c1a63b99f, type: 2}
-  - {fileID: 11400000, guid: 526b55844274f2b4caf21502d5c3e8d9, type: 2}
-  - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
-  - {fileID: 11400000, guid: 66ee446d62fb309428e2a94f3ab0b313, type: 2}
-  - {fileID: 11400000, guid: a613c37ca805b004ea64a4e6111451c6, type: 2}
-  - {fileID: 11400000, guid: 1b4a1ed381510e14fa36ba5b6207a93a, type: 2}
-  - {fileID: 11400000, guid: 64288d1d8d932bf4b98ad0071c57f9ec, type: 2}
-  - {fileID: 11400000, guid: 82afe66ae671d9c4eb12b0ec2ba160e2, type: 2}
-  - {fileID: 11400000, guid: 7f96eba18a4b8ce4aaa32c10abf634cf, type: 2}
-  - {fileID: 11400000, guid: e181586e765c63648bcf342deb21ec39, type: 2}
-  - {fileID: 11400000, guid: 5a476b4612f618749903706341ca1d10, type: 2}
-  - {fileID: 11400000, guid: ffc73ca74c7cbf845b189c0c4f034f42, type: 2}
-  - {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
-  - {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
-  - {fileID: 11400000, guid: f11d512e1338f2c4eb461d21fcab6e2d, type: 2}
-  - {fileID: 11400000, guid: ca591b6bb4257934f9326a88384c5d47, type: 2}
-  - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
-  - {fileID: 11400000, guid: 0b08cc60b3d0c5449b762e5a82c753ce, type: 2}
-  - {fileID: 11400000, guid: 416c828ec25543a42bccd783fb3a3e63, type: 2}
-  - {fileID: 11400000, guid: deedaa4904b6bc642afde9ad51290221, type: 2}
-  - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
-  - {fileID: 11400000, guid: 419997cc4336854459ccd0fd52931bd3, type: 2}
-  - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
-  - {fileID: 11400000, guid: 74d1ee1bca6c2cb419a034454dd5cf93, type: 2}
-  - {fileID: 11400000, guid: 22822fcc24723c540876ace0abd7df67, type: 2}
-  - {fileID: 11400000, guid: c33f1ac8ea0ee2142bf21c8f5f3f0658, type: 2}
-  - {fileID: 11400000, guid: 96763282fe557fe4bafe61f8843212b8, type: 2}
-  - {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
-  - {fileID: 11400000, guid: 3007887467745ad479449160f54b6b41, type: 2}
-  - {fileID: 11400000, guid: 10f56c2eef735a54eb4608dd5bfe16dc, type: 2}
-  - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
-  - {fileID: 11400000, guid: 3205af7e207635d4b88a28cacffaccf3, type: 2}
-  - {fileID: 11400000, guid: 1053c185b5da0f64fbad2e3edd84abb2, type: 2}
-  - {fileID: 11400000, guid: a5e74081eab9c4143af251e06869f8ef, type: 2}
-  - {fileID: 11400000, guid: abc7590161414ba48ac2b114a44ba3b7, type: 2}
-  - {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}
-  - {fileID: 11400000, guid: c98e1ce9be3bf5b42b7d07a299e4c1d9, type: 2}
-  levels:
-  - {fileID: 11400000, guid: 095eff8bdb84fff43816955a2ab2245d, type: 2}
-  - {fileID: 11400000, guid: fbe1d159cfb31614e90851c097d3f037, type: 2}
-  - {fileID: 11400000, guid: 39ca825b535aed849b8ea6eb9c162000, type: 2}
-  - {fileID: 11400000, guid: cea62518a5197a646ae4309163461516, type: 2}
-  - {fileID: 11400000, guid: 036c896721c5063409be29350c0ccbb8, type: 2}
-  sandbox: 1
-  sandboxTarget: 30
---- !u!4 &594249010
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 594249008}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1006360558
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1006360562}
-  - component: {fileID: 1006360559}
-  - component: {fileID: 1006360561}
-  - component: {fileID: 1006360560}
+  - component: {fileID: 93491811}
+  - component: {fileID: 93491808}
+  - component: {fileID: 93491810}
+  - component: {fileID: 93491809}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -284,13 +138,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &1006360559
+--- !u!20 &93491808
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006360558}
+  m_GameObject: {fileID: 93491807}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -335,13 +189,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &1006360560
+--- !u!114 &93491809
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006360558}
+  m_GameObject: {fileID: 93491807}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
@@ -359,13 +213,13 @@ MonoBehaviour:
   m_CropFrameX: 0
   m_CropFrameY: 0
   m_StretchFill: 0
---- !u!114 &1006360561
+--- !u!114 &93491810
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006360558}
+  m_GameObject: {fileID: 93491807}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
@@ -403,13 +257,13 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!4 &1006360562
+--- !u!4 &93491811
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006360558}
+  m_GameObject: {fileID: 93491807}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
@@ -418,7 +272,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1058662919
+--- !u!1 &432625472
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -426,8 +280,125 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1058662921}
-  - component: {fileID: 1058662920}
+  - component: {fileID: 432625474}
+  - component: {fileID: 432625473}
+  m_Layer: 0
+  m_Name: Spielstand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &432625473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432625472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4238b382cf8875d4a8efa9af79ca8cbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.GameSession
+  startingArmy: {fileID: 11400000, guid: cb678aa5676331f4c8fb1de5baaf2cb1, type: 2}
+  leadershipRules: {fileID: 11400000, guid: df502cbe2f1e30a4ca5090b6668d5878, type: 2}
+  playerLevel: 1
+  variants:
+  - {fileID: 11400000, guid: a9d1363f12505574b8a69168d773258d, type: 2}
+  - {fileID: 11400000, guid: 704e47a7d1579b845bd9d16eca13a235, type: 2}
+  - {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
+  - {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+  - {fileID: 11400000, guid: 90a435c25f847634fa3bfa557badf3c1, type: 2}
+  - {fileID: 11400000, guid: 089680d42a19a56449b981b87f6e36b4, type: 2}
+  - {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}
+  items:
+  - {fileID: 11400000, guid: 1a0a1550c8f2d4f4c9401e8c1a63b99f, type: 2}
+  - {fileID: 11400000, guid: 526b55844274f2b4caf21502d5c3e8d9, type: 2}
+  - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
+  - {fileID: 11400000, guid: 66ee446d62fb309428e2a94f3ab0b313, type: 2}
+  - {fileID: 11400000, guid: a613c37ca805b004ea64a4e6111451c6, type: 2}
+  - {fileID: 11400000, guid: 1b4a1ed381510e14fa36ba5b6207a93a, type: 2}
+  - {fileID: 11400000, guid: 64288d1d8d932bf4b98ad0071c57f9ec, type: 2}
+  - {fileID: 11400000, guid: 82afe66ae671d9c4eb12b0ec2ba160e2, type: 2}
+  - {fileID: 11400000, guid: 7f96eba18a4b8ce4aaa32c10abf634cf, type: 2}
+  - {fileID: 11400000, guid: e181586e765c63648bcf342deb21ec39, type: 2}
+  - {fileID: 11400000, guid: 5a476b4612f618749903706341ca1d10, type: 2}
+  - {fileID: 11400000, guid: ffc73ca74c7cbf845b189c0c4f034f42, type: 2}
+  - {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
+  - {fileID: 11400000, guid: da03e4bc0bd1d3c4e972aa6bafcdf267, type: 2}
+  - {fileID: 11400000, guid: f11d512e1338f2c4eb461d21fcab6e2d, type: 2}
+  - {fileID: 11400000, guid: ca591b6bb4257934f9326a88384c5d47, type: 2}
+  - {fileID: 11400000, guid: 300f15c9f958e6b48b010dc63c039ee4, type: 2}
+  - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
+  - {fileID: 11400000, guid: 17f234459b514bd4faa9983bb46eba71, type: 2}
+  - {fileID: 11400000, guid: cbbce80d0a502eb449831babaa8afbb1, type: 2}
+  - {fileID: 11400000, guid: 0b08cc60b3d0c5449b762e5a82c753ce, type: 2}
+  - {fileID: 11400000, guid: 416c828ec25543a42bccd783fb3a3e63, type: 2}
+  - {fileID: 11400000, guid: deedaa4904b6bc642afde9ad51290221, type: 2}
+  - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
+  - {fileID: 11400000, guid: 419997cc4336854459ccd0fd52931bd3, type: 2}
+  - {fileID: 11400000, guid: 97f430f69078c114f8dde61b83be0457, type: 2}
+  - {fileID: 11400000, guid: ecb5f844053f4f049848311e14236d2f, type: 2}
+  - {fileID: 11400000, guid: 74d1ee1bca6c2cb419a034454dd5cf93, type: 2}
+  - {fileID: 11400000, guid: 22822fcc24723c540876ace0abd7df67, type: 2}
+  - {fileID: 11400000, guid: c33f1ac8ea0ee2142bf21c8f5f3f0658, type: 2}
+  - {fileID: 11400000, guid: 96763282fe557fe4bafe61f8843212b8, type: 2}
+  - {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
+  - {fileID: 11400000, guid: 3007887467745ad479449160f54b6b41, type: 2}
+  - {fileID: 11400000, guid: 88a41ccbd05160847b5064cdb26e1364, type: 2}
+  - {fileID: 11400000, guid: 10f56c2eef735a54eb4608dd5bfe16dc, type: 2}
+  - {fileID: 11400000, guid: 54da10d7c6579cf4496a9ff3cf4cb9bd, type: 2}
+  - {fileID: 11400000, guid: 3205af7e207635d4b88a28cacffaccf3, type: 2}
+  - {fileID: 11400000, guid: 1053c185b5da0f64fbad2e3edd84abb2, type: 2}
+  - {fileID: 11400000, guid: a5e74081eab9c4143af251e06869f8ef, type: 2}
+  - {fileID: 11400000, guid: abc7590161414ba48ac2b114a44ba3b7, type: 2}
+  - {fileID: 11400000, guid: fd12815e8c4d0ae438e89c457bf20df0, type: 2}
+  - {fileID: 11400000, guid: 980b1a653bea6414ca996abf16614c42, type: 2}
+  - {fileID: 11400000, guid: c98e1ce9be3bf5b42b7d07a299e4c1d9, type: 2}
+  - {fileID: 11400000, guid: af66806589a657b4ab560d0aa2e785d8, type: 2}
+  - {fileID: 11400000, guid: 683f976fba6af8847886e4d8c8a03e81, type: 2}
+  - {fileID: 11400000, guid: 97a306740f9cc8e408c48bbd47925d72, type: 2}
+  - {fileID: 11400000, guid: 43b5bbfc039a8e94287bb54a8921bc33, type: 2}
+  - {fileID: 11400000, guid: cd09728436f659d438faec6139a410c4, type: 2}
+  - {fileID: 11400000, guid: 85b5f3841c40466439901ec20a284629, type: 2}
+  - {fileID: 11400000, guid: b4b078a837e6a5c40a0aecf64af733d3, type: 2}
+  - {fileID: 11400000, guid: 7b724879cd1d6e04781e2d7e825c3e30, type: 2}
+  levels:
+  - {fileID: 11400000, guid: 095eff8bdb84fff43816955a2ab2245d, type: 2}
+  - {fileID: 11400000, guid: fbe1d159cfb31614e90851c097d3f037, type: 2}
+  - {fileID: 11400000, guid: 39ca825b535aed849b8ea6eb9c162000, type: 2}
+  - {fileID: 11400000, guid: cea62518a5197a646ae4309163461516, type: 2}
+  - {fileID: 11400000, guid: 036c896721c5063409be29350c0ccbb8, type: 2}
+  - {fileID: 11400000, guid: 6aa2a9975fd77104fb3d6b05ba658a95, type: 2}
+  - {fileID: 11400000, guid: da0e2417bc423aa4598a16ab1fe7d2ed, type: 2}
+  sandbox: 1
+  sandboxTarget: 30
+--- !u!4 &432625474
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432625472}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &949230259
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 949230261}
+  - component: {fileID: 949230260}
   m_Layer: 0
   m_Name: Aufstellung
   m_TagString: Untagged
@@ -435,21 +406,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1058662920
+--- !u!114 &949230260
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1058662919}
+  m_GameObject: {fileID: 949230259}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 58f0c94af0abdbf4b8905513fa74cc51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.FormationScreen
-  worldCamera: {fileID: 1006360559}
-  battleScreen: {fileID: 2074817353}
-  session: {fileID: 594249009}
+  worldCamera: {fileID: 93491808}
+  battleScreen: {fileID: 1207760307}
+  session: {fileID: 432625473}
   enemyTypes:
   - label: "Schwertk\xE4mpfer"
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
@@ -465,13 +436,13 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1a0a1550c8f2d4f4c9401e8c1a63b99f, type: 2}
   cellSize: 2
   boardOrigin: {x: -15, y: -4.5}
---- !u!4 &1058662921
+--- !u!4 &949230261
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1058662919}
+  m_GameObject: {fileID: 949230259}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -480,7 +451,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1345493140
+--- !u!1 &1063784444
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -488,8 +459,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1345493142}
-  - component: {fileID: 1345493141}
+  - component: {fileID: 1063784446}
+  - component: {fileID: 1063784445}
   m_Layer: 0
   m_Name: "Men\xFC"
   m_TagString: Untagged
@@ -497,29 +468,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1345493141
+--- !u!114 &1063784445
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1345493140}
+  m_GameObject: {fileID: 1063784444}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb6c0f61df2e06543a28605bdf0ca29b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.MenuScreen
-  worldCamera: {fileID: 1006360559}
-  formationScreen: {fileID: 1058662920}
-  armyScreen: {fileID: 155790137}
-  session: {fileID: 594249009}
---- !u!4 &1345493142
+  worldCamera: {fileID: 93491808}
+  formationScreen: {fileID: 949230260}
+  armyScreen: {fileID: 1895193410}
+  session: {fileID: 432625473}
+--- !u!4 &1063784446
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1345493140}
+  m_GameObject: {fileID: 1063784444}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -528,7 +499,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2074817352
+--- !u!1 &1207760306
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -536,8 +507,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2074817354}
-  - component: {fileID: 2074817353}
+  - component: {fileID: 1207760308}
+  - component: {fileID: 1207760307}
   m_Layer: 0
   m_Name: Kampf
   m_TagString: Untagged
@@ -545,25 +516,70 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &2074817353
+--- !u!114 &1207760307
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074817352}
+  m_GameObject: {fileID: 1207760306}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a36e5baebb07eae49bd1a1704047fc93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.BattleScreen
---- !u!4 &2074817354
+--- !u!4 &1207760308
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074817352}
+  m_GameObject: {fileID: 1207760306}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1895193409
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1895193411}
+  - component: {fileID: 1895193410}
+  m_Layer: 0
+  m_Name: Armee
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1895193410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895193409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d3254520ff68774098714c7cb3653d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WarOfChampions.Game::WarOfChampions.Game.ArmyScreen
+  session: {fileID: 432625473}
+--- !u!4 &1895193411
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1895193409}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -576,9 +592,9 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1006360562}
-  - {fileID: 2074817354}
-  - {fileID: 1058662921}
-  - {fileID: 594249010}
-  - {fileID: 155790138}
-  - {fileID: 1345493142}
+  - {fileID: 93491811}
+  - {fileID: 1207760308}
+  - {fileID: 949230261}
+  - {fileID: 432625474}
+  - {fileID: 1895193411}
+  - {fileID: 1063784446}

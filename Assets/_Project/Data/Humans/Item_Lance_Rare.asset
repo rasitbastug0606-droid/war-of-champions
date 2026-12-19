@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f8afd4379ff98e408680f0e92593392, type: 3}
+  m_Name: Item_Lance_Rare
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
+  id: lance_rare
+  displayName: Reiterlanze
+  slot: 0
+  rarity: 2
+  category: 5
+  description: "F\xFCr Reiter: der Ansturm nach dem Laufen trifft doppelt. Eine Hand, Schild m\xF6glich."
+  bonusAttributes:
+    strength: 3
+    intelligence: 0
+    resilience: 0
+    dexterity: 0
+  resistances: []
+  extraMoveTicks: 0
+  mountSpeed: 0
+  fieldLayer: {fileID: 21300000, guid: 1ed0b74fba65d174b966110c5ed78f02, type: 3}
+  weapon:
+    attackKind: 0
+    range: 1
+    baseDamage: 9
+    damageElement: 0
+    twoHanded: 0
+    attackTicks: 12
+    critChance: 8
+    critDamage: 150
+    bonusVsMounted: 50
+    chargeBonus: 50
+  isSiegeWeapon: 0
+  siegeFootprint:
+    width: 2
+    depth: 2

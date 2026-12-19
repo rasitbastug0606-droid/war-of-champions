@@ -42,7 +42,7 @@ namespace WarOfChampions.EditorTools
                 Bonus = new Attributes(0, 0, 0, 1), Weapon = Ranged(5, 3, 10, twoHanded: false), Layer = "Layer_Sling", Draw = DrawSling },
             new ItemSpec { Path = JavelinPath, Id = "javelin_common", Category = ItemCategory.Thrown, Name = "Wurfspeer", Slot = EquipmentSlot.Weapon, Rarity = Rarity.Common,
                 Description = "Einhändig mit Schild: kurze Reichweite (4), aber kräftige Würfe.",
-                Bonus = new Attributes(1, 0, 0, 0), Weapon = Ranged(4, 7, 15, twoHanded: false), Layer = "Layer_Javelin", Draw = DrawJavelin },
+                Bonus = new Attributes(1, 0, 0, 0), Weapon = Ranged(4, 7, 15, twoHanded: false), VsMounted = 30, Layer = "Layer_Javelin", Draw = DrawJavelin },
             new ItemSpec { Path = BucklerPath, Id = "buckler_common", Category = ItemCategory.Shield, Name = "Faustschild", Slot = EquipmentSlot.Shield, Rarity = Rarity.Common,
                 Description = "Klein und leicht: wenig Schutz, macht etwas geschickter.",
                 Bonus = new Attributes(0, 0, 2, 2), Layer = "Layer_Buckler", Draw = DrawBuckler },
@@ -443,7 +443,7 @@ namespace WarOfChampions.EditorTools
                 var s = so.FindProperty("squads");
                 s.arraySize = 4;
                 SetSquad(s.GetArrayElementAtIndex(0), "Elfenklinge", elf, Rarity.Common, 0, 6, SwordPath, BucklerPath, LeatherArmorPath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Elfenspeer", elf, Rarity.Uncommon, 0, 6, SpearPath, ShieldPath, GambesonPath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Elfenspeer", elf, Rarity.Uncommon, 0, 6, LongSpearPath, GambesonPath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Waldläufer", elf, Rarity.Common, 1, 8, LongbowPath);
                 SetSquad(s.GetArrayElementAtIndex(3), "Meisterschütze", elf, Rarity.Rare, 2, 4, ElvenBowPath);
             });
@@ -456,7 +456,7 @@ namespace WarOfChampions.EditorTools
                 var s = so.FindProperty("squads");
                 s.arraySize = 4;
                 SetSquad(s.GetArrayElementAtIndex(0), "Knochenwache", skeleton, Rarity.Common, 0, 12, SwordPath, ShieldPath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Knochenspeer", skeleton, Rarity.Uncommon, 0, 6, SpearPath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Knochenspeer", skeleton, Rarity.Uncommon, 0, 6, LongSpearPath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Knochenhauer", skeleton, Rarity.Common, 1, 6, HandAxePath);
                 SetSquad(s.GetArrayElementAtIndex(3), "Grabritter", skeleton, Rarity.Rare, 1, 2, GreatAxePath, ChainmailPath);
             });

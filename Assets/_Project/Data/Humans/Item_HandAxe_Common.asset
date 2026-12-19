@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_HandAxe_Common
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.ItemDefinition
   id: hand_axe_common
-  displayName: Handaxt
+  displayName: Kurzaxt
   slot: 0
   rarity: 0
   category: 3
@@ -25,6 +25,7 @@ MonoBehaviour:
     dexterity: 0
   resistances: []
   extraMoveTicks: 0
+  mountSpeed: 0
   fieldLayer: {fileID: 21300000, guid: d07a32e5bc273ec47acb5663565ecec1, type: 3}
   weapon:
     attackKind: 0
@@ -35,6 +36,8 @@ MonoBehaviour:
     attackTicks: 13
     critChance: 10
     critDamage: 175
+    bonusVsMounted: 0
+    chargeBonus: 0
   isSiegeWeapon: 0
   siegeFootprint:
     width: 2

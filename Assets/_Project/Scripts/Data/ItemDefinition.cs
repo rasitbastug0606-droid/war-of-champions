@@ -22,6 +22,8 @@ namespace WarOfChampions.Data
         [SerializeField] private List<ElementResistance> resistances = new List<ElementResistance>();
         [Tooltip("Gewicht: so viele Ticks braucht die Figur zusätzlich pro Feld (10 Ticks = 1 Sekunde). Schwere Rüstung und große Schilde machen langsamer. 0 = leicht.")]
         [SerializeField, Min(0)] private int extraMoveTicks;
+        [Tooltip("Nur für Reittiere: so viele Ticks schneller pro Feld (Pferd 2). Reiter kosten 1 Führung mehr.")]
+        [SerializeField, Min(0)] private int mountSpeed;
 
         [Header("Grafik")]
         [Tooltip("Schicht, die über das Feld-Sprite der Figur gelegt wird (sichtbarer Wechsel). Gleiche Bildgröße und Fußlinie wie das Feld-Sprite der Variante. Bild muss „Read/Write“ erlauben.")]
@@ -43,6 +45,17 @@ namespace WarOfChampions.Data
         public Attributes BonusAttributes => bonusAttributes;
         public IReadOnlyList<ElementResistance> Resistances => resistances;
         public int ExtraMoveTicks => extraMoveTicks;
+        public int MountSpeed => slot == EquipmentSlot.Mount ? mountSpeed : 0;
+        public bool IsMount => slot == EquipmentSlot.Mount;
+
+        /// <summary>CP-17: Wer ein Reittier trägt, ist ein Reiter (kostet mehr Führung).</summary>
+        public static SizeClass SizeOf(IEnumerable<ItemDefinition> items)
+        {
+            if (items != null)
+                foreach (var i in items)
+                    if (i != null && i.IsMount) return SizeClass.Mounted;
+            return SizeClass.Normal;
+        }
         public bool IsWeapon => slot == EquipmentSlot.Weapon;
         public WeaponStats Weapon => weapon;
         public bool IsTwoHandedWeapon => IsWeapon && weapon.twoHanded;
@@ -55,6 +68,8 @@ namespace WarOfChampions.Data
             DataValidation.ValidateResistances(resistances, name, errors);
             if (IsWeapon) weapon.Validate(name, errors);
             if (extraMoveTicks < 0) errors.Add($"{name}: Gewicht darf nicht negativ sein ({extraMoveTicks}).");
+            if (mountSpeed < 0) errors.Add($"{name}: Tempo des Reittiers darf nicht negativ sein ({mountSpeed}).");
+            if (mountSpeed > 0 && slot != EquipmentSlot.Mount) errors.Add($"{name}: Nur Reittiere haben ein Tempo.");
             if (isSiegeWeapon)
             {
                 if (!IsWeapon) errors.Add($"{name}: Eine Belagerungswaffe muss im Platz „Waffe“ liegen.");
