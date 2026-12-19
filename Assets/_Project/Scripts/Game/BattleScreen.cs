@@ -96,6 +96,9 @@ namespace WarOfChampions.Game
         public Battle Battle => battle;
         public bool IsRunning => battle != null && !finished;
 
+        /// <summary>CP-22: Wird beim Ergebnis aufgerufen (z. B. Belohnung). Der Text erscheint unter dem Ergebnis.</summary>
+        public Func<BattleOutcome, string> ResultExtra;
+
         /// <summary>Startet einen Kampf. onAgain wird bei „Nochmal“ aufgerufen.</summary>
         public void Begin(Camera cam, FormationLayout fieldLayout, IEnumerable<Unit> units, Action again, Action menu = null)
         {
@@ -104,6 +107,7 @@ namespace WarOfChampions.Game
             layout = fieldLayout;
             onAgain = again;
             onMenu = menu;
+            ResultExtra = null; // CP-22: Belohnung setzt der Aufrufer danach neu
             finished = false;
             speed = 1;
             white = white != null ? white : CreateWhiteSprite();
@@ -436,6 +440,9 @@ namespace WarOfChampions.Game
                     break;
             }
             resultText.text += $"\n<size=16>Übrig: {battle.AliveCount(Side.Player)} von dir, {battle.AliveCount(Side.Enemy)} Gegner</size>";
+            var extra = ResultExtra?.Invoke(battle.Outcome); // CP-22: Belohnung
+            ResultExtra = null; // nur einmal pro Kampf
+            if (!string.IsNullOrEmpty(extra)) resultText.text += $"\n<size=14>{extra}</size>";
             resultText.supportRichText = true;
             againButton.gameObject.SetActive(true);
             againLabel.enabled = true;
