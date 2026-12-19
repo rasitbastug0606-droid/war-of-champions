@@ -457,7 +457,7 @@ namespace WarOfChampions.EditorTools
                 s.arraySize = 4;
                 SetSquad(s.GetArrayElementAtIndex(0), "Knochenwache", skeleton, Rarity.Common, 0, 12, SwordPath, ShieldPath);
                 SetSquad(s.GetArrayElementAtIndex(1), "Knochenspeer", skeleton, Rarity.Uncommon, 0, 6, LongSpearPath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Knochenhauer", skeleton, Rarity.Common, 1, 6, HandAxePath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Knochenhauer", skeleton, Rarity.Uncommon, 1, 6, HandAxePath);
                 SetSquad(s.GetArrayElementAtIndex(3), "Grabritter", skeleton, Rarity.Rare, 1, 2, GreatAxePath, ChainmailPath);
             });
 
@@ -471,7 +471,7 @@ namespace WarOfChampions.EditorTools
                 SetSquad(s.GetArrayElementAtIndex(0), "Goblinspeer", goblin, Rarity.Common, 0, 12, SpearPath, BucklerPath, GambesonPath);
                 SetSquad(s.GetArrayElementAtIndex(1), "Höllenkrieger", demon, Rarity.Uncommon, 0, 3, GreatAxePath, ChainmailPath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Orkbrecher", orc, Rarity.Uncommon, 1, 2, WarHammerPath, ScaleArmorPath);
-                SetSquad(s.GetArrayElementAtIndex(3), "Goblinschleuder", goblin, Rarity.Common, 1, 8, SlingPath);
+                SetSquad(s.GetArrayElementAtIndex(3), "Goblinschleuder", goblin, Rarity.Uncommon, 1, 8, SlingPath);
                 SetSquad(s.GetArrayElementAtIndex(4), "Goblinwerfer", goblin, Rarity.Common, 2, 2, JavelinPath, BucklerPath);
             });
         }

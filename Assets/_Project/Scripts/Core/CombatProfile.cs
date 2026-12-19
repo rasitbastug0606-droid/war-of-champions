@@ -66,7 +66,26 @@ namespace WarOfChampions.Core
         }
 
         /// <summary>CP-16: Lebenspunkte = Grundwert + RES × Faktor.</summary>
-        public int Health(Combat.BattleRules rules) => rules.BaseHealth + rules.HealthPerResilience * Attributes.resilience;
+        public int Health(Combat.BattleRules rules)
+        {
+            var hp = rules.BaseHealth + rules.HealthPerResilience * Attributes.resilience;
+            return Bonus.health == 0 ? hp : System.Math.Max(1, hp * (100 + Bonus.health) / 100); // CP-19
+        }
+
+        /// <summary>
+        /// CP-19: Rassen-Synergie (Bonus oder Malus) in Prozent. Leben wirkt in Health, Schaden, Tempo und
+        /// Schutz rechnet die Simulation pro Schlag genau mit (mit Übertrag, damit auch +8 % bei kleinen Zahlen wirken).
+        /// </summary>
+        public Combat.BattleBonus Bonus { get; private set; }
+
+        /// <summary>CP-19: Dieselbe Figur mit einem Synergie-Bonus (das Original bleibt unverändert).</summary>
+        public CombatProfile WithBonus(Combat.BattleBonus bonus)
+        {
+            if (bonus.IsZero && Bonus.IsZero) return this;
+            var copy = new CombatProfile(Attributes, Weapon, HasShield, ExtraMoveTicks, new Dictionary<Element, int>(Resistances), IsMounted, MountSpeed);
+            copy.Bonus = bonus;
+            return copy;
+        }
 
         /// <summary>CP-16: Schaden pro Schlag vor der Rüstung des Ziels: Waffe + STR (Nahkampf) bzw. DEX (Fernkampf) / Teiler.</summary>
         public int HitDamage(Combat.BattleRules rules) =>

@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ecdb86278b5f5c49bf6f38023d90c6f, type: 3}
+  m_Name: Rules_Synergies
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.SynergyRulesDefinition
+  id: synergies
+  displayName: Synergien
+  sharePercent: 25
+  minUnits: 3
+  pureMinUnits: 6
+  entries:
+  - id: pure_human
+    displayName: Disziplin
+    kind: 0
+    raceA: {fileID: 11400000, guid: 0035a39d50bfc054bb3426716fa65fed, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 10
+      damage: 8
+      speed: 0
+      protection: 0
+  - id: pure_elf
+    displayName: "Waldl\xE4ufer"
+    kind: 0
+    raceA: {fileID: 11400000, guid: e2079e38efae02a4fbcfb928ab405f60, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 5
+      damage: 0
+      speed: 10
+      protection: 0
+  - id: pure_orc
+    displayName: Blutrausch
+    kind: 0
+    raceA: {fileID: 11400000, guid: 8a8399ac9704a154db33b1c0ca39f048, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 0
+      damage: 18
+      speed: 0
+      protection: 0
+  - id: pure_undead
+    displayName: Unsterblich
+    kind: 0
+    raceA: {fileID: 11400000, guid: a8c486fc9b3f7504c899709dde61be45, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 15
+      damage: 0
+      speed: 0
+      protection: 0
+  - id: pure_angel
+    displayName: Himmelsschild
+    kind: 0
+    raceA: {fileID: 11400000, guid: c4b53ac059da2de4a8f249f934997100, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 0
+      damage: 0
+      speed: 0
+      protection: 12
+  - id: pure_demon
+    displayName: "H\xF6llenglut"
+    kind: 0
+    raceA: {fileID: 11400000, guid: 32409ef5f5d243041ad48e2bdd6f4854, type: 2}
+    raceB: {fileID: 0}
+    bonus:
+      health: 0
+      damage: 10
+      speed: 5
+      protection: 0
+  - id: nature
+    displayName: Naturbund
+    kind: 1
+    raceA: {fileID: 11400000, guid: e2079e38efae02a4fbcfb928ab405f60, type: 2}
+    raceB: {fileID: 11400000, guid: 8a8399ac9704a154db33b1c0ca39f048, type: 2}
+    bonus:
+      health: 4
+      damage: 0
+      speed: 4
+      protection: 0
+  - id: holy
+    displayName: Heiliger Bund
+    kind: 1
+    raceA: {fileID: 11400000, guid: 0035a39d50bfc054bb3426716fa65fed, type: 2}
+    raceB: {fileID: 11400000, guid: c4b53ac059da2de4a8f249f934997100, type: 2}
+    bonus:
+      health: 0
+      damage: 0
+      speed: 0
+      protection: 8
+  - id: shadow
+    displayName: Schattenpakt
+    kind: 1
+    raceA: {fileID: 11400000, guid: a8c486fc9b3f7504c899709dde61be45, type: 2}
+    raceB: {fileID: 11400000, guid: 32409ef5f5d243041ad48e2bdd6f4854, type: 2}
+    bonus:
+      health: 0
+      damage: 10
+      speed: 0
+      protection: 0
+  - id: old_alliance
+    displayName: Alte Allianz
+    kind: 1
+    raceA: {fileID: 11400000, guid: 0035a39d50bfc054bb3426716fa65fed, type: 2}
+    raceB: {fileID: 11400000, guid: e2079e38efae02a4fbcfb928ab405f60, type: 2}
+    bonus:
+      health: 0
+      damage: 0
+      speed: 8
+      protection: 0
+  - id: archenemies
+    displayName: Erbfeinde
+    kind: 2
+    raceA: {fileID: 11400000, guid: c4b53ac059da2de4a8f249f934997100, type: 2}
+    raceB: {fileID: 11400000, guid: 32409ef5f5d243041ad48e2bdd6f4854, type: 2}
+    bonus:
+      health: 0
+      damage: -10
+      speed: 0
+      protection: 0
+  - id: light_vs_death
+    displayName: Licht gegen Tod
+    kind: 2
+    raceA: {fileID: 11400000, guid: c4b53ac059da2de4a8f249f934997100, type: 2}
+    raceB: {fileID: 11400000, guid: a8c486fc9b3f7504c899709dde61be45, type: 2}
+    bonus:
+      health: 0
+      damage: 0
+      speed: -10
+      protection: 0

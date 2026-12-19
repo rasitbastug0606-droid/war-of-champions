@@ -46,6 +46,9 @@ namespace WarOfChampions.Core.Combat
         internal int MissMeter;
         /// <summary>CP-17: Ist gerade gelaufen: Der nächste Nahkampf-Schlag eines Reiters ist ein Ansturm.</summary>
         internal bool ChargeReady;
+        /// <summary>CP-19: Übertrag (Reste in Hundertsteln) für Synergie-Schaden und -Tempo, damit kleine Prozente genau wirken.</summary>
+        internal int DamageCarry;
+        internal int AttackCarry;
 
         internal BattleUnit(BattleUnitSetup s, int maxHealth)
         {
@@ -228,7 +231,7 @@ namespace WarOfChampions.Core.Combat
         // gleichzeitig zu, und niemand ist im Vorteil, nur weil er zuerst an der Reihe ist (fair, auch online).
         private void Attack(BattleUnit u, BattleUnit target)
         {
-            u.AttackCooldown = u.Profile.AttackTicks(Rules);
+            u.AttackCooldown = AttackTicksWithBonus(u);
             var charge = u.ChargeReady && u.Profile.IsMounted && u.Profile.IsMelee;
             u.ChargeReady = false;
             u.MissMeter += 100 - HitChance(u.Profile, target.Profile);
@@ -241,10 +244,39 @@ namespace WarOfChampions.Core.Combat
             u.CritMeter += u.Profile.CritChance(Rules);
             var critical = u.CritMeter >= 100;
             if (critical) u.CritMeter -= 100;
-            var damage = DamageOf(u.Profile, target.Profile, critical, charge);
+            var damage = WithSynergy(u, target, DamageOf(u.Profile, target.Profile, critical, charge));
             hits.Add((u, target, damage));
             events.Add(new BattleEvent(Tick, BattleEventType.Attack, u.Id, target.Id, u.Cell, target.Cell, damage,
                 critical ? HitKind.Critical : charge ? HitKind.Charge : HitKind.Normal));
+        }
+
+        /// <summary>
+        /// CP-19: Synergie-Schaden des Angreifers und Schutz des Ziels. Der Rest wird übertragen:
+        /// +8 % auf 5 Schaden heißt dann im Schnitt 5,4 statt immer 5. Mindestens 1 Schaden bleibt.
+        /// </summary>
+        private int WithSynergy(BattleUnit attacker, BattleUnit target, int damage)
+        {
+            var dmg = attacker.Profile.Bonus.damage;
+            var prot = target.Profile.Bonus.protection;
+            if (prot > 90) prot = 90;
+            if (dmg == 0 && prot == 0) return damage;
+            var scaled = damage * (100 + dmg) * (100 - prot) / 100 + attacker.DamageCarry; // in Hundertsteln
+            var result = scaled / 100;
+            attacker.DamageCarry = scaled % 100;
+            return result < Rules.MinimumDamage ? Rules.MinimumDamage : result;
+        }
+
+        /// <summary>CP-19: Angriffspause mit Tempo-Bonus (+15 % = 15 % mehr Schläge), mit Übertrag für genaue Werte.</summary>
+        private int AttackTicksWithBonus(BattleUnit u)
+        {
+            var ticks = u.Profile.AttackTicks(Rules);
+            var speed = 100 + u.Profile.Bonus.speed;
+            if (speed == 100) return ticks;
+            if (speed < 10) speed = 10;
+            var total = ticks * 100 + u.AttackCarry;
+            var result = total / speed;
+            u.AttackCarry = total % speed;
+            return result < 1 ? 1 : result;
         }
 
         private void ApplyHits()

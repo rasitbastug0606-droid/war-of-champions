@@ -63,6 +63,8 @@ namespace WarOfChampions.EditorTools
                 AssetDatabase.LoadAssetAtPath<StartingArmyDefinition>(HumanContentSetup.StartingArmyPath);
             sso.FindProperty("leadershipRules").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<LeadershipRulesDefinition>(HumanContentSetup.LeadershipRulesPath);
+            sso.FindProperty("synergyRules").objectReferenceValue = // CP-19
+                AssetDatabase.LoadAssetAtPath<SynergyRulesDefinition>(HumanContentSetup.SynergyRulesPath);
             // CP-12: Katalog aller Spieldaten, damit der Spielstand IDs wieder Assets zuordnen kann.
             FillCatalog<UnitVariantDefinition>(sso.FindProperty("variants"));
             FillCatalog<ItemDefinition>(sso.FindProperty("items"));

@@ -35,7 +35,7 @@ MonoBehaviour:
     count: 6
   - label: Knochenhauer
     variant: {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}
-    rarity: 0
+    rarity: 1
     items:
     - {fileID: 11400000, guid: ffc73ca74c7cbf845b189c0c4f034f42, type: 2}
     block: 1

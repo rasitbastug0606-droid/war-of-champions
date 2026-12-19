@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_07_wild_hunt
   displayName: Wilde Jagd
-  description: "Skelettreiter und H\xF6llenreiter, dahinter Knochen mit Langspeeren."
+  description: "Skelettreiter und H\xF6llenreiter, dahinter Knochen mit Langspeeren. Untote und D\xE4monen im Schattenpakt."
   tutorial: 0
   tip: "Viele Reiter: eine Reihe Piken oder Langspeere h\xE4lt sie auf."
   squads:
@@ -26,7 +26,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: b694715e2bac61e4091d04e27d1427d3, type: 2}
     - {fileID: 11400000, guid: 683f976fba6af8847886e4d8c8a03e81, type: 2}
     block: 0
-    count: 3
+    count: 4
   - label: Skelettreiter
     variant: {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}
     rarity: 1
@@ -36,7 +36,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 63b9ad509cc93344982298a7dcf1cef2, type: 2}
     - {fileID: 11400000, guid: cd09728436f659d438faec6139a410c4, type: 2}
     block: 0
-    count: 8
+    count: 7
   - label: Knochenspeer
     variant: {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}
     rarity: 0
@@ -44,4 +44,4 @@ MonoBehaviour:
     - {fileID: 11400000, guid: cbbce80d0a502eb449831babaa8afbb1, type: 2}
     - {fileID: 11400000, guid: 7f96eba18a4b8ce4aaa32c10abf634cf, type: 2}
     block: 1
-    count: 5
+    count: 4

@@ -13,6 +13,8 @@ namespace WarOfChampions.Game
     {
         [SerializeField] private StartingArmyDefinition startingArmy;
         [SerializeField] private LeadershipRulesDefinition leadershipRules;
+        [Tooltip("CP-19: Rassen-Synergien (reine Armee, Bündnisse, Fehden).")]
+        [SerializeField] private SynergyRulesDefinition synergyRules;
         [Tooltip("Spielerlevel bestimmt das Führungs-Limit.")]
         [SerializeField, Min(1)] private int playerLevel = 1;
 
@@ -47,6 +49,10 @@ namespace WarOfChampions.Game
 
         public LeadershipRulesDefinition LeadershipRules => leadershipRules;
         public int PlayerLevel => playerLevel;
+
+        private Core.Combat.SynergyRules synergies;
+        /// <summary>CP-19: Rassen-Synergien aus den Spieldaten (ohne Asset die Standardwerte).</summary>
+        public Core.Combat.SynergyRules Synergies => synergies ??= synergyRules != null ? synergyRules.ToRules() : Core.Combat.SynergyRules.Default;
 
         public IReadOnlyList<LevelDefinition> Levels => levels;
 

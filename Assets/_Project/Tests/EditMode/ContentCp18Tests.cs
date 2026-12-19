@@ -195,17 +195,20 @@ namespace WarOfChampions.Tests
         {
             var setup = new List<BattleUnitSetup>();
             var id = 1;
+            var raceOf = new Dictionary<int, string>(); // CP-19: Synergien gelten auch für Level
             void Add(LevelDefinition level, Side side)
             {
                 foreach (var (cell, squad) in level.Placements(L, side))
                 {
                     var s = level.Squads[squad];
+                    raceOf[id] = s.variant.Race != null ? s.variant.Race.Id : null;
                     setup.Add(new BattleUnitSetup(id++, side, cell, ArmyText.Profile(s.variant, s.rarity, s.items)));
                 }
             }
             Add(harder, Side.Player);
             Add(easier, Side.Enemy);
-            return new Battle(L, setup).RunToEnd();
+            var boosted = SynergyRules.Default.Apply(setup, i => raceOf[i]);
+            return new Battle(L, boosted).RunToEnd();
         }
     }
 }

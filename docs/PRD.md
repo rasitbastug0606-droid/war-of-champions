@@ -430,6 +430,13 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   - Bestimmte Rassen-Paare passen gut zusammen, z. B. Untote + Dämonen, Orks + Elfen („Natur“), Menschen + Engel („heilig“).
   - Feindliche Paare bekommen einen Malus, z. B. Dämonen + Engel.
 - Claude macht vor dem Bau das Konzept mit Zahlen, zeigt die Bonusse sichtbar vor dem Kampf an (UX-Leitlinie) und prüft das Balancing mit Testkämpfen.
+- **Gebaut 19.12.2026** (Branch `cp-19-synergien`, wartet auf Rasits Test):
+  - Eine Rasse zählt ab **25 %** der aufgestellten Figuren (mindestens 3). Reine Armee: 100 % eine Rasse, mindestens 6 Figuren. Gilt für beide Seiten, auch für Level-Gegner.
+  - Reine Armee: Mensch „Disziplin“ Leben +10 %, Schaden +8 % · Elf „Waldläufer“ Leben +5 %, Tempo +10 % · Ork „Blutrausch“ Schaden +18 % · Untote „Unsterblich“ Leben +15 % · Engel „Himmelsschild“ Schutz 12 % · Dämon „Höllenglut“ Schaden +10 %, Tempo +5 %.
+  - Bündnisse (für beide Rassen): Naturbund Elf + Ork Leben +4 %, Tempo +4 % · Heiliger Bund Mensch + Engel Schutz 8 % · Schattenpakt Untote + Dämon Schaden +10 % · Alte Allianz Mensch + Elf Tempo +8 %.
+  - Fehden: Erbfeinde Engel + Dämon Schaden −10 % · Licht gegen Tod Engel + Untote Tempo −10 %.
+  - Technik: `Core/Combat/Synergies.cs` (Regeln, `BattleBonus`, `Apply`), `CombatProfile.Bonus/WithBonus`, Übertrag in `Battle` (kleine Prozente wirken genau). Daten: `Data/Rules/Rules_Synergies.asset`. Anzeige: Zeile unter der Führung (grün/rot) plus Hinweis „Noch 2× Engel für Heiliger Bund“.
+  - Balancing: Tests in `SynergyCp19Tests` (jeder Bonus gewinnt einen gleichen Kampf, keiner ist mehr wert als 4 Extra-Figuren, reine Armee im Schnitt stärker als ein Bündnis, Fehden schaden). Level 2, 4, 8, 9 leicht angepasst, damit die Kette „jedes Level schwerer“ hält.
 
 **CP-20: Gegner-Vorschau** 💡
 Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. B. Speere gegen Reiter).
