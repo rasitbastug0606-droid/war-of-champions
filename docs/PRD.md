@@ -455,6 +455,7 @@ Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. 
 
 **CP-23: Ausrüstungs-Sets** 💡
 Nur Sets ab Legendär geben einen Set-Bonus, z. B. 2 oder 3 Teile desselben Sets.
+- **Gebaut 19.12.2026** (Branch `cp-23-sets`): Nur Gegenstände ab Legendär können zu einem Set gehören. Der Bonus gilt pro Figur (jede Figur wird einzeln ausgerüstet) und kommt zu den Rassen-Synergien dazu. **Drachenblut** (Runenaxt, Drachenschuppen, Höllenross): 2 Teile Schaden +8 %, 3 Teile zusätzlich Leben +8 %. **Sturmreiter** (Sturmbogen, Pegasus): 2 Teile Schaden +6 % und Tempo +8 %. **Heldenzeit** (mythisch: Heldenspeer, Sternenpanzer, Greif): 2 Teile Schaden +10 %, 3 Teile zusätzlich Leben +10 % und Schutz +6 %. Anzeige: „Set X“ beim Gegenstand, „Set X 2/3: …“ im Werte-Fenster der Figur, Rückmeldung beim Anlegen („Set Drachenblut 2/3 aktiv …“ bzw. „Bonus weg“). Technik: `Core/Combat/ItemSets.cs`, `Data/ItemSetDefinition.cs` (Assets `Data/Rules/Set_*.asset`), `ItemDefinition.itemSet`, `CombatProfile.Sets`. Zahlen sind Platzhalter fürs Balancing.
 
 **CP-24: Turm-Modus** 💡
 Endlose Stockwerke, die immer schwerer werden. Für erreichte Höhen gibt es Belohnungen (Kisten mit Gegenständen).

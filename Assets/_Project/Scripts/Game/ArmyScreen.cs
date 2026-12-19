@@ -121,7 +121,7 @@ namespace WarOfChampions.Game
                 if (!check.Ok) { Say(ArmyText.Reason(check.Result, item), false); return; }
                 var changed = army.EquipMany(targets, item);
                 var note = changed < targets.Count ? $" (Inventar reicht nur für {changed} von {targets.Count})" : "";
-                Say($"{item.DisplayName} an {changed} Figuren angelegt{note}. {ArmyText.Change(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
+                Say($"{item.DisplayName} an {changed} Figuren angelegt{note}. {ArmyText.Change(before, ProfileOf(unit))}{ArmyText.SetChange(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
                 return;
             }
 
@@ -130,7 +130,7 @@ namespace WarOfChampions.Game
             var removed = new List<string>();
             foreach (var r in outcome.Removed) removed.Add(r.DisplayName);
             var off = removed.Count > 0 ? $" {string.Join(", ", removed)} zurück ins Inventar." : "";
-            Say($"{item.DisplayName} angelegt.{off} {ArmyText.Change(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
+            Say($"{item.DisplayName} angelegt.{off} {ArmyText.Change(before, ProfileOf(unit))}{ArmyText.SetChange(before, ProfileOf(unit))}{FitNote(item, unit)}", true);
         }
 
         /// <summary>CP-18: Hinweis, wenn das Reittier gut oder schlecht zur Rasse passt.</summary>
@@ -153,11 +153,11 @@ namespace WarOfChampions.Game
                 var count = 0;
                 foreach (var id in targets)
                     if (army.Unequip(id, slot)) count++;
-                Say($"{item.DisplayName} bei {count} Figuren abgelegt. {ArmyText.Change(before, ProfileOf(unit))}", true);
+                Say($"{item.DisplayName} bei {count} Figuren abgelegt. {ArmyText.Change(before, ProfileOf(unit))}{ArmyText.SetChange(before, ProfileOf(unit))}", true);
                 return;
             }
             army.Unequip(unit.Id, slot);
-            Say($"{item.DisplayName} abgelegt, liegt im Inventar. {ArmyText.Change(before, ProfileOf(unit))}", true);
+            Say($"{item.DisplayName} abgelegt, liegt im Inventar. {ArmyText.Change(before, ProfileOf(unit))}{ArmyText.SetChange(before, ProfileOf(unit))}", true);
         }
 
         /// <summary>Die gewählte Figur und so viele weitere aus ihrem Stapel, wie „Anzahl“ sagt.</summary>
@@ -378,6 +378,10 @@ namespace WarOfChampions.Game
             AddRow(StatIcons.Kind.Intelligence, "Intelligenz", a.intelligence.ToString(), a.intelligence / 40f);
             AddRow(StatIcons.Kind.Resilience, "Widerstand", a.resilience.ToString(), a.resilience / 40f);
             AddRow(StatIcons.Kind.Dexterity, "Geschick", a.dexterity.ToString(), a.dexterity / 40f);
+
+            // CP-23: Getragene Sets (ab Legendär) mit ihrem Bonus.
+            if (p.Sets.Count > 0)
+                Label(ArmyText.SetsLine(p).Trim('\n'), 9, Color.white, new Vector2(0, -97), new Vector2(190, 14), TextAnchor.MiddleCenter);
 
             // Passt das Reittier zur Rasse?
             var mount = unit.Loadout.Get(EquipmentSlot.Mount);

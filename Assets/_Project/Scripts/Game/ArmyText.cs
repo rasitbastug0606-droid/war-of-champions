@@ -62,7 +62,38 @@ namespace WarOfChampions.Game
             $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
             $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
             $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)}" + (Rules.CritsAndMisses ? $" · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" : "") +
-            (p.MoveTicks(Rules) != Rules.TicksPerCell ? $"\nLaufen: {Seconds(p.MoveTicks(Rules))} pro Feld" + (p.MoveTicks(Rules) > Rules.TicksPerCell ? " (schwer)" : " (schnell)") : "");
+            (p.MoveTicks(Rules) != Rules.TicksPerCell ? $"\nLaufen: {Seconds(p.MoveTicks(Rules))} pro Feld" + (p.MoveTicks(Rules) > Rules.TicksPerCell ? " (schwer)" : " (schnell)") : "") +
+            SetsLine(p);
+
+        /// <summary>CP-23: Rückmeldung, wenn sich ein Set-Bonus ändert, z. B. „ Set Drachenblut 2/3 aktiv: Schaden +8 %.“</summary>
+        public static string SetChange(CombatProfile before, CombatProfile after)
+        {
+            if (before == null || after == null) return "";
+            var parts = new List<string>();
+            foreach (var s in after.Sets)
+            {
+                var old = 0;
+                foreach (var o in before.Sets) if (o.Set.Id == s.Set.Id) old = o.Worn;
+                if (s.Worn != old && !s.Bonus.IsZero) parts.Add($"Set {s.Set.Name} {s.Worn}/{s.Set.Pieces} aktiv: {s.Bonus}");
+                else if (s.Worn != old) parts.Add($"Set {s.Set.Name} {s.Worn}/{s.Set.Pieces} (ab 2 Teilen Bonus)");
+            }
+            foreach (var o in before.Sets)
+            {
+                var still = false;
+                foreach (var s in after.Sets) if (s.Set.Id == o.Set.Id && s.Worn >= 2) still = true;
+                if (!still && o.Worn >= 2) parts.Add($"Set {o.Set.Name}: Bonus weg");
+            }
+            return parts.Count == 0 ? "" : " " + string.Join(". ", parts) + ".";
+        }
+
+        /// <summary>CP-23: Getragene Sets, z. B. „Set Drachenblut 2/3: Schaden +8 %“. Leer = kein Set.</summary>
+        public static string SetsLine(CombatProfile p)
+        {
+            if (p == null || p.Sets.Count == 0) return "";
+            var parts = new List<string>();
+            foreach (var s in p.Sets) parts.Add(s.ToString());
+            return "\n<color=#F0A040>" + string.Join(" · ", parts) + "</color>";
+        }
 
         /// <summary>CP-16: Prozent als Faktor, z. B. 150 → „1,5“, 200 → „2“.</summary>
         public static string Factor(int percent) =>
@@ -92,6 +123,7 @@ namespace WarOfChampions.Game
             if (b.intelligence > 0) parts.Add($"INT +{b.intelligence}");
             if (item.ExtraMoveTicks > 0) parts.Add("schwer");
             if (item.IsMount) parts.Add($"Reiter · Laufen {Seconds(System.Math.Max(Rules.MinTicksPerCell, Rules.TicksPerCell - item.MountSpeed))} pro Feld");
+            if (item.Set != null && item.Rarity >= Core.Combat.ItemSet.MinRarity) parts.Add($"Set {item.Set.Name}"); // CP-23
             // Geschützte Leerzeichen: ein Teil wie „Krit 8 %“ wird beim Umbrechen nie auseinandergerissen.
             return string.Join(" · ", parts.ConvertAll(p => p.Replace(' ', '\u00A0')));
         }

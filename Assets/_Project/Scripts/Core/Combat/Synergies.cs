@@ -217,7 +217,7 @@ namespace WarOfChampions.Core.Combat
                 var s = list[i];
                 var race = raceOfId(s.Id);
                 if (race == null || !bySide[s.Side].TryGetValue(race, out var bonus) || bonus.IsZero) continue;
-                list[i] = new BattleUnitSetup(s.Id, s.Side, s.Cell, s.Profile.WithBonus(bonus));
+                list[i] = new BattleUnitSetup(s.Id, s.Side, s.Cell, s.Profile.WithBonus(s.Profile.Bonus + bonus)); // CP-23: Set-Bonus bleibt
             }
             return list;
         }
