@@ -26,6 +26,7 @@ MonoBehaviour:
   resistances: []
   extraMoveTicks: 2
   mountSpeed: 0
+  raceFits: []
   fieldLayer: {fileID: 21300000, guid: 229e04a69b6389540953fb7327b26b02, type: 3}
   weapon:
     attackKind: 0

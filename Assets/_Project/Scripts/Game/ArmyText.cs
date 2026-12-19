@@ -61,7 +61,7 @@ namespace WarOfChampions.Game
             p == null ? "" :
             $"{Role(p)} · Reichweite {p.Range} · Schlag alle {Seconds(p.AttackTicks(Rules))}\n" +
             $"STR {p.Attributes.strength}  INT {p.Attributes.intelligence}  RES {p.Attributes.resilience}  DEX {p.Attributes.dexterity}" +
-            $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)} · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" +
+            $"\nLeben {p.Health(Rules)} · Schaden {p.HitDamage(Rules)}" + (Rules.CritsAndMisses ? $" · Krit {p.CritChance(Rules)} % ×{Factor(p.CritDamage(Rules))}" : "") +
             (p.MoveTicks(Rules) != Rules.TicksPerCell ? $"\nLaufen: {Seconds(p.MoveTicks(Rules))} pro Feld" + (p.MoveTicks(Rules) > Rules.TicksPerCell ? " (schwer)" : " (schnell)") : "");
 
         /// <summary>CP-16: Prozent als Faktor, z. B. 150 → „1,5“, 200 → „2“.</summary>
@@ -80,7 +80,7 @@ namespace WarOfChampions.Game
                 parts.Add($"Schaden {w.baseDamage}");
                 var ticks = w.attackTicks > 0 ? w.attackTicks : w.attackKind == AttackKind.Ranged ? Rules.RangedAttackTicks : Rules.MeleeAttackTicks;
                 parts.Add(Seconds(ticks));
-                if (w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
+                if (Rules.CritsAndMisses && w.critChance > 0) parts.Add($"Krit {w.critChance} %" + (w.critDamage > 0 && w.critDamage != Rules.DefaultCritDamage ? $" ×{Factor(w.critDamage)}" : ""));
                 if (w.twoHanded) parts.Add("2 Hände");
                 if (w.bonusVsMounted > 0) parts.Add($"gegen Reiter +{w.bonusVsMounted} %");
                 if (w.chargeBonus > 0) parts.Add($"Ansturm +{w.chargeBonus} %");
@@ -94,6 +94,26 @@ namespace WarOfChampions.Game
             if (item.IsMount) parts.Add($"Reiter · Laufen {Seconds(System.Math.Max(Rules.MinTicksPerCell, Rules.TicksPerCell - item.MountSpeed))} pro Feld");
             // Geschützte Leerzeichen: ein Teil wie „Krit 8 %“ wird beim Umbrechen nie auseinandergerissen.
             return string.Join(" · ", parts.ConvertAll(p => p.Replace(' ', '\u00A0')));
+        }
+
+        /// <summary>CP-18: Wie gut ein Reittier zur Rasse passt, mit dem, was am Ende gilt, z. B. „Ork: passt schlecht, Malus (RES −1, DEX −2)“. Leer = neutral.</summary>
+        public static string FitText(ItemDefinition item, RaceDefinition race)
+        {
+            if (item == null || race == null) return "";
+            var score = item.FitScore(race);
+            if (score == 0) return "";
+            var a = item.BonusAttributes + item.FitFor(race); // was am Ende wirklich gilt (Bonus des Tiers + Passung)
+            var parts = new List<string>();
+            void Add(string name, int v)
+            {
+                if (v != 0) parts.Add($"{name} {(v > 0 ? "+" : "−")}{System.Math.Abs(v)}");
+            }
+            Add("STR", a.strength);
+            Add("INT", a.intelligence);
+            Add("RES", a.resilience);
+            Add("DEX", a.dexterity);
+            var effect = parts.Count == 0 ? "kein Bonus" : string.Join(", ", parts);
+            return $"{race.DisplayName}: {(score > 0 ? "passt gut" : "passt schlecht, Malus")} ({effect})";
         }
 
         /// <summary>Warum es nicht geht, in einem kurzen Satz.</summary>
@@ -149,6 +169,10 @@ namespace WarOfChampions.Game
                 attributes = a;
                 resistances = variant.FindTier(rarity).resistances;
             }
+            // CP-18: Reittiere geben je nach Rasse Bonus oder Malus (Ork auf Pferd, Engel auf Höllenross …).
+            if (variant != null && loadout != null)
+                foreach (var item in loadout.All)
+                    if (item != null) attributes = attributes + item.FitFor(variant.Race);
             return CombatProfile.Build(attributes, resistances, loadout);
         }
 

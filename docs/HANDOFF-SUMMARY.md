@@ -230,3 +230,31 @@ No code, Unity project, art or other files exist yet.
 - **Inventar:** `ArmyScreen.DrawInventory` ist jetzt ein Raster. `selectedItem` ist der angetippte Gegenstand, `TapItem` heißt: erst ansehen, dann anlegen. Die Überschrift zeigt die Zahl der verschiedenen Arten.
 - Tests: 183 EditMode, alle grün. Neu ist `Tests/EditMode/ContentCp17Tests.cs`.
 - **Offen:** Sollen manche Reittiere nur für eine Rasse sein (Skelettpferd nur für Untote, Pegasus nur für Engel …)? Brauchen Reiter ein Feld mit 2 Plätzen? Laut GDD-Größensystem in Phase 4.
+
+## Stand 19.12.2026 (CP-18 gebaut) – hier weitermachen
+
+- **CP-18** ist auf Branch `cp-18-reiter-ui-level` gebaut. Die Branches bauen aufeinander auf: CP-16 → CP-17 → CP-18 (PR 21, 22, dann CP-18). Details stehen in `docs/PRD.md` unter CP-18.
+- **Reittier-Passung:** `ItemDefinition.raceFits` ist eine Liste aus Rassen-ID und Werte-Änderung (darf negativ sein). Dazu gibt es `FitFor(race)` und `FitScore(race)`.
+  - `ArmyText.Profile` rechnet die Passung auf die Werte der Figur. Das gilt im Kampf und in der Anzeige.
+  - Die Daten setzt `ApplyRaceFits()` in `Editor/HumanContentSetup.Cp18.cs`.
+  - Regel aus dem Test: Bei schlechter Passung ist der Netto-Wert (Tier-Bonus + Malus) bei keinem Wert positiv und in der Summe negativ.
+- **Level:**
+  - `LevelDefinition` hat jetzt `tutorial` und `tip`.
+  - Die Reihenfolge im Menü kommt aus dem Dateinamen (`Level_00` … `Level_10`). `MoveLevelFiles()` benennt alte Dateien um, die GUID bleibt.
+  - `MenuScreen.LevelTitle` zeigt „Lernlevel“ bzw. „Level N“.
+  - Der Test `EachLevel_BeatsThePreviousOne` lässt Level N+1 gegen Level N kämpfen. Wenn du ein Level änderst, muss die Kette halten.
+- **UI:**
+  - `Game/StatIcons.cs` enthält die 9 × 9-Symbole und ihre Farben.
+  - `ArmyScreen`:
+    - `showStats` schaltet das Werte-Fenster mit Balken um (`DrawStatsPanel`), `Chip(...)` zeichnet die Kurzwerte.
+    - Die Unterkategorien kommen aus `subFilter`, `SubTabs` und `SubMatch`.
+    - Die Vorschau startet mit `-wocArmyView 0|1|2` (Waffen 2 Hände, Werte-Fenster, Ork mit Reittieren).
+- **Bedienung:** `FormationScreen.AutoPlace` (Knopf „Automatisch“, `RoleRank` und `Value`). Die Sandbox mit beiden Seiten (`Show(..., bothSides: true)`) nutzt `twoSided`, `editEnemy`, `mainFormation` und `enemyFormation`. Die Gegner-Seite wird mit `Layout.Mirror` gespiegelt. Vorschau: `-wocAuto`, `-wocBothSides`.
+- Tests: 193 EditMode, alle grün.
+- **Offen:** Rasit soll aus den 6 Konzepten im PRD (CP-18, 💡) wählen.
+
+## Nächste Aufgaben (Rasit, 19.12.2026)
+
+- Die Reihenfolge steht in `docs/PRD.md` unter „Phase 2b“: **CP-19 Rassen-Synergien** → CP-20 Gegner-Vorschau → CP-21 Konverter → CP-22 Kisten/Shop/Währungen → CP-23 Sets ab Legendär → CP-24 Turm-Modus.
+- Zu Gelände, Moral und Sternen will Rasit zuerst nur ein Konzept sehen.
+- Vorher ist offen: Rasit testet PR 21, 22 und 23 und sagt „passt“. Krits und Fehlschläge sind aus (Rasit 19.12.2026), Schalter `BattleRules.CritsAndMisses`. Danach Level 5, 6, 9, 10 neu abgestimmt.

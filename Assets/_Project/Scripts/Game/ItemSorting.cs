@@ -96,6 +96,7 @@ namespace WarOfChampions.Game
                 case ItemCategory.LightArmor: return "Leicht";
                 case ItemCategory.MediumArmor: return "Mittel";
                 case ItemCategory.HeavyArmor: return "Schwer";
+                case ItemCategory.Mount: return "Reittier";
                 default: return "";
             }
         }

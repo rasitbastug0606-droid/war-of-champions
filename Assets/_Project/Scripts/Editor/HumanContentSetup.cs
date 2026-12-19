@@ -29,7 +29,7 @@ namespace WarOfChampions.EditorTools
         public const string StartingArmyPath = RulesFolder + "/StartingArmy.asset";
         public const string LevelFolder = "Assets/_Project/Data/Levels";
         public const string Level1Path = LevelFolder + "/Level_01_Grenzposten.asset";
-        public const string Level2Path = LevelFolder + "/Level_02_Speerwall.asset";
+        public const string Level2Path = LevelFolder + "/Level_06_Speerwall.asset";
 
         private const string FieldSpritePath = ArtFolder + "/Human_Field.png";
         private const string PortraitPath = ArtFolder + "/Human_Portrait.png";
@@ -266,12 +266,15 @@ namespace WarOfChampions.EditorTools
                 SyncItem(spec, layer);
             }
             Object.DestroyImmediate(body);
+            ApplyRaceFits(); // CP-18
 
             CreateStartingArmy(variant);
+            MoveLevelFiles(); // CP-18: neue Reihenfolge, leicht → schwer
             CreateLevels(variant);
             CreateRaces();
             CreateMoreLevels();
             CreateCp17Levels();
+            CreateCp18Levels();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[HumanContentSetup] Fertig.");
@@ -353,7 +356,7 @@ namespace WarOfChampions.EditorTools
                 SetSquad(squads.GetArrayElementAtIndex(0), "Schildwache", human, Rarity.Uncommon, 0, 6, SwordPath, IronShieldPath, ChainmailPath);
                 SetSquad(squads.GetArrayElementAtIndex(1), "Speerträger", human, Rarity.Common, 0, 6, LongSpearPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(2), "Hauptmann", human, Rarity.Rare, 0, 1, HalberdPath, ChainmailPath);
-                SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 4, CrossbowPath, LeatherArmorPath);
+                SetSquad(squads.GetArrayElementAtIndex(3), "Armbrustschütze", human, Rarity.Uncommon, 1, 6, CrossbowPath, LeatherArmorPath);
                 SetSquad(squads.GetArrayElementAtIndex(4), "Langbogenschütze", human, Rarity.Uncommon, 2, 2, LongbowPath);
             });
         }

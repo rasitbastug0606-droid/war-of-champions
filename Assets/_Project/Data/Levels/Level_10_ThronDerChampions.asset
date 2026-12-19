@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
+  m_Name: Level_10_ThronDerChampions
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
+  id: level_10_throne
+  displayName: Thron der Champions
+  description: "Das letzte Level: ein mythischer Champion auf dem Greif, H\xF6llenf\xFCrsten und elfische Meistersch\xFCtzen."
+  tutorial: 0
+  tip: Nimm deine besten Figuren. Pass auf, welches Reittier zu welcher Rasse passt.
+  squads:
+  - label: Champion
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 6
+    items:
+    - {fileID: 11400000, guid: 22822fcc24723c540876ace0abd7df67, type: 2}
+    - {fileID: 11400000, guid: a5e74081eab9c4143af251e06869f8ef, type: 2}
+    - {fileID: 11400000, guid: 3205af7e207635d4b88a28cacffaccf3, type: 2}
+    - {fileID: 11400000, guid: af66806589a657b4ab560d0aa2e785d8, type: 2}
+    block: 0
+    count: 1
+  - label: "H\xF6llenf\xFCrst"
+    variant: {fileID: 11400000, guid: 704e47a7d1579b845bd9d16eca13a235, type: 2}
+    rarity: 5
+    items:
+    - {fileID: 11400000, guid: c33f1ac8ea0ee2142bf21c8f5f3f0658, type: 2}
+    - {fileID: 11400000, guid: 64288d1d8d932bf4b98ad0071c57f9ec, type: 2}
+    - {fileID: 11400000, guid: 683f976fba6af8847886e4d8c8a03e81, type: 2}
+    block: 0
+    count: 2
+  - label: "Meistersch\xFCtze"
+    variant: {fileID: 11400000, guid: 21cfb10d28da4ff49bc1ba8d00c52f1c, type: 2}
+    rarity: 4
+    items:
+    - {fileID: 11400000, guid: 419997cc4336854459ccd0fd52931bd3, type: 2}
+    - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
+    block: 1
+    count: 2
+  - label: Leibwache
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 3
+    items:
+    - {fileID: 11400000, guid: 8fb1fd48c542d4e45a771929d4e6d1dd, type: 2}
+    - {fileID: 11400000, guid: 58a4c36fad90b4a4db2f09a6583bb6bf, type: 2}
+    block: 0
+    count: 3

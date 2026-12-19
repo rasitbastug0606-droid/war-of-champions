@@ -26,10 +26,17 @@ namespace WarOfChampions.Data
 
         [Tooltip("Kurzer Satz für das Menü, z. B. was den Gegner ausmacht.")]
         [SerializeField] private string description;
+        [Tooltip("CP-18: Lernlevel am Anfang (im Menü „Lernlevel“ statt einer Nummer).")]
+        [SerializeField] private bool tutorial;
+        [Tooltip("CP-18: Tipp für den Spieler, steht im Menü und beim Aufstellen. Leer = kein Tipp.")]
+        [TextArea(2, 4)]
+        [SerializeField] private string tip;
         [SerializeField] private List<Squad> squads = new List<Squad>();
 
         public string Description => description;
         public IReadOnlyList<Squad> Squads => squads;
+        public bool IsTutorial => tutorial;
+        public string Tip => tip;
 
         /// <summary>Wohin jede Figur des Levels kommt (Feld + Nummer des Trupps).</summary>
         public List<(CellCoord cell, int squad)> Placements(FormationLayout layout, Side side = Side.Enemy)

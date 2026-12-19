@@ -270,7 +270,7 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
 - **Fertig, wenn:** Tests zu jeder Formel grün, Kampf bleibt deterministisch.
 
 *Umgesetzt (💡 Claudes Konzepte, Zahlen in `BattleRules`, Platzhalter):*
-- **Ohne Würfel: Leisten.** Jede Figur hat eine Krit-Leiste und eine Fehlschlag-Leiste. Jeder Angriff füllt sie um die Chance in Prozent. Bei 100 passiert es, dann beginnt die Leiste von vorn. 20 % Krit heißt also genau jeder 5. Schlag. Das ist fair, vorhersehbar und durchschaubar (UX-Leitlinie), und gleiche Aufstellung ergibt weiterhin den gleichen Kampf (online-tauglich). Die Leisten starten in der Mitte (50). ⚠️ Rasit fragen, ob das so bleibt oder ob er echten Zufall will.
+- **Ohne Würfel: Leisten.** Jede Figur hat eine Krit-Leiste und eine Fehlschlag-Leiste. Jeder Angriff füllt sie um die Chance in Prozent. Bei 100 passiert es, dann beginnt die Leiste von vorn. 20 % Krit heißt also genau jeder 5. Schlag. Das ist fair, vorhersehbar und durchschaubar (UX-Leitlinie), und gleiche Aufstellung ergibt weiterhin den gleichen Kampf (online-tauglich). Die Leisten starten in der Mitte (50). ✅ Rasit 19.12.2026: „keine Krits erstmal, zu schwer zu balancen für den Anfang“ → Krits und Fehlschläge sind **aus** (`BattleRules.CritsAndMisses = false`, jeder Schlag trifft normal, Krit-Anzeigen ausgeblendet). Der Code bleibt, damit man es später wieder einschalten kann.
 - **Leben** = 40 + 2 × RES. **Schaden pro Schlag** = Waffe + STR (Nahkampf) bzw. DEX (Fernkampf) / 2. Danach wird der Schaden um RES/4 kleiner, und ein Schild hält 2 ab (unverändert).
 - **Krit-Chance** = Waffe + DEX / 5, höchstens 60 %. Ein **Krit** vervielfacht den Schaden **vor** der Rüstung (Standard ×1,5).
 - **Trefferchance** = 95 % + (DEX Angreifer − DEX Ziel) / 2, zwischen 70 und 100 %. Flinke Ziele (Elfen, Goblins) weichen öfter aus. Ein Fehlschlag macht keinen Schaden.
@@ -341,21 +341,129 @@ Leitlinie von Rasit: Ausrüstung muss **logisch** sein (Langbogen schießt weite
   - Ansturm gibt es nur einmal nach dem Laufen, und Fußsoldaten stürmen nie an.
   - Das Reiterbild ist höher.
 
-**CP-18: Elemente, Resistenzen, Zauberstab** 💡
+**CP-18: Reittier passt zur Rasse, Unterkategorien, Lernlevel, Werte mit Symbolen** 🔨 gebaut 19.12.2026, wartet auf Rasits Handy-Test (Branch `cp-18-reiter-ui-level`, baut auf CP-17 auf)
+*Rasits Wünsche (19.12.2026):*
+- Jeder darf alles reiten, aber unpassende Reittiere geben **einen Malus statt eines Bonus**, z. B. ein Ork auf einem Pferd oder ein Engel auf einem untoten oder dämonischen Pferd.
+- Die Waffen bekommen Unterkategorien wie Nahkampf und Fernkampf, die anderen Reiter (Schilde, Rüstung, Reittier) auch.
+- Es kommt ein Lernlevel, danach 5 Beta-Level, und 3 neue Level, die immer schwerer werden.
+- Die Werte der Figur werden übersichtlicher: mit Symbolen und Balken (wie in Brotato), alle Werte erst nach Antippen. Stärke = Schwert, Intelligenz = Gehirn.
+
+- ✅ **Reittier-Passung** (`ItemDefinition.raceFits`, Zahlen von Claude, Balancing später):
+  - Wenn ein Tier gut zur Rasse passt, gibt es einen Extra-Bonus.
+  - Wenn es schlecht passt, hebt der Malus den Bonus des Tiers auf und geht darunter. Am Ende ist kein Wert besser als ohne Tier, mindestens einer ist schlechter.
+  - Tempo und Ansturm bleiben auch bei schlechter Passung.
+
+  | Reittier | passt gut | passt schlecht |
+  |---|---|---|
+  | Pferd | Mensch, Elf | Ork, Untoter, Dämon |
+  | Warg | Ork (auch Goblin) | Mensch, Elf, Engel |
+  | Schlachtross | Mensch, Engel | Ork, Untoter, Dämon |
+  | Skelettpferd | Untoter, Dämon | Engel, Elf, Mensch |
+  | Einhorn | Elf, Engel | Ork, Untoter, Dämon |
+  | Höllenross | Dämon, Untoter | Engel, Elf, Mensch |
+  | Pegasus | Engel, Elf | Dämon, Untoter |
+  | Greif | Mensch, Engel | Untoter, Dämon |
+
+  - Im Inventar zeigt ein grünes ▲ „passt gut“ und ein rotes ▼ „passt schlecht“, jeweils für die gewählte Figur.
+  - Die Detailansicht und die Meldung beim Anlegen zeigen, was am Ende gilt, z. B. „Ork: passt schlecht, Malus (RES −1, DEX −2)“.
+- **Unterkategorien im Inventar:**
+  - Waffen: Alle / Nah / Fern / 2 Hände / 1 Hand
+  - Schilde: Alle / Leicht / Schwer
+  - Rüstung: Alle / Leicht / Mittel / Schwer
+  - Reittier: Alle / Passt gut / Schnell
+  - Die Überschrift zeigt z. B. „Zweihänder · 17 Arten“.
+- **Werte mit Symbolen:**
+  - Unter den Plätzen stehen 7 kleine Felder mit Symbol und Zahl:
+    - Stärke (Schwert), Intelligenz (Gehirn), Widerstand (Schild), Geschick (Pfeil)
+    - Leben (Herz), Schaden (Stern-Blitz), Reichweite (Zielscheibe)
+  - Wer die Figur oder „Werte“ antippt, sieht alle 10 Werte mit Balken: Leben, Schaden, Schlagtempo, Reichweite, Krit, Laufen, STR, INT, RES, DEX. Dazu kommen eine kurze Erklärung und die Reittier-Passung.
+  - Die Symbole sind im Code gezeichnet (`Game/StatIcons.cs`). So gibt es keine fremden Bilder und keine Lizenzfragen.
+- **Level neu (11 Stück, leicht → schwer):**
+  - Lernlevel: Übungsplatz (4 Rekruten, 2 Schützen, mit Anleitung)
+  - Beta-Level 1 bis 5: Grenzposten, Totenacker, Orkhorde (neu), Höllentor, Elfenhain
+  - Level 6 bis 10: Speerwall, Reitersturm, Wilde Jagd, Himmelswacht (neu), Thron der Champions (neu)
+  - Jedes Level hat einen **Tipp**, der im Menü und beim Aufstellen steht. Im Menü steht „Lernlevel“ statt einer Nummer.
+  - Die Level-Dateien wurden umbenannt, ihre IDs bleiben gleich.
+  - **Schwierigkeit geprüft:** Ein Test lässt jedes Level als Armee gegen das vorige kämpfen, und das spätere muss gewinnen. Dafür wurden Elfenhain etwas leichter und Höllentor, Reitersturm und Wilde Jagd besser ausgerüstet. Alle Gegner bleiben bei höchstens 30 Führung.
+- **Bequemer (Rasit: „besser zum Nutzen, sehr angenehm für den Spieler“):**
+  - Neuer Knopf **„Automatisch“** beim Aufstellen. Ein Tipp nimmt die stärksten bewaffneten Stapel (höchstens 6 je Stapel, bis die Führung voll ist) und stellt sie sinnvoll auf: Schilde ganz vorne, dahinter Nahkämpfer, dann Langspeere, Fernkämpfer hinten. Danach kann man alles noch ändern.
+  - „Alle entfernen“ steht direkt darunter.
+- **Sandbox mit beiden Seiten** (Rasits Wunsch):
+  - Im Menü gibt es den Knopf „Sandbox: beide Seiten aufstellen“.
+  - Links schaltet der Knopf „Seite“ zwischen deiner Seite und der Gegner-Seite um. Beide Seiten nutzen alle Figuren, auch „Automatisch“ geht für beide.
+  - Die Gegner-Seite wird im Kampf gespiegelt und nicht gespeichert.
+- Krits und Fehlschläge vorerst aus (Rasit). Danach Level neu abgestimmt, die Leiter „jedes Level schlägt das vorige“ gilt weiter.
+- Tests: 193 EditMode grün (neu: `ContentCp18Tests`).
+- 💡 **Weitere Konzepte (Vorschläge, noch nicht gebaut, Rasit entscheidet):**
+  1. **Rassen-Synergien** wie in Auto-Battlern: Stehen 6 oder mehr Figuren einer Rasse in einem Block, bekommt der Block einen kleinen Bonus (z. B. Elfen +DEX).
+  2. **Sterne je Level** (1 bis 3): 1 Stern fürs Gewinnen, 2 für wenige Verluste, 3 für schnell gewonnen. Das lädt zum Wiederholen ein.
+  3. **Belohnung nach dem Sieg:** eine Truhe mit Gegenständen. Die Wahrscheinlichkeiten stehen sichtbar dabei (UX-Leitlinie).
+  4. **Kampf-Auswertung:** Nach dem Kampf zeigen Balken den Schaden je Trupp, damit man sieht, was gewirkt hat.
+  5. **Aufstellungen speichern:** 3 Plätze für eigene Formationen.
+  6. **Gelände je Level:** z. B. Wald (Fernkampf −1 Reichweite) oder Brücke (nur 3 Reihen).
+
+### Phase 2b: Spieltiefe und Fortschritt (Rasits Entscheidungen vom 19.12.2026)
+*Quelle: Rasits Antwort auf die 10-Ideen-Liste im Projekt-Chat. Zuerst kommt die Bedienung, Aussehen erst später.*
+
+| Idee | Rasits Entscheidung | Plan |
+|---|---|---|
+| Synergien | ✅ bauen und gut balancieren | **CP-19** |
+| Gegner-Vorschau | ✅ bauen | **CP-20** |
+| Bedienung weiter verbessern | ✅ laufend | in jedem CP |
+| Konverter | ✅ bauen | **CP-21** |
+| Kisten, Shop, erste Währungen | ✅ bauen (Kisten statt Kapseln) | **CP-22** |
+| Ausrüstungs-Sets | ✅ nur Sets ab Legendär geben Boni | **CP-23** |
+| Turm-Modus | ✅ „sehr gute Idee“ | **CP-24** |
+| Gelände | ✅ als Hintergrund mit Effekt, kein Karten-Bauen | erst Konzept, dann CP |
+| Tägliche Aufgaben, Login-Belohnung | ✅ kommt, Details später | später |
+| Moral und Flucht | ❓ erst nur Konzept | nicht umsetzen |
+| Sterne/Verbessern | ❓ erst Konzept, muss zum Konverter passen | nicht umsetzen |
+| Helden/Kommandanten | ❌ nicht als feste Figuren. Helden baut man sich selbst über Ausrüstung | nicht umsetzen |
+| Wiederholung/Zeitlupe | ❌ lieber nicht | nicht umsetzen |
+| Dekoratives Feld bauen | ❌ erst mal beiseite | nicht umsetzen |
+
+✅ **Leitlinie (Rasit):** Das Feld soll nicht voller Mythischer stehen. Mythische Figuren sind sehr selten und dafür richtig stark, das gilt auch für Waffen. Es gibt die Führungs-Grenzen max. 1 mythische und 3 legendäre Figuren.
+
+**CP-19: Rassen-Synergien und -Konflikte** 💡
+- Rasits Idee:
+  - Eine Armee nur aus einer Rasse bekommt einen Bonus.
+  - Bestimmte Rassen-Paare passen gut zusammen, z. B. Untote + Dämonen, Orks + Elfen („Natur“), Menschen + Engel („heilig“).
+  - Feindliche Paare bekommen einen Malus, z. B. Dämonen + Engel.
+- Claude macht vor dem Bau das Konzept mit Zahlen, zeigt die Bonusse sichtbar vor dem Kampf an (UX-Leitlinie) und prüft das Balancing mit Testkämpfen.
+
+**CP-20: Gegner-Vorschau** 💡
+Die Gegner-Armee ist vor dem Kampf sichtbar, damit man gezielt kontern kann (z. B. Speere gegen Reiter).
+
+**CP-21: Konverter** 💡
+- Man legt Gegenstände (später auch Figuren) hinein und bekommt andere, mit Chance auf eine höhere Seltenheit. Beispiel von Rasit: 8 ungewöhnliche Gegenstände, dann eine Chance auf eine höhere Seltenheit.
+- Kurse und Wahrscheinlichkeiten stehen sichtbar dabei, mit Pity (garantierter Treffer nach X Versuchen).
+- Claude rechnet die Zahlen aus und orientiert sich an ähnlichen Spielen.
+
+**CP-22: Kisten, Shop, erste Währungen** 💡
+- Kisten in verschiedenen Stufen mit sichtbaren Chancen je Seltenheit, ein Shop und die ersten Währungen.
+- Echtgeld kommt erst später und nur mit Rasits OK.
+
+**CP-23: Ausrüstungs-Sets** 💡
+Nur Sets ab Legendär geben einen Set-Bonus, z. B. 2 oder 3 Teile desselben Sets.
+
+**CP-24: Turm-Modus** 💡
+Endlose Stockwerke, die immer schwerer werden. Für erreichte Höhen gibt es Belohnungen (Kisten mit Gegenständen).
+
+**CP-25: Elemente, Resistenzen, Zauberstab** 💡
 - Elementschaden (z. B. Feuer, Eis, Heilig) und Resistenzen wirken im Kampf, Zauberstab für Magier (INT). Weitere Rassen (Zwerge, Kobolde …) mit eigenen Elementen.
 
 **Teil C: Grafik und Gefühl (ganz am Ende, Rasit 18.12.2026)**
 
-**CP-19: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
-**CP-20: Animationen** 💡
-**CP-21: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
-**CP-22: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
+**CP-26: Echte Sprites im Eclipse-Court-Stil** 💡 (vorher kauft Rasit Aseprite, 19,99 $)
+**CP-27: Animationen** 💡
+**CP-28: Soundeffekte** 💡 (nur kommerziell nutzbare Sounds, z. B. CC0)
+**CP-29: Meilenstein v0.2** 💡 (Review, Git-Tag `v0.2-ausruestung`)
 
 ### Phase 3 und später (werden vor Beginn in kleine Checkpoints zerlegt)
 | Phase | Inhalt |
 |---|---|
-| 2 | Siehe oben: CP-10 bis CP-22 |
-| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-18 |
+| 2 | Siehe oben: CP-10 bis CP-29 |
+| 3 | Übrige Rassen und Varianten (Nordmensch, Wüstenmensch …), soweit nicht in CP-15/CP-25 |
 | 4 | Größensystem: Reiter, Belagerungswaffen, Monster |
 | 5 | Story-Modus und Kapitel |
 | 6 | Inventar, Packs/Truhen, Converter |

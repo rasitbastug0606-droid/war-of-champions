@@ -10,11 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
-  m_Name: Level_04_Totenacker
+  m_Name: Level_02_Totenacker
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_04_graveyard
   displayName: Totenacker
   description: "Eine Masse aus Skeletten. Langsam, aber z\xE4h und zahlreich."
+  tutorial: 0
+  tip: "Skelette sind langsam. Viele B\xF6gen schie\xDFen sie nieder, bevor sie ankommen."
   squads:
   - label: Knochenwache
     variant: {fileID: 11400000, guid: 6ca71a419acd8d044962107faefa42db, type: 2}

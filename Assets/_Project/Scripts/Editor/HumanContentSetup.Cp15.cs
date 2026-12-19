@@ -420,9 +420,9 @@ namespace WarOfChampions.EditorTools
 
         // ---------- Level 3 bis 5 ----------
 
-        public const string Level3Path = LevelFolder + "/Level_03_Elfenhain.asset";
-        public const string Level4Path = LevelFolder + "/Level_04_Totenacker.asset";
-        public const string Level5Path = LevelFolder + "/Level_05_Hoellentor.asset";
+        public const string Level3Path = LevelFolder + "/Level_05_Elfenhain.asset";
+        public const string Level4Path = LevelFolder + "/Level_02_Totenacker.asset";
+        public const string Level5Path = LevelFolder + "/Level_04_Hoellentor.asset";
 
         private static UnitVariantDefinition Variant(string path) => AssetDatabase.LoadAssetAtPath<UnitVariantDefinition>(path);
 
@@ -445,7 +445,7 @@ namespace WarOfChampions.EditorTools
                 SetSquad(s.GetArrayElementAtIndex(0), "Elfenklinge", elf, Rarity.Common, 0, 6, SwordPath, BucklerPath, LeatherArmorPath);
                 SetSquad(s.GetArrayElementAtIndex(1), "Elfenspeer", elf, Rarity.Uncommon, 0, 6, LongSpearPath, GambesonPath);
                 SetSquad(s.GetArrayElementAtIndex(2), "Waldläufer", elf, Rarity.Common, 1, 8, LongbowPath);
-                SetSquad(s.GetArrayElementAtIndex(3), "Meisterschütze", elf, Rarity.Rare, 2, 4, ElvenBowPath);
+                SetSquad(s.GetArrayElementAtIndex(3), "Meisterschütze", elf, Rarity.Rare, 2, 3, ElvenBowPath);
             });
 
             var level4 = LoadOrCreate<LevelDefinition>(Level4Path, out _);
@@ -468,9 +468,9 @@ namespace WarOfChampions.EditorTools
                 so.FindProperty("description").stringValue = "Goblins mit Speer und Schleuder, dahinter Orks und Dämonen mit schweren Waffen.";
                 var s = so.FindProperty("squads");
                 s.arraySize = 5;
-                SetSquad(s.GetArrayElementAtIndex(0), "Goblinspeer", goblin, Rarity.Common, 0, 12, SpearPath, BucklerPath);
-                SetSquad(s.GetArrayElementAtIndex(1), "Höllenkrieger", demon, Rarity.Uncommon, 0, 3, GreatAxePath);
-                SetSquad(s.GetArrayElementAtIndex(2), "Orkbrecher", orc, Rarity.Uncommon, 1, 2, WarHammerPath, ChainmailPath);
+                SetSquad(s.GetArrayElementAtIndex(0), "Goblinspeer", goblin, Rarity.Common, 0, 12, SpearPath, BucklerPath, GambesonPath);
+                SetSquad(s.GetArrayElementAtIndex(1), "Höllenkrieger", demon, Rarity.Uncommon, 0, 3, GreatAxePath, ChainmailPath);
+                SetSquad(s.GetArrayElementAtIndex(2), "Orkbrecher", orc, Rarity.Uncommon, 1, 2, WarHammerPath, ScaleArmorPath);
                 SetSquad(s.GetArrayElementAtIndex(3), "Goblinschleuder", goblin, Rarity.Common, 1, 8, SlingPath);
                 SetSquad(s.GetArrayElementAtIndex(4), "Goblinwerfer", goblin, Rarity.Common, 2, 2, JavelinPath, BucklerPath);
             });

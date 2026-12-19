@@ -10,11 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
-  m_Name: Level_02_Speerwall
+  m_Name: Level_06_Speerwall
   m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
   id: level_02_spear_wall
   displayName: Speerwall
   description: "Schilde vorne, Speere direkt dahinter, Armbr\xFCste und Langb\xF6gen hinten. Schwerer!"
+  tutorial: 0
+  tip: Langspeere schlagen aus der zweiten Reihe. Stell eigene Speere direkt hinter deine Schilde.
   squads:
   - label: Schildwache
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
@@ -48,7 +50,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a613c37ca805b004ea64a4e6111451c6, type: 2}
     - {fileID: 11400000, guid: b4149dabd9d21a747a925744b5614b39, type: 2}
     block: 1
-    count: 4
+    count: 6
   - label: "Langbogensch\xFCtze"
     variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
     rarity: 1

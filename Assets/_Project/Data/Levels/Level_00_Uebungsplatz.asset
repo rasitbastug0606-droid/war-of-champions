@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba884b82bbf06994482ef395d9dea726, type: 3}
+  m_Name: Level_00_Uebungsplatz
+  m_EditorClassIdentifier: WarOfChampions.Data::WarOfChampions.Data.LevelDefinition
+  id: level_00_training
+  displayName: "\xDCbungsplatz"
+  description: Ein paar Rekruten mit Dolchen. Hier lernst du die Grundlagen.
+  tutorial: 1
+  tip: "Tippe unten eine Figur an und dann ein Feld. Schilde nach vorne (Block 1), B\xF6gen dahinter. Dann \u201EKampf!\u201C."
+  squads:
+  - label: Rekrut
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 0
+    items:
+    - {fileID: 11400000, guid: 1b4a1ed381510e14fa36ba5b6207a93a, type: 2}
+    block: 0
+    count: 4
+  - label: "\xDCbungssch\xFCtze"
+    variant: {fileID: 11400000, guid: fc8388e7817ebde42bbdc90c9eea310d, type: 2}
+    rarity: 0
+    items:
+    - {fileID: 11400000, guid: 1a0a1550c8f2d4f4c9401e8c1a63b99f, type: 2}
+    block: 1
+    count: 2

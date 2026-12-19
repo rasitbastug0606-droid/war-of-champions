@@ -13,6 +13,9 @@ namespace WarOfChampions.Tests
     /// <summary>CP-16: Kampfwerte. Treffer und kritische Treffer über Leisten, ohne Zufall.</summary>
     public class CombatCp16Tests
     {
+        /// <summary>CP-18: Krits und Fehlschläge sind im Spiel aus; diese Tests prüfen den Code mit eingeschalteten Regeln.</summary>
+        private static BattleRules CritRules => new BattleRules { CritsAndMisses = true };
+
         private static FormationLayout L => FormationLayout.Default;
 
         private class Item : IItemStats
@@ -41,7 +44,7 @@ namespace WarOfChampions.Tests
         /// <summary>Ein Schütze mit riesiger Reichweite gegen ein Ziel, das nie stirbt. Liefert die Angriffe des Schützen.</summary>
         private static List<BattleEvent> Shots(CombatProfile shooter, CombatProfile target, int attacks)
         {
-            var rules = new BattleRules { BaseHealth = 1000000, MaxTicks = 100000 };
+            var rules = new BattleRules { CritsAndMisses = true, BaseHealth = 1000000, MaxTicks = 100000 };
             var setup = new[]
             {
                 new BattleUnitSetup(1, Side.Player, L.CellsOfBlock(Side.Player, 3).First(), shooter),
@@ -57,7 +60,7 @@ namespace WarOfChampions.Tests
         [Test]
         public void CritChance_IsWeaponPlusDexterity_Capped()
         {
-            var rules = BattleRules.Default;
+            var rules = CritRules;
             Assert.AreEqual(22, Unit(new Attributes(0, 0, 0, 10), Bow(20)).CritChance(rules), "20 % Waffe + 10 DEX / 5");
             Assert.AreEqual(rules.MaxCritChance, Unit(new Attributes(0, 0, 0, 200), Bow(50)).CritChance(rules));
             Assert.AreEqual(0, Unit(default).CritChance(rules), "Faust ohne DEX: kein Krit");
@@ -68,7 +71,7 @@ namespace WarOfChampions.Tests
         [Test]
         public void HitChance_DependsOnDexterityDifference()
         {
-            var battle = new Battle(L, new BattleUnitSetup[0]);
+            var battle = new Battle(L, new BattleUnitSetup[0], CritRules);
             var even = Unit(new Attributes(10, 10, 10, 10));
             Assert.AreEqual(95, battle.HitChance(even, even));
             Assert.AreEqual(100, battle.HitChance(Unit(new Attributes(0, 0, 0, 30)), even), "höchstens 100 %");
@@ -93,7 +96,7 @@ namespace WarOfChampions.Tests
         [Test]
         public void Critical_HitsHarder_BeforeArmor()
         {
-            var battle = new Battle(L, new BattleUnitSetup[0]);
+            var battle = new Battle(L, new BattleUnitSetup[0], CritRules);
             var shooter = Unit(new Attributes(0, 0, 0, 10), Bow(10, 200)); // 10 + 10/2 = 15 Schaden
             var armored = Unit(new Attributes(0, 0, 20, 0));               // RES 20 / 4 = 5 weniger
             Assert.AreEqual(10, battle.DamageOf(shooter, armored));
@@ -117,7 +120,7 @@ namespace WarOfChampions.Tests
         [Test]
         public void Miss_DealsNoDamage()
         {
-            var rules = new BattleRules { BaseHitChance = 0, MinHitChance = 0, MeterStart = 0 }; // trifft nie
+            var rules = new BattleRules { CritsAndMisses = true, BaseHitChance = 0, MinHitChance = 0, MeterStart = 0 }; // trifft nie
             var setup = new[]
             {
                 new BattleUnitSetup(1, Side.Player, L.CellsOfBlock(Side.Player, 3).First(), Unit(default, Bow(0))),

@@ -25,6 +25,19 @@ namespace WarOfChampions.Data
         [Tooltip("Nur für Reittiere: so viele Ticks schneller pro Feld (Pferd 2). Reiter kosten 1 Führung mehr.")]
         [SerializeField, Min(0)] private int mountSpeed;
 
+        /// <summary>CP-18 (Rasit 19.12.2026): Jeder darf alles reiten, aber nicht jedes Tier passt zu jeder Rasse.</summary>
+        [System.Serializable]
+        public class RaceFit
+        {
+            [Tooltip("ID der Rasse, z. B. orc, undead, angel.")]
+            public string raceId;
+            [Tooltip("Zusätzlich zum Bonus des Reittiers, darf negativ sein (= Malus).")]
+            public Attributes change;
+        }
+
+        [Tooltip("Nur für Reittiere: Bonus oder Malus je nach Rasse des Reiters.")]
+        [SerializeField] private List<RaceFit> raceFits = new List<RaceFit>();
+
         [Header("Grafik")]
         [Tooltip("Schicht, die über das Feld-Sprite der Figur gelegt wird (sichtbarer Wechsel). Gleiche Bildgröße und Fußlinie wie das Feld-Sprite der Variante. Bild muss „Read/Write“ erlauben.")]
         [SerializeField] private Sprite fieldLayer;
@@ -47,6 +60,24 @@ namespace WarOfChampions.Data
         public int ExtraMoveTicks => extraMoveTicks;
         public int MountSpeed => slot == EquipmentSlot.Mount ? mountSpeed : 0;
         public bool IsMount => slot == EquipmentSlot.Mount;
+        public IReadOnlyList<RaceFit> RaceFits => raceFits;
+
+        /// <summary>CP-18: Bonus oder Malus für eine Rasse (0, wenn nichts eingetragen ist).</summary>
+        public Attributes FitFor(RaceDefinition race)
+        {
+            var sum = default(Attributes);
+            if (race == null) return sum;
+            foreach (var f in raceFits)
+                if (f != null && f.raceId == race.Id) sum = sum + f.change;
+            return sum;
+        }
+
+        /// <summary>CP-18: &gt; 0 = passt gut, &lt; 0 = passt schlecht, 0 = neutral.</summary>
+        public int FitScore(RaceDefinition race)
+        {
+            var a = FitFor(race);
+            return a.strength + a.intelligence + a.resilience + a.dexterity;
+        }
 
         /// <summary>CP-17: Wer ein Reittier trägt, ist ein Reiter (kostet mehr Führung).</summary>
         public static SizeClass SizeOf(IEnumerable<ItemDefinition> items)
@@ -70,6 +101,8 @@ namespace WarOfChampions.Data
             if (extraMoveTicks < 0) errors.Add($"{name}: Gewicht darf nicht negativ sein ({extraMoveTicks}).");
             if (mountSpeed < 0) errors.Add($"{name}: Tempo des Reittiers darf nicht negativ sein ({mountSpeed}).");
             if (mountSpeed > 0 && slot != EquipmentSlot.Mount) errors.Add($"{name}: Nur Reittiere haben ein Tempo.");
+            foreach (var f in raceFits)
+                if (f == null || string.IsNullOrEmpty(f.raceId)) errors.Add($"{name}: Rassen-Passung ohne Rasse.");
             if (isSiegeWeapon)
             {
                 if (!IsWeapon) errors.Add($"{name}: Eine Belagerungswaffe muss im Platz „Waffe“ liegen.");

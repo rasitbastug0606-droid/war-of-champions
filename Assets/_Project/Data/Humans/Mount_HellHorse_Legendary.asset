@@ -26,6 +26,37 @@ MonoBehaviour:
   resistances: []
   extraMoveTicks: 0
   mountSpeed: 3
+  raceFits:
+  - raceId: demon
+    change:
+      strength: 4
+      intelligence: 0
+      resilience: 4
+      dexterity: 0
+  - raceId: undead
+    change:
+      strength: 2
+      intelligence: 0
+      resilience: 0
+      dexterity: 0
+  - raceId: angel
+    change:
+      strength: -12
+      intelligence: 0
+      resilience: -10
+      dexterity: 0
+  - raceId: elf
+    change:
+      strength: -9
+      intelligence: 0
+      resilience: -8
+      dexterity: -2
+  - raceId: human
+    change:
+      strength: -8
+      intelligence: 0
+      resilience: -7
+      dexterity: 0
   fieldLayer: {fileID: 21300000, guid: 292f9b96b8450ab43a8ecffda134851f, type: 3}
   weapon:
     attackKind: 0
