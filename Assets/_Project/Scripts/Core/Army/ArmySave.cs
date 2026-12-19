@@ -18,6 +18,8 @@ namespace WarOfChampions.Core.Army
         public List<SavedPlacement> formation = new List<SavedPlacement>();
         /// <summary>CP-14: Höchste erhaltene Inhalts-Lieferung (siehe StartingArmyDefinition.Updates). Fehlt in alten Spielständen = 0.</summary>
         public int content;
+        /// <summary>CP-21: Konverter-Pech-Schutz, Zufallszustand (später Währungen). Fehlt in alten Spielständen.</summary>
+        public Economy.SavedProgress progress;
     }
 
     [Serializable]

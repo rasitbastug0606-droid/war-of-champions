@@ -13,6 +13,7 @@ namespace WarOfChampions.Game
         [SerializeField] private Camera worldCamera;
         [SerializeField] private FormationScreen formationScreen;
         [SerializeField] private ArmyScreen armyScreen;
+        [SerializeField] private ConverterScreen converterScreen; // CP-21
         [Tooltip("Hält Armee und Level-Liste (CP-14).")]
         [SerializeField] private GameSession session;
 
@@ -23,6 +24,7 @@ namespace WarOfChampions.Game
         private Canvas canvas;
         private RectTransform playButton;
         private RectTransform armyButton;
+        private RectTransform converterButton; // CP-21
         private RectTransform testButton;
         private RectTransform prevLevelButton;
         private RectTransform nextLevelButton;
@@ -74,7 +76,8 @@ namespace WarOfChampions.Game
             levelInfo.rectTransform.sizeDelta = new Vector2(400, 40);
 
             playButton = Button("Spielen", 22, new Vector2(0, -8), new Vector2(200, 44));
-            armyButton = Button("Armee ausrüsten", 16, new Vector2(0, -60), new Vector2(200, 38));
+            armyButton = Button("Armee ausrüsten", 16, new Vector2(-105, -60), new Vector2(200, 38));
+            converterButton = Button("Konverter", 16, new Vector2(105, -60), new Vector2(200, 38)); // CP-21
             // CP-18 (Rasit): Sandbox: beide Seiten selbst aufstellen und kämpfen lassen.
             sandboxButton = Button("Sandbox: beide Seiten aufstellen", 13, new Vector2(0, -102), new Vector2(260, 30));
             testButton = Button("Großer Testkampf (72 gegen 72)", 11, new Vector2(0, -134), new Vector2(200, 22));
@@ -122,6 +125,7 @@ namespace WarOfChampions.Game
             else if (RectTransformUtility.RectangleContainsScreenPoint(sandboxButton, p)) Open(stress: false, bothSides: true);
             else if (RectTransformUtility.RectangleContainsScreenPoint(testButton, p)) Open(stress: true);
             else if (armyScreen != null && RectTransformUtility.RectangleContainsScreenPoint(armyButton, p)) OpenArmy();
+            else if (converterScreen != null && RectTransformUtility.RectangleContainsScreenPoint(converterButton, p)) OpenScreen(converterScreen);
         }
 
         private void StepLevel(int delta)
@@ -163,6 +167,14 @@ namespace WarOfChampions.Game
             canvas.gameObject.SetActive(false);
             gameObject.SetActive(false);
             armyScreen.Show(this);
+        }
+
+        /// <summary>CP-21: Einfache Bildschirme (Konverter, später Shop und Turm).</summary>
+        private void OpenScreen(UiScreen screen)
+        {
+            canvas.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            screen.Show(this);
         }
 
         public void Hide()
